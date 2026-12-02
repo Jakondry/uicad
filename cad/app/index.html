@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>UI-CAD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--panel);color:var(--ink);font:13px/1.4 var(--sans);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+body{background:var(--panel);color:var(--ink);font:13px/1.4 var(--sans);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{background:var(--panel2);border:1px solid var(--rule);border-radius:4px;padding:4px 9px;cursor:pointer;white-space:nowrap}
 button:hover{border-color:var(--muted)}
@@ -31,7 +31,7 @@ input[type=text],input[type=number],select{background:var(--bg);border:1px solid
 .sep{width:1px;align-self:stretch;background:var(--rule);margin:0 4px}
 .fname{color:var(--muted);font-family:var(--mono);font-size:12px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30ch}
 
-.main{display:grid;grid-template-columns:158px minmax(0,1fr) 292px;min-height:0;position:relative}
+.main{display:grid;grid-template-columns:158px minmax(0,1fr) 336px;min-height:0;position:relative}
 .rail{border-right:1px solid var(--rule);overflow-y:auto;padding:6px}
 .rail h2,.side h2{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:10px 4px 4px}
 .rail h2:first-child{margin-top:2px}
@@ -54,7 +54,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
 .lay input[type=color]{width:18px;height:18px;padding:0;border:1px solid var(--rule);border-radius:3px;background:none;flex:none;cursor:pointer}
 .lay .lname{flex:1;min-width:0;border:none;background:none;text-align:left;padding:2px 3px;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:12px}
 .lay input.ren{flex:1;font-family:var(--mono);font-size:12px}
-.lay .llt{width:68px;flex:none;font:11px var(--mono);padding:1px 2px;color:var(--muted)}
+.lay .llt{width:72px;flex:none;font:11px var(--mono);padding:1px 2px;color:var(--muted)}
+.lay .llw{width:68px;flex:none;font:11px var(--mono);padding:1px 2px;color:var(--muted)}
+.btnrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+.btnrow button{font-size:12px;padding:3px 8px}
 .colrow{display:flex;align-items:center;gap:8px}
 .colrow input[type=color]{width:26px;height:20px;padding:0;border:1px solid var(--rule);border-radius:3px;background:none;cursor:pointer}
 .colrow label{display:flex;align-items:center;gap:4px}
@@ -101,6 +104,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
 .pop textarea{width:100%;height:220px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:4px;font:11px var(--mono);resize:vertical}
 .pop .row{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 #panelBtn{display:none}
+/* Model and Layout tabs under the drawing */
+.tabs{display:flex;align-items:stretch;gap:2px;padding:0 8px;border-top:1px solid var(--rule);background:var(--panel);overflow-x:auto;min-height:27px}
+.tab{border:none;border-radius:0;background:none;padding:4px 12px;color:var(--muted);font-size:12px;border-top:2px solid transparent}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);background:var(--bg);border-top-color:var(--accent)}
+.tab.add{color:var(--muted);margin-left:6px}
+.tabw{display:flex;align-items:stretch}
+.tabw.on{background:var(--bg)}
+.tabx{border:none;background:none;padding:0 6px 0 0;display:flex;align-items:center;color:var(--muted)}
+.tabx svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
+.tabx:hover{color:var(--danger)}
+.tabs input.ren{font-size:12px;width:14ch;margin:2px 0}
+/* a text being edited where it stands */
+.txted{position:absolute;z-index:3;margin:0;padding:0 4px;border:1px solid var(--accent);border-radius:2px;background:#0f151c;color:#fff;box-sizing:border-box;line-height:1.2}
+.txted:focus-visible{outline:none}
+kbd.k{font:11px var(--mono);border:1px solid var(--rule);border-radius:3px;padding:0 4px;background:var(--bg);color:var(--ink);white-space:nowrap}
+#printBox{display:none}
 
 @media (max-width:820px){
   .main{grid-template-columns:44px minmax(0,1fr)}
@@ -112,12 +132,52 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
   #panelBtn{display:inline-block}
   .fname{display:none}
 }
+/* ---- touch: buttons over the drawing. They show only while a finger, not a mouse, is in use ---- */
+.tbar,.tfab{position:absolute;z-index:3;display:none}
+.tbar{left:50%;bottom:12px;transform:translateX(-50%);gap:8px;max-width:calc(100% - 16px)}
+.tfab{right:8px;top:8px;flex-direction:column;gap:8px}
+body.touch .tfab{display:flex}
+body.touch .tbar:not([data-k=""]){display:flex}
+.tbar button,.tfab button{background:var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.45);touch-action:manipulation}
+.tbar button{min-height:42px;padding:6px 18px;font-size:14px;border-radius:21px}
+.tbar .go{background:var(--accent);border-color:var(--accent);color:#10161d;font-weight:600}
+.tfab button{width:42px;height:42px;padding:0;border-radius:21px;display:flex;align-items:center;justify-content:center}
+.tfab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* a phone or tablet: larger targets. iOS zooms the page when a text box under 16px takes the focus */
+@media (pointer:coarse){
+  html,body{overscroll-behavior:none}
+  body{touch-action:manipulation}
+  button{min-height:34px}
+  .tool{padding-top:8px;padding-bottom:8px}
+  .lay .ic{min-width:28px;justify-content:center}
+  input:not(.txted),select:not(.llt):not(.llw),textarea{font-size:16px!important}
+  .status input[type=number]{width:8ch}
+  .log{height:2.9em}
+}
+/* a phone: the two button strips become single rows that slide sideways, so the drawing keeps the screen */
+@media (pointer:coarse) and (max-width:820px){
+  .top,.status{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .top::-webkit-scrollbar,.status::-webkit-scrollbar{display:none}
+  .top>*,.status>*{flex:none}
+  .top{padding:5px 8px}
+  .top .sep{display:none}
+  .brand{order:-4;margin-right:2px}
+  #bOpen{order:-3}
+  #panelBtn{order:-2}
+  #bSave{order:-1}
+  .coord{min-width:0}
+  .asave{margin-left:8px}
+  .side{width:min(300px,90%)}
+}
+@media (pointer:coarse) and (max-height:480px){.log{display:none}}
+@supports (height:100dvh){@media (pointer:coarse){html,body{height:100dvh}}}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <span class="brand">Draft<i>line</i> CAD</span>
+  <span class="brand">UI-<i>CAD</i></span>
   <button id="bNew" title="Start an empty drawing">New</button>
   <button id="bOpen" title="Open a DWG or DXF file from your computer">Open DWG / DXF</button>
 <button id="bSave" title="Save the drawing (Ctrl+S)">Save</button>
@@ -130,6 +190,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
   <button id="bCsvE" title="One row per object, for Excel">CSV: objects</button>
   <button id="bCsvP" title="One row per point, for Excel">CSV: points</button>
   <button id="bPng" title="Save the current view as an image">PNG</button>
+  <button id="bPlot" title="Print, or save a PDF at true scale (Ctrl+P)">PDF / Print</button>
   <span class="sep"></span>
   <button id="bUndo" title="Undo (Ctrl+Z)">Undo</button>
   <button id="bRedo" title="Redo (Ctrl+Y)">Redo</button>
@@ -137,6 +198,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
   <span class="sep"></span>
   <button id="bEx" title="Load the example midship section">Example</button>
   <button id="bHelp" aria-expanded="false">Help</button>
+  <button id="bKeys" title="Keyboard shortcuts (F1 or ?)">Shortcuts</button>
   <button id="panelBtn">Panels</button>
   <span class="fname" id="fname"></span>
   <input type="file" id="fileIn" accept=".dwg,.DWG,.dxf,.DXF,.draftline,.json" hidden>
@@ -148,6 +210,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
 
   <div class="stage" id="stage">
     <canvas id="cv" aria-label="Drawing area"></canvas>
+    <div class="tfab" id="tfab">
+      <button id="tfFit" title="Show the whole drawing" aria-label="Show the whole drawing"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+      <button id="tfUndo" title="Undo" aria-label="Undo"><svg viewBox="0 0 16 16"><path d="M5.5 2.5l-3 3 3 3M2.5 5.5h7a4 4 0 0 1 0 8H7"/></svg></button>
+    </div>
+    <div class="tbar" id="tbar" data-k="">
+      <button id="tbDone" class="go" title="Finish the command (Enter)">Done</button>
+      <button id="tbErase" title="Erase the selection (Delete)">Erase</button>
+      <button id="tbCancel" title="Cancel (Esc)">Cancel</button>
+    </div>
     <div class="drop">Drop a DWG, DXF or UI-CAD file to open it, or a PDF, JPG or PNG to attach it</div>
 
     <div class="pop" id="help" hidden>
@@ -155,24 +226,36 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
       <p>Click a tool or type its alias and press Enter or Space. Right-click or Enter finishes a command, Esc cancels it.</p>
       <h4>Typing points</h4>
       <table>
-        <tr><td>1200,450</td><td>Absolute X,Y</td></tr>
+        <tr><td>1200,450</td><td>Absolute X,Y. A third value (1200,450,0) is accepted and Z is left out</td></tr>
         <tr><td>@500,0</td><td>Relative to the last point</td></tr>
         <tr><td>@750&lt;30</td><td>Distance and angle from the last point</td></tr>
         <tr><td>350</td><td>Distance along the cursor direction, or a radius, or a rotation angle</td></tr>
       </table>
       <h4>Mouse</h4>
       <table>
-        <tr><td>Wheel</td><td>Zoom at the cursor</td></tr>
+        <tr><td>Wheel</td><td>Zoom at the cursor. Press the wheel twice quickly to show everything</td></tr>
         <tr><td>Middle drag</td><td>Pan (or use the Pan tool)</td></tr>
+        <tr><td>Double-click</td><td>On a text or a dimension: change its words where it stands</td></tr>
+        <tr><td>Shift</td><td>While drawing or moving: straight, horizontal or vertical. With ORTHO on, Shift frees the cursor instead</td></tr>
         <tr><td>Click</td><td>Add to selection. Shift+click removes</td></tr>
         <tr><td>Drag</td><td>Left to right selects what is fully inside, right to left selects what it touches</td></tr>
         <tr><td>Grips</td><td>Drag the squares on selected objects to reshape them</td></tr>
+      </table>
+      <h4>Touch (phone and tablet)</h4>
+      <table>
+        <tr><td>One finger</td><td>Drag to move the drawing. Tap an object to select it, tap it again to release it</td></tr>
+        <tr><td>Two fingers</td><td>Pinch to zoom, drag to move</td></tr>
+        <tr><td>Hold, then drag</td><td>Select with a window: left to right or right to left, as with the mouse. On a grip of a selected object: reshape it</td></tr>
+        <tr><td>In a command</td><td>Tap to place a point. Or drag: a cross with the snap marker appears above your finger, and the point is placed where you lift</td></tr>
+        <tr><td>Done, Cancel</td><td>The buttons over the drawing stand for Enter and Esc</td></tr>
+        <tr><td>Double tap</td><td>On a text or a dimension: change its words</td></tr>
       </table>
       <h4>Keys</h4>
       <table>
         <tr><td>F3 F7 F8 F9</td><td>Object snap, grid, ortho, grid snap</td></tr>
         <tr><td>Del</td><td>Erase selection</td></tr>
         <tr><td>Ctrl+Z / Y</td><td>Undo, redo</td></tr>
+        <tr><td>F1 or ?</td><td>The full list of keyboard shortcuts</td></tr>
       </table>
       <h4>Editing</h4>
       <table>
@@ -183,14 +266,83 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
         <tr><td>X</td><td>Explode polylines, blocks, dimensions and hatches</td></tr>
         <tr><td>B / I</td><td>Make a block from the selection. Insert a block by name</td></tr>
       </table>
+      <h4>Text</h4>
+      <p>Select one or several texts to change their height, words, rotation, alignment, layer and colour in the Properties panel. Double-click a text to retype it on the drawing. The Text height box in the status bar only sets the height of text you add next.</p>
+      <h4>Layouts and printing</h4>
+      <p>The tabs under the drawing switch between the Model and Layouts. A layout is a sheet of paper (A4 to A0, ANSI A to E, or a custom size). On it you place viewports (MV): windows onto the model, each with its own scale. Double-click inside a viewport to pan and zoom the model through it. Title block (TB) adds a frame and a title block made of ordinary lines and text.</p>
+      <p>PDF / Print (Ctrl+P) saves the sheet as a vector PDF at true scale with lineweights, or opens the browser's print dialog. Lineweights are set per layer (the small box beside the linetype) or per object.</p>
       <h4>Saving</h4>
       <p>Save (Ctrl+S) writes the drawing to its file. Save as picks a name and a format: DWG, DXF, or a UI-CAD file. Only a UI-CAD file keeps attached pictures and PDFs. A copy for recovery is also kept in this browser every 10 seconds and is brought back when you open UI-CAD again.</p>
       <h4>Pictures and PDFs</h4>
       <p>Attach PDF / image places a PDF page, JPG or PNG under the drawing. Click its edge to select it. To bring it to true size use Scale to size (SR): click two points of a known length on it, then type the real length.</p>
       <h4>DWG and DXF files</h4>
       <p>Open reads DWG and DXF from R13 to 2018. Blocks, dimensions, hatches, linetypes, layer and object colours are kept and written back. Export saves in the version picked beside the buttons.</p>
-      <p>Splines and ellipses become polylines, multi-line text becomes separate lines, and only model space is read. 3D solids, images and external references are left out and listed in the command line.</p>
+      <p>Layouts with their paper size, viewports and sheet objects are read and written. A viewport shows the model from above, unrotated, inside a rectangle; layers frozen in one viewport only are shown in all of them. Splines and ellipses become polylines and multi-line text becomes separate lines without wrapping. 3D solids, images and external references are left out and listed in the command line.</p>
       <div class="row"><button id="helpClose">Close</button></div>
+    </div>
+
+    <div class="pop" id="keys" hidden>
+      <h3>Keyboard shortcuts</h3>
+      <p>Shortcuts work when the cursor is not in a text box. While you are typing in the command line, Ctrl+Z, Ctrl+A, Delete and copy and paste act on what you type.</p>
+      <h4>File</h4>
+      <table>
+        <tr><td>Ctrl+N</td><td>New drawing (in a browser tab Chrome keeps this key for itself: type NEW instead)</td></tr>
+        <tr><td>Ctrl+O</td><td>Open a file</td></tr>
+        <tr><td>Ctrl+S</td><td>Save. Ctrl+Shift+S: Save as</td></tr>
+        <tr><td>Ctrl+P</td><td>PDF / Print</td></tr>
+      </table>
+      <h4>Edit</h4>
+      <table>
+        <tr><td>Ctrl+Z</td><td>Undo</td></tr>
+        <tr><td>Ctrl+Y</td><td>Redo (also Ctrl+Shift+Z)</td></tr>
+        <tr><td>Ctrl+C</td><td>Copy the selection</td></tr>
+        <tr><td>Ctrl+X</td><td>Cut the selection</td></tr>
+        <tr><td>Ctrl+V</td><td>Paste: click where the copy goes</td></tr>
+        <tr><td>Ctrl+A</td><td>Select all</td></tr>
+        <tr><td>Delete</td><td>Erase the selection</td></tr>
+        <tr><td>Esc</td><td>Cancel the command and clear the selection</td></tr>
+        <tr><td>Enter / Space</td><td>Finish a command, or repeat the last one</td></tr>
+      </table>
+      <h4>Drawing aids</h4>
+      <table>
+        <tr><td>F3</td><td>Object snap on or off</td></tr>
+        <tr><td>F8</td><td>Ortho on or off</td></tr>
+        <tr><td>Shift (held)</td><td>The opposite of the ortho setting, for as long as it is held</td></tr>
+        <tr><td>F7 / F9</td><td>Grid, grid snap</td></tr>
+        <tr><td>Wheel press ×2</td><td>Zoom extents</td></tr>
+        <tr><td>F1 or ?</td><td>This list</td></tr>
+      </table>
+      <h4>Commands typed in the command line</h4>
+      <table>
+        <tr><td>L PL C A REC</td><td>Line, polyline, circle, arc, rectangle</td></tr>
+        <tr><td>T H PO</td><td>Text, hatch, point</td></tr>
+        <tr><td>M CO RO SC MI</td><td>Move, copy, rotate, scale, mirror</td></tr>
+        <tr><td>O TR EX F X E</td><td>Offset, trim, extend, fillet, explode, erase</td></tr>
+        <tr><td>DLI DAL DRA DDI</td><td>Linear, aligned, radius and diameter dimension</td></tr>
+        <tr><td>DI AA</td><td>Distance, area</td></tr>
+        <tr><td>B I</td><td>Make a block, insert a block</td></tr>
+        <tr><td>Z or ZE</td><td>Zoom extents. P: pan</td></tr>
+        <tr><td>MV TB PLOT</td><td>Viewport and title block on a layout, PDF / Print</td></tr>
+        <tr><td>U REDO ALL</td><td>Undo, redo, select all</td></tr>
+        <tr><td>NEW OPEN SAVE</td><td>New, open, save. SAVEAS: save as</td></tr>
+      </table>
+      <div class="row"><button id="keysClose">Close</button></div>
+    </div>
+
+    <div class="pop" id="plotDlg" hidden>
+      <h3>PDF / Print</h3>
+      <div class="props" id="plModel">
+        <label for="plSize">Sheet size</label><select id="plSize"><option>A4</option><option selected>A3</option><option>A2</option><option>A1</option><option>A0</option><option>ANSI A</option><option>ANSI B</option><option>ANSI C</option><option>ANSI D</option><option>ANSI E</option></select>
+        <label for="plLand">Orientation</label><select id="plLand"><option value="1" selected>Landscape</option><option value="0">Portrait</option></select>
+        <label for="plArea">What to print</label><select id="plArea"><option value="ext" selected>The whole drawing</option><option value="view">What is on screen now</option></select>
+        <label for="plScale">Scale</label><select id="plScale"><option value="fit" selected>Fit to the sheet</option><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="500">1:500</option><option value="1000">1:1000</option></select>
+      </div>
+      <div class="props" style="margin-top:4px">
+        <label for="plMono">Lines</label><select id="plMono"><option value="1" selected>Black</option><option value="0">In colour</option></select>
+        <span class="k" id="plFramesRow"><label for="plFrames">Viewport frames</label></span><span id="plFramesRow2"><label><input type="checkbox" id="plFrames"> print them</label></span>
+      </div>
+      <p class="hint" id="plInfo"></p>
+      <div class="row"><button id="plPdf">Save PDF</button><button id="plPrint">Print ...</button><button id="plCancel">Cancel</button></div>
     </div>
 
     <div class="pop" id="saveDlg" hidden>
@@ -220,6 +372,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
   </aside>
 </div>
 
+<div class="tabs" id="tabs" role="tablist" aria-label="Model and layouts"></div>
+
 <div class="cmd">
   <div class="log" id="log" aria-live="polite"></div>
   <div class="cmdrow"><label for="cmdIn" id="prompt">Command:</label><input type="text" id="cmdIn" autocomplete="off" spellcheck="false"></div>
@@ -229,7 +383,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
   <span class="coord" id="coord">X 0  Y 0</span>
   <button class="tg" id="tGrid" title="Show grid (F7)">GRID</button>
   <button class="tg" id="tGsnap" title="Snap to grid (F9)">SNAP</button>
-  <button class="tg" id="tOrtho" title="Horizontal and vertical only (F8)">ORTHO</button>
+  <button class="tg" id="tOrtho" title="Horizontal and vertical only (F8). Holding Shift turns it the other way round">ORTHO</button>
   <button class="tg" id="tOsnap" title="Object snap (F3)">OSNAP</button>
   <button class="tg sub" data-s="end" title="Endpoints and quadrants">End</button>
   <button class="tg sub" data-s="mid" title="Midpoints">Mid</button>
@@ -243,6 +397,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
   <span class="asave" id="asave" title="A recovery copy is kept in this browser every 10 seconds"></span>
 </footer>
 
+<div id="printBox"><img id="printImg" alt="The sheet to print"></div>
+<style id="printCss"></style>
 <script id="coreJs">
 'use strict';
 /* ================= UI-CAD core: geometry, DXF/DWG interchange (no DOM) ================= */
@@ -354,6 +510,7 @@ function prims(e){
     case 'dim':for(const [a,b] of dimGeom(e).segs)out.push({t:'seg',a,b});break;
     case 'hatch':for(const l of e.loops)for(const p of primsOfPts(l.pts,true))out.push(p);break;
     case 'image':{const q=imgCorners(e);for(let i=0;i<4;i++)out.push({t:'seg',a:q[i],b:q[(i+1)%4]});break;}
+    case 'viewport':{const q=vpCorners(e);for(let i=0;i<4;i++)out.push({t:'seg',a:q[i],b:q[(i+1)%4]});break;}
   }
   return e._p=out;
 }
@@ -433,12 +590,13 @@ function bbox(e){
     case 'text':{const t=textBox(e);for(const [u,v] of [[0,0],[t.w,0],[t.w,e.h],[0,e.h]])add(t.x0+u*t.c-v*t.s,t.y0+u*t.s+v*t.c);break;}
     case 'insert':{const b=blockBBox(e.name); if(b){const q=mBox(insM(e),b);add(q.x0,q.y0);add(q.x1,q.y1);}else add(e.m.e,e.m.f);break;}
     case 'image':for(const q of imgCorners(e))add(q.x,q.y);break;
+    case 'viewport':add(e.x,e.y);add(e.x+e.w,e.y+e.h);break;
     case 'dim':{const g=dimGeom(e),w=textWidth(dimLabel(e,g.val),e.h)/2+e.h;for(const [a,b] of g.segs){add(a.x,a.y);add(b.x,b.y);}
       add(g.tp.x-w,g.tp.y-w);add(g.tp.x+w,g.tp.y+w);break;}
   }
   return e._bb={x0,y0,x1,y1};
 }
-function entLength(e){if(e.type==='text'||e.type==='point'||e.type==='insert'||e.type==='hatch'||e.type==='image')return 0; if(e.type==='dim')return dimGeom(e).val; return prims(e).reduce((s,p)=>s+primLen(p),0);}
+function entLength(e){if(e.type==='text'||e.type==='point'||e.type==='insert'||e.type==='hatch'||e.type==='image'||e.type==='viewport')return 0; if(e.type==='dim')return dimGeom(e).val; return prims(e).reduce((s,p)=>s+primLen(p),0);}
 function polyArea(pts){
   let A=0; const n=pts.length;
   for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n]; A+=(p.x*q.y-q.x*p.y)/2;
@@ -529,6 +687,7 @@ function xform(e,M){
       const a=m(e.x1,e.y1),b=m(e.x2,e.y2),c=m(e.x3,e.y3);
       e.x1=a.x;e.y1=a.y;e.x2=b.x;e.y2=b.y;e.x3=c.x;e.y3=c.y;e.h*=s;break;}
     case 'insert':case 'image':e.m=mMul(M,e.m);break;
+    case 'viewport':{const c=m(e.x+e.w/2,e.y+e.h/2);e.w*=s;e.h*=s;e.sc*=s;e.x=c.x-e.w/2;e.y=c.y-e.h/2;break;}
   }
   return e;
 }
@@ -545,6 +704,67 @@ function explodeEnt(e){
       out.push(keep(mk('text',e.layer,{x:g.tp.x,y:g.tp.y,h:e.h,s:dimLabel(e,g.val),rot:g.ta,ha:1,va:0})));return out;}
   }
   return null;
+}
+
+/* ---------- ortho, text properties ---------- */
+/* the point p locked to the horizontal or the vertical through the last point l, whichever is nearer */
+function orthoPoint(l,p){return Math.abs(p.x-l.x)>=Math.abs(p.y-l.y)?P(p.x,l.y):P(l.x,p.y);}
+/* Shift turns the F8 setting round for as long as it is held */
+const orthoActive=(toggle,shift)=>!!toggle!==!!shift;
+/* change a text (or the text of a dimension) from a set of values; values that make no sense are left out. rot is in radians. */
+function setTextProps(e,p){
+  if(p.s!=null&&e.type==='text'){const v=String(p.s).replace(/[\r\n]+/g,' ');if(v.trim())e.s=v;}
+  if(p.h!=null){const h=+p.h;if(h>0&&isFinite(h))e.h=h;}
+  if(e.type==='text'){
+    if(p.rot!=null&&isFinite(+p.rot))e.rot=norm(+p.rot);
+    if(p.ha!=null){const n=parseInt(p.ha,10);if(n===1||n===2)e.ha=n;else delete e.ha;}}
+  if(p.layer)e.layer=String(p.layer);
+  if(p.color!==undefined){if(p.color)e.color=p.color;else delete e.color;}
+  return touch(e);
+}
+
+/* ---------- paper, layouts and viewports ---------- */
+/* A layout is a sheet: {name,pw,ph (size in paper units),mg:[left,bottom,right,top],u (mm in one paper unit),ents}.
+   Its lower-left paper corner is 0,0. A viewport is an object on the sheet, {x,y,w,h} with the model point cx,cy shown
+   at its centre and sc paper units for one model unit. */
+const PAPER={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189],'ANSI A':[215.9,279.4],'ANSI B':[279.4,431.8],'ANSI C':[431.8,558.8],'ANSI D':[558.8,863.6],'ANSI E':[863.6,1117.6]};
+const VP_SCALES=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000];
+function paperOf(wmm,hmm){
+  for(const k in PAPER){const [a,b]=PAPER[k];if(Math.abs(wmm-a)<0.7&&Math.abs(hmm-b)<0.7)return {name:k,land:false};if(Math.abs(wmm-b)<0.7&&Math.abs(hmm-a)<0.7)return {name:k,land:true};}
+  return {name:'Custom',land:wmm>=hmm};
+}
+function newLayout(name,size,land){const d=PAPER[size]||PAPER.A3,w=land?d[1]:d[0],h=land?d[0]:d[1];return {name,pw:w,ph:h,mg:[10,10,10,10],u:1,mono:true,frames:false,txtH:3.5,gridStep:10,ents:[]};}
+const vpCorners=e=>[P(e.x,e.y),P(e.x+e.w,e.y),P(e.x+e.w,e.y+e.h),P(e.x,e.y+e.h)];
+/* model coordinates to sheet coordinates */
+const vpM=e=>({a:e.sc,b:0,c:0,d:e.sc,e:e.x+e.w/2-e.sc*e.cx,f:e.y+e.h/2-e.sc*e.cy});
+const vpToModel=(e,p)=>P(e.cx+(p.x-e.x-e.w/2)/e.sc,e.cy+(p.y-e.y-e.h/2)/e.sc);
+const vpModelBox=e=>({x0:e.cx-e.w/2/e.sc,y0:e.cy-e.h/2/e.sc,x1:e.cx+e.w/2/e.sc,y1:e.cy+e.h/2/e.sc});
+/* the N of a 1:N scale, for a sheet whose unit is u mm and a model drawn in mm */
+const vpScaleN=(e,u)=>1/(e.sc*(u||1));
+const vpScaleOf=(n,u)=>1/(n*(u||1));
+function vpScaleLabel(e,u){const n=vpScaleN(e,u);if(n>=1)return '1:'+fmtNum(n,Math.abs(n-Math.round(n))<1e-6?0:3);return fmtNum(1/n,3)+':1';}
+/* show the whole of ext in the viewport, at the first standard scale that fits */
+function vpFit(e,ext,u){
+  if(!ext)return e;const need=Math.max((ext.x1-ext.x0)/(e.w*(u||1)),(ext.y1-ext.y0)/(e.h*(u||1)))*1.04;
+  let n=VP_SCALES.find(v=>v>=need);if(!n){const p=Math.pow(10,Math.floor(Math.log10(need))),m=need/p;n=(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}if(need>0&&need<0.5)n=need;
+  e.sc=vpScaleOf(n,u);e.cx=(ext.x0+ext.x1)/2;e.cy=(ext.y0+ext.y1)/2;return touch(e);
+}
+/* a plain drawing frame and title block for a sheet; values are ordinary text that can be edited afterwards */
+function titleBlockEnts(L,info){
+  info=info||{};const k=1/(L.u||1),x0=L.mg[0],y0=L.mg[1],x1=L.pw-L.mg[2],y1=L.ph-L.mg[3],out=[];
+  const W=Math.min(180*k,(x1-x0)),rows=[10,13,10,10].map(v=>v*k),H=rows.reduce((a,b)=>a+b,0),bx=x1-W,by=y0;
+  const ln=(ax,ay,cx,cy,lw)=>out.push({type:'line',x1:ax,y1:ay,x2:cx,y2:cy,lw});
+  /* a cell: a small label under its top edge and the value standing on its bottom edge */
+  const cell=(x,top,rh,label,value,h)=>{out.push({type:'text',x:x+1.5*k,y:top-2.7*k,h:1.8*k,s:label,rot:0});if(value)out.push({type:'text',x:x+1.5*k,y:top-rh+1.8*k,h:h*k,s:value,rot:0});};
+  out.push({type:'pline',closed:true,lw:50,pts:[P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)]});
+  ln(bx,by,bx,by+H,35);ln(bx,by+H,x1,by+H,35);
+  let y=by+H;
+  cell(bx,y,rows[0],'PROJECT',info.project||'PROJECT NAME',3.5);y-=rows[0];ln(bx,y,x1,y,18);
+  cell(bx,y,rows[1],'TITLE',info.title||'DRAWING TITLE',5);y-=rows[1];ln(bx,y,x1,y,18);
+  const c3=[['DRAWN',info.drawn||'-'],['CHECKED',info.checked||'-'],['DATE',info.date||'-'],['SCALE',info.scale||'-'],['SHEET',info.sheet||'1 of 1'],['REV',info.rev||'A']],w3=W/c3.length;
+  c3.forEach(([a,b],i)=>{cell(bx+i*w3,y,rows[2],a,b,2.5);if(i)ln(bx+i*w3,y,bx+i*w3,y-rows[2],18);});y-=rows[2];ln(bx,y,x1,y,18);
+  cell(bx,y,rows[3],'DRAWING No.',info.number||'DWG-001',3.5);ln(bx+W*0.75,y,bx+W*0.75,by,18);cell(bx+W*0.75,y,rows[3],'SIZE',info.size||'-',3.5);
+  return out;
 }
 
 /* ---------- AutoCAD colour index, linetypes ---------- */
@@ -639,7 +859,7 @@ function parseDXF(input,opts){
   const F=(r,c,d=0)=>{for(const g of r.g)if(g[0]===c){const v=num(g[1]);return isNaN(v)?d:v;}return d;};
   const has=(r,c)=>r.g.some(g=>g[0]===c);
   const rgbHex=v=>'#'+(v&0xffffff).toString(16).padStart(6,'0');
-  const layers=new Map(),raw={},defs={},top=[],skipped={},ltypes={},dimstyles={},hdr={};
+  const layers=new Map(),raw={},defs={},top=[],skipped={},ltypes={},dimstyles={},hdr={},brName={},layDefs=[],paperTop=[];let inPaper=false;
   const skip=t=>{skipped[t]=(skipped[t]||0)+1;};
   const decode=s=>s.replace(/\\U\+([0-9A-Fa-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').replace(/%%[uUoO]/g,'');
   const mtextPlain=s=>decode(s.replace(/\\[fFHWQTCApc][^;]*;/g,'').replace(/\\S([^;^#\/]*)[\^#\/]?([^;]*);/g,'$1/$2').replace(/\\[LlOoKk]/g,'').replace(/\\~/g,' ').replace(/[{}]/g,''));
@@ -661,7 +881,7 @@ function parseDXF(input,opts){
       if(colm)e.ha=colm; put('text',e);});
   }
   function convert(r){
-    if(F(r,67)===1||F(r,60)===1)return [];
+    if((F(r,67)===1&&!inPaper)||F(r,60)===1)return [];
     const layer=S1(r,8,'0'),flip=F(r,230,1)<0,sx=flip?-1:1,out=[];
     const put=(type,props)=>{out.push(common(r,mk(type,layer,props)));};
     switch(r.type){
@@ -746,7 +966,8 @@ function parseDXF(input,opts){
   function findH(name){const b=raw[name]; if(!b)return 0; for(const c of b.recs){if(c.type==='TEXT'||c.type==='MTEXT'){const h=F(c,40);if(h>0)return h;}} return 0;}
   /* convert one record into entities in its own coordinate space; inserts stay inserts */
   function build(r,depth){
-    if(F(r,67)===1||F(r,60)===1)return [];
+    if((F(r,67)===1&&!inPaper)||F(r,60)===1)return [];
+    if(r.type==='VIEWPORT'){const v=vpEnt(r);return v?[v]:[];}
     const layer=S1(r,8,'0');
     if(r.type==='INSERT'){const name=S1(r,2),out=[];
       const kx=F(r,41,1)||1,ky=F(r,42,1)||1,rot=F(r,50)*RAD,nc=Math.max(1,F(r,70,1)),nr=Math.max(1,F(r,71,1)),dc=F(r,44),dr=F(r,45),c=Math.cos(rot),s=Math.sin(rot);
@@ -778,14 +999,29 @@ function parseDXF(input,opts){
     return out;
   }
   const isDeferred=r=>/DIMENSION$/.test(r.type)||r.type==='ACAD_TABLE';
+  /* a viewport on a sheet; number 1 is the sheet's own view and is not an object */
+  function vpEnt(r){
+    const w=F(r,40),h=F(r,41);if(F(r,69)===1||!(w>0&&h>0))return null;const vh=F(r,45,h)||h;
+    return mk('viewport',S1(r,8,'0'),{x:F(r,10)-w/2,y:F(r,20)-h/2,w,h,cx:F(r,17)+F(r,12),cy:F(r,27)+F(r,22),sc:h/vh,locked:!!(F(r,90)&16384)});
+  }
+  function layoutDef(r){
+    let i=r.g.findIndex(g=>g[0]===100&&String(g[1])==='AcDbLayout');if(i<0)return;
+    const ps={g:r.g.slice(0,i)},ly={g:r.g.slice(i+1)},name=S1(ly,1);if(!name||name.toUpperCase()==='MODEL')return;
+    let u=F(ps,72,1)===0?25.4:1;const rot=F(ps,73,0)&1;let w=F(ps,44),h=F(ps,45);if(rot){const t=w;w=h;h=t;}
+    const lim={x0:F(ly,10),y0:F(ly,20),x1:F(ly,11),y1:F(ly,21)},ok=v=>isFinite(v)&&Math.abs(v)<1e7;
+    if(!(w>0&&h>0)){if(ok(lim.x1-lim.x0)&&lim.x1>lim.x0&&lim.y1>lim.y0){w=(lim.x1-lim.x0)*u;h=(lim.y1-lim.y0)*u;}else{w=420;h=297;u=1;}}   /* never set up: a metric A3 sheet */
+    const mg=[F(ps,40),F(ps,41),F(ps,42),F(ps,43)].map(v=>v>0&&v<w?v/u:0);
+    layDefs.push({name,order:F(ly,71,0),br:S1(ly,330).toUpperCase(),pw:w/u,ph:h/u,mg,u,ox:ok(lim.x0)&&ok(lim.y0)&&(lim.x0||lim.y0)?-lim.x0:mg[0],oy:ok(lim.x0)&&ok(lim.y0)&&(lim.x0||lim.y0)?-lim.y0:mg[1]});
+  }
   /* ---- one pass over the file ---- */
   let sec='',blk=null,owner=null,cnt=0,any=false,r;
   const place=q=>{
-    if(sec==='BLOCKS'){if(!blk)return; if(blk.keep)blk.recs.push(q);else if(isDeferred(q))blk.items.push({_rec:q});else for(const e of build(q,1))blk.items.push(e);}
+    if(sec==='BLOCKS'){if(!blk)return; inPaper=!!blk.paper; if(blk.keep)blk.recs.push(q);else if(isDeferred(q))blk.items.push({_rec:q});else for(const e of build(q,1))blk.items.push(e); inPaper=false;}
+    else if(F(q,67)===1){inPaper=true;for(const e of build(q,0))paperTop.push(e);inPaper=false;}
     else for(const e of build(q,0))top.push(e);};
   const flushOwner=()=>{if(owner){const o=owner;owner=null;place(o);}};
   const resolve=()=>{for(const k in defs){const d=defs[k]; if(d.keep||!d.items.some(x=>x._rec))continue; const out=[];
-    for(const x of d.items){if(x._rec){for(const e of build(x._rec,1))out.push(e);}else out.push(x);} d.items=out;}};
+    inPaper=!!d.paper;for(const x of d.items){if(x._rec){for(const e of build(x._rec,1))out.push(e);}else out.push(x);} inPaper=false;d.items=out;}};
   while((r=rd.next())){any=true;
     if(opts.progress&&(++cnt&32767)===0)opts.progress(rd.frac());
     if(r.type==='SECTION'){flushOwner();sec=S1(r,2).toUpperCase();
@@ -795,18 +1031,21 @@ function parseDXF(input,opts){
     if(sec==='TABLES'){
       if(r.type==='LAYER'){const name=S1(r,2); if(!name)continue; const col=F(r,62,7),fl=F(r,70,0);
         const l={name,color:has(r,420)?rgbHex(F(r,420)):aciHex(Math.abs(col)||7),visible:col>=0&&!(fl&1),locked:!!(fl&4)};
-        const lt=S1(r,6); if(lt&&ltKey(lt)!=='CONTINUOUS')l.lt=ltKey(lt); const lw=F(r,370,-3); if(lw>=0)l.lw=lw; layers.set(name,l);}
+        const lt=S1(r,6); if(lt&&ltKey(lt)!=='CONTINUOUS')l.lt=ltKey(lt); const lw=F(r,370,-3); if(lw>=0)l.lw=lw; if(has(r,290)&&F(r,290,1)===0)l.plot=false; layers.set(name,l);}
       else if(r.type==='LTYPE'){const name=S1(r,2),k=ltKey(name); if(!name||k==='BYLAYER'||k==='BYBLOCK')continue;
         ltypes[k]={name:k,desc:S1(r,3),pat:r.g.filter(g=>g[0]===49).map(g=>num(g[1])||0)};}
       else if(r.type==='DIMSTYLE'){const name=S1(r,2); if(name)dimstyles[name.toUpperCase()]={txt:F(r,140,2.5),sc:F(r,40,1)||1,lf:F(r,144,1)||1,post:S1(r,3)};}
+      else if(r.type==='BLOCK_RECORD'){const h=S1(r,5),name=S1(r,2); if(h&&name)brName[h.toUpperCase()]=name;}
       continue;}
+    if(sec==='OBJECTS'){if(r.type==='LAYOUT')layoutDef(r);continue;}
     if(sec!=='BLOCKS'&&sec!=='ENTITIES')continue;
-    if(r.type==='BLOCK'){flushOwner();const name=S1(r,2);blk={name,bx:F(r,10),by:F(r,20),xref:!!(F(r,70)&(4|8|32)),keep:/^\*[DT]/i.test(name),recs:[],items:[]};continue;}
+    if(r.type==='BLOCK'){flushOwner();const name=S1(r,2);blk={name,bx:F(r,10),by:F(r,20),xref:!!(F(r,70)&(4|8|32)),keep:/^\*[DT]/i.test(name),paper:/^\*PAPER_SPACE/i.test(name),recs:[],items:[]};continue;}
     if(r.type==='ENDBLK'){flushOwner();if(blk){defs[blk.name]=blk;if(blk.keep)raw[blk.name]=blk;}blk=null;continue;}
     if(r.type==='VERTEX'){if(owner&&owner.verts)owner.verts.push(r);continue;}
     if(r.type==='ATTRIB'){if(owner&&owner.attribs)owner.attribs.push(r);continue;}
     if(r.type==='SEQEND'){flushOwner();continue;}
-    if(r.type==='ATTDEF'||r.type==='VIEWPORT')continue;
+    if(r.type==='ATTDEF')continue;
+    if(r.type==='VIEWPORT'){flushOwner();if(F(r,67)===1||(blk&&blk.paper))place(r);continue;}
     flushOwner();
     if(r.type==='POLYLINE'){r.verts=[];owner=r;continue;}
     if(r.type==='INSERT'&&F(r,66)===1){r.attribs=[];owner=r;continue;}
@@ -818,16 +1057,29 @@ function parseDXF(input,opts){
   const blocks={},usable=n=>defs[n]&&!defs[n].xref;
   const filt=list=>{let bad=false;for(const e of list)if(e.type==='insert'&&!usable(e.name)){bad=true;break;} if(!bad)return list;
     return list.filter(e=>{if(e.type==='insert'&&!usable(e.name)){skip(defs[e.name]?'XREF':'INSERT (missing block)');return false;}return true;});};
-  const ents=filt(top),need=[...new Set(ents.filter(e=>e.type==='insert').map(e=>e.name))];
+  /* ---- sheets: each layout with the objects of its paper space, moved so that the paper corner is 0,0 ---- */
+  const layouts=[],psKey=n=>String(n||'').toUpperCase();
+  layDefs.sort((a,b)=>a.order-b.order);
+  const freePs=Object.keys(defs).filter(k=>defs[k].paper).map(psKey).sort((a,b)=>a.length-b.length||(a<b?-1:1)),usedPs=new Set();
+  for(const d of layDefs){let bn=psKey(brName[d.br]);if(!/^\*PAPER_SPACE/.test(bn)||usedPs.has(bn))bn='';d.bn=bn;if(bn)usedPs.add(bn);}
+  for(const d of layDefs){if(!d.bn){d.bn=['*PAPER_SPACE'].concat(freePs).find(k=>!usedPs.has(k))||'';if(d.bn)usedPs.add(d.bn);}
+    const key=Object.keys(defs).find(k=>psKey(k)===d.bn);let list=key?defs[key].items.filter(x=>!x._rec):[];
+    if(d.bn==='*PAPER_SPACE'&&paperTop.length)list=list.concat(paperTop);
+    list=filt(list);const M=mTrans(d.ox,d.oy);if(d.ox||d.oy)for(const e of list)xform(e,M);
+    layouts.push({name:d.name,pw:d.pw,ph:d.ph,mg:d.mg,u:d.u,ents:list});}
+  if(!layDefs.length&&paperTop.length){const list=filt(paperTop),x=docExtents(list)||{x0:0,y0:0,x1:420,y1:297};const M=mTrans(-x.x0,-x.y0);for(const e of list)xform(e,M);
+    layouts.push({name:'Layout1',pw:Math.max(1,x.x1-x.x0),ph:Math.max(1,x.y1-x.y0),mg:[0,0,0,0],u:1,ents:list});}
+  for(const k in defs)if(defs[k].paper)delete defs[k];
+  const ents=filt(top),need=[...new Set(ents.concat(...layouts.map(l=>l.ents)).filter(e=>e.type==='insert').map(e=>e.name))];
   while(need.length){const nm=need.pop(); if(blocks[nm])continue; const d=defs[nm];
     if(d.keep&&!d.done){d.done=true;for(const c of d.recs)for(const e of build(c,1))d.items.push(e);}
     const be=filt(d.items);blocks[nm]={bx:d.bx,by:d.by,ents:be};for(const e of be)if(e.type==='insert'&&!blocks[e.name])need.push(e.name);}
-  for(const e of ents){if(!layers.has(e.layer))layers.set(e.layer,{name:e.layer,color:'#ffffff',visible:true,locked:false});if(e.color==='BYBLOCK')delete e.color;}
+  for(const list of [ents].concat(layouts.map(l=>l.ents)))for(const e of list){if(!layers.has(e.layer))layers.set(e.layer,{name:e.layer,color:'#ffffff',visible:true,locked:false});if(e.color==='BYBLOCK')delete e.color;}
   for(const k in blocks)for(const e of blocks[k].ents)if(!layers.has(e.layer))layers.set(e.layer,{name:e.layer,color:'#ffffff',visible:true,locked:false});
   if(!layers.has('0'))layers.set('0',{name:'0',color:'#ffffff',visible:true,locked:false});
   for(const k of ['SEQEND','ENDSEC','EOF','ENDTAB','TABLE'])delete skipped[k];
   const ltscale=num(hdr['$LTSCALE'])||1;
-  return {ents,layers:[...layers.values()],blocks,ltypes,ltscale,skipped};
+  return {ents,layers:[...layers.values()],blocks,ltypes,ltscale,skipped,layouts};
 }
 
 /* ---------- DXF export: interchange file for the converter (and a plain R12 fallback) ---------- */
@@ -846,7 +1098,9 @@ function toDXF(doc,asBytes){
   /* collect what is used */
   const usedBlocks=[],seen=new Set(),all=[];
   const walk=list=>{for(const e of list){all.push(e); if(e.type==='insert'&&blocks[e.name]&&!seen.has(e.name)){seen.add(e.name);walk(blocks[e.name].ents);usedBlocks.push(e.name);}}};
-  walk(doc.ents);
+  const lays=(doc.layouts||[]).map((L,i)=>{const mg=L.mg||[0,0,0,0],M=mTrans(-mg[0],-mg[1]);
+    return {L,mg,blk:i?'DL_LAYOUT_'+(i+1):'',ents:L.ents.map(e=>mg[0]||mg[1]?xform(clone(e),M):e)};});
+  walk(doc.ents);for(const l of lays)walk(l.ents);
   const lts={CONTINUOUS:STD_LTYPES.CONTINUOUS},addLt=k=>{k=ltKey(k);if(k&&k!=='BYLAYER'&&k!=='BYBLOCK'&&!lts[k])lts[k]=(doc.ltypes&&doc.ltypes[k])||STD_LTYPES[k]||{name:k,desc:'',pat:[]};};
   for(const l of doc.layers)addLt(l.lt); for(const e of all)addLt(e.lt);
   const dimStyles={},dsName=(h,lf)=>{const k='DL_'+fmtNum(h,4).replace('.','p').replace('-','m')+(lf&&lf!==1?'_F'+fmtNum(lf,6).replace('.','p'):'');dimStyles[k]={h,lf:lf||1};return k;};
@@ -860,19 +1114,27 @@ function toDXF(doc,asBytes){
   g(0,'ENDTAB');
   g(0,'TABLE');g(2,'LAYER');g(70,doc.layers.length);
   for(const l of doc.layers){const aci=hexAci(l.color);g(0,'LAYER');g(2,lname(l.name));g(70,l.locked?4:0);g(62,(l.visible?1:-1)*aci);
-    if(aciHex(aci)!==l.color.toLowerCase())g(420,parseInt(l.color.slice(1),16));g(6,ltKey(l.lt)||'CONTINUOUS');if(l.lw!=null)g(370,l.lw);}
+    if(aciHex(aci)!==l.color.toLowerCase())g(420,parseInt(l.color.slice(1),16));g(6,ltKey(l.lt)||'CONTINUOUS');if(l.plot===false)g(290,0);if(l.lw!=null)g(370,l.lw);}
   g(0,'ENDTAB');
   g(0,'TABLE');g(2,'STYLE');g(70,1);g(0,'STYLE');g(2,'STANDARD');g(70,0);g(40,0);g(41,1);g(50,0);g(71,0);g(42,'2.5');g(3,'txt');g(4,'');g(0,'ENDTAB');
   g(0,'TABLE');g(2,'DIMSTYLE');g(70,Object.keys(dimStyles).length);
   for(const k in dimStyles){const h=dimStyles[k].h;g(0,'DIMSTYLE');g(2,k);g(70,0);g(40,1);g(41,n(h));g(42,n(h*0.3));g(44,n(h*0.5));g(140,n(h));g(144,n(dimStyles[k].lf));g(147,n(h*0.4));g(77,1);g(73,0);g(74,0);g(271,prec);g(78,8);g(277,2);g(278,46);}
   g(0,'ENDTAB');g(0,'ENDSEC');
-  const head=(t,e)=>{g(0,t);g(8,lname(e.layer));
+  let paper=false;
+  const head=(t,e)=>{g(0,t);if(paper)g(67,1);g(8,lname(e.layer));
     if(e.lt)g(6,ltKey(e.lt));
     if(e.color==='BYBLOCK')g(62,0);else if(e.color){const a=hexAci(e.color);g(62,a);if(aciHex(a)!==e.color.toLowerCase())g(420,parseInt(e.color.slice(1),16));}
     if(e.lts)g(48,n(e.lts)); if(e.lw!=null)g(370,e.lw);};
   const line=(e,a,b)=>{head('LINE',e);g(10,n(a.x));g(20,n(a.y));g(30,0);g(11,n(b.x));g(21,n(b.y));g(31,0);};
   const text=(e,layerEnt)=>{const t=textBox(e);head('TEXT',layerEnt||e);g(10,n(t.x0));g(20,n(t.y0));g(30,0);g(40,n(e.h));g(1,txt(e.s));if(e.rot)g(50,n(norm(e.rot)/RAD));
     if(e.ha||e.va){g(72,e.ha||0);g(11,n(e.x));g(21,n(e.y));g(31,0);g(73,e.va||0);}};
+  /* a viewport: where it sits on the sheet, then which part of the model it shows (view centre and view height) */
+  const vport=(e,id)=>{const own=id===1;head('VIEWPORT',e);g(10,n(e.x+e.w/2));g(20,n(e.y+e.h/2));g(30,0);g(40,n(e.w));g(41,n(e.h));g(68,id);g(69,id);
+    g(12,n(e.cx));g(22,n(e.cy));g(13,0);g(23,0);g(14,10);g(24,10);g(15,10);g(25,10);g(16,0);g(26,0);g(36,1);g(17,0);g(27,0);g(37,0);g(42,50);g(43,0);g(44,0);
+    g(45,n(e.h/e.sc));g(50,0);g(51,0);g(72,1000);g(90,32800+(e.locked&&!own?16384:0));g(1,'');g(281,0);g(71,1);g(74,0);
+    g(110,0);g(120,0);g(130,0);g(111,1);g(121,0);g(131,0);g(112,0);g(122,1);g(132,0);g(79,0);g(146,0);};
+  const sheetVp=l=>({layer:'0',x:-l.mg[0],y:-l.mg[1],w:l.L.pw,h:l.L.ph,cx:l.L.pw/2-l.mg[0],cy:l.L.ph/2-l.mg[1],sc:1});
+  const paperEnts=(l,own)=>{paper=true;if(own)vport(sheetVp(l),1);let id=2;for(const e of l.ents){if(e.type==='viewport')e._vid=id++;write(e);delete e._vid;}paper=false;};
   function write(e){
     switch(e.type){
       case 'line':line(e,P(e.x1,e.y1),P(e.x2,e.y2));break;
@@ -891,6 +1153,7 @@ function toDXF(doc,asBytes){
         if(!e.solid){const pd=e.pdef&&e.pdef.length?e.pdef:hatchLines(e.pat,e.sc,e.ang);g(52,n(e.ang||0));g(41,n(e.sc||1));g(77,0);g(78,pd.length);
           for(const d of pd){g(53,n(d.a));g(43,n(d.bx));g(44,n(d.by));g(45,n(d.ox));g(46,n(d.oy));g(79,d.d.length);for(const v of d.d)g(49,n(v));}}
         g(98,0);break;}
+      case 'viewport':vport(e,e._vid||2);break;
       case 'dim':{const d=dimGeom(e),mid=P(d.tp.x-Math.sin(d.ta)*e.h/2,d.tp.y+Math.cos(d.ta)*e.h/2);
         head('DIMENSION',e);g(2,e._blk);g(1,e.txt?txt(e.txt):'');g(3,e._sty);
         if(e.mode==='rad'||e.mode==='dia'){const far=e.mode==='dia'?P(2*e.x1-e.x2,2*e.y1-e.y2):P(e.x1,e.y1);
@@ -908,11 +1171,19 @@ function toDXF(doc,asBytes){
     for(const t of d.arrows){head('SOLID',z);g(10,n(t[0].x));g(20,n(t[0].y));g(30,0);g(11,n(t[1].x));g(21,n(t[1].y));g(31,0);g(12,n(t[2].x));g(22,n(t[2].y));g(32,0);g(13,n(t[2].x));g(23,n(t[2].y));g(33,0);}
     text({x:d.tp.x,y:d.tp.y,h:e.h,s:dimLabel(e,d.val),rot:d.ta,ha:1,va:0},z);
     g(0,'ENDBLK');g(8,'0');}
+  for(const l of lays)if(l.blk){g(0,'BLOCK');g(8,'0');g(2,l.blk);g(70,0);g(10,0);g(20,0);g(30,0);g(3,l.blk);paperEnts(l,false);g(0,'ENDBLK');g(8,'0');}
   g(0,'ENDSEC');g(0,'SECTION');g(2,'ENTITIES');
   for(const e of doc.ents)write(e);
+  if(lays.length)paperEnts(lays[0],true);
   g(0,'ENDSEC');g(0,'EOF');
   for(const e of dims){delete e._blk;delete e._sty;}
-  parts.push(buf); if(!asBytes)return parts.join('');
+  parts.push(buf);
+  /* layout names and paper sizes go in front, for the converter */
+  if(lays.length){const f=v=>dxfNum(v),one=s=>String(s).replace(/[\t\r\n]+/g,' ');
+    parts.unshift('DLLAY1\n'+lays.map(l=>{const L=l.L,u=L.u||1,pp=paperOf(L.pw*u,L.ph*u),w=(L.pw*u).toFixed(2),h=(L.ph*u).toFixed(2);
+      const pn=pp.name==='Custom'?'Custom_('+w+'_x_'+h+'_MM)':(pp.name.indexOf('ANSI')===0?pp.name.replace(' ','_'):'ISO_'+pp.name)+'_('+w+'_x_'+h+'_MM)';
+      return [one(L.name)||'Layout',l.blk,pn,f(L.pw),f(L.ph),f(l.mg[0]),f(l.mg[1]),f(l.mg[2]),f(l.mg[3]),f(u)].join('\t');}).join('\n')+'\n\n');}
+  if(!asBytes)return parts.join('');
   const enc=new TextEncoder(),chunks=parts.map(t=>enc.encode(t)),out=new Uint8Array(chunks.reduce((a,c)=>a+c.length,0));let o=0;
   for(const c of chunks){out.set(c,o);o+=c.length;} return out;
 }
@@ -1192,19 +1463,21 @@ if(typeof WorkerGlobalScope!=='undefined'&&typeof self!=='undefined'&&self insta
   };
 }
 if(typeof module!=='undefined')module.exports={TAU,RAD,norm,dist,P,mk,touch,clone,setBlocks,setPrec,prims,bbox,expand,xform,explodeEnt,simplify,dimGeom,dimLabel,entArea,entLength,
-  parseDXF,toDXF,toDXF12,csvEntities,csvPoints,makeZip,sampleDoc,offsetEnt,trimEnt,extendEnt,filletLines,cutPrimsOf,imgCorners,blockBBox,blockWeight,xformPrim,mInv,DwgBridge,jobOpen,jobExport,arc3,isect,mRot,mMirror,mTrans,mScale,mInsert,mMul,hexAci,aciHex,hatchLines,fromPrims,STD_LTYPES,docExtents};
+  parseDXF,toDXF,toDXF12,csvEntities,csvPoints,makeZip,sampleDoc,offsetEnt,trimEnt,extendEnt,filletLines,cutPrimsOf,imgCorners,blockBBox,blockWeight,xformPrim,mInv,DwgBridge,jobOpen,jobExport,arc3,isect,mRot,mMirror,mTrans,mScale,mInsert,mMul,hexAci,aciHex,hatchLines,fromPrims,STD_LTYPES,docExtents,
+  orthoPoint,orthoActive,setTextProps,PAPER,VP_SCALES,paperOf,newLayout,vpCorners,vpM,vpToModel,vpModelBox,vpScaleN,vpScaleOf,vpScaleLabel,vpFit,titleBlockEnts,textBox};
 </script>
 <script>
 'use strict';
 /* ================= application ================= */
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),cmdIn=$('cmdIn');
-const S={ents:[],layers:[],blocks:{},ltypes:{},assets:{},rev:0,savedRev:0,brev:0,file:null,cur:'0',sel:new Set(),cam:{x:0,y:0,z:.05},measure:null,name:'drawing',
+const S={ents:[],model:[],layouts:[],space:-1,camModel:null,mset:null,vpAct:null,layers:[],blocks:{},ltypes:{},assets:{},rev:0,savedRev:0,brev:0,file:null,cur:'0',sel:new Set(),cam:{x:0,y:0,z:.05},measure:null,name:'drawing',
   osnap:true,snap:{end:true,mid:true,cen:true,int:true,nea:false},grid:true,gridSnap:false,ortho:false,gridStep:100,txtH:250,prec:2,ltscale:1,
   offsetDist:0,filletR:0};
-const COL={bg:'#0f151c',grid:'rgba(130,160,190,.07)',grid2:'rgba(130,160,190,.17)',sel:'#f2a33a',snap:'#3de0c5',ink:'#dbe4ee',muted:'#8497ab'};
+const COL={accent:'#f2a33a',bg:'#0f151c',grid:'rgba(130,160,190,.07)',grid2:'rgba(130,160,190,.17)',sel:'#f2a33a',snap:'#3de0c5',ink:'#dbe4ee',muted:'#8497ab'};
 const FONT='"IBM Plex Mono",ui-monospace,Consolas,monospace';
-let W=300,H=200,dpr=1,dirty=true,T=null,lastCmd='line',drag=null,LM=new Map();
+let W=300,H=200,dpr=1,dirty=true,T=null,lastCmd='line',drag=null,LM=new Map(),shiftDown=false,hitK=1;   /* hitK: picking and snapping reach further under a finger */
+const TS={pts:new Map(),mode:null,id:-1,sx:0,sy:0,timer:0,aim:false,pinch:null,tapT:0,tapX:0,tapY:0,dblT:0,last:0,told:false};   /* fingers on the drawing */
 const cursor={w:P(0,0),s:P(-99,-99),pt:P(0,0),snap:null,inside:false};
 const hist=[];let hi=-1;
 const fmt=v=>fmtNum(v,S.prec);
@@ -1217,38 +1490,75 @@ function log(msg,cls){const el=$('log'),d=document.createElement('div');if(cls)d
 
 /* ---------- document, undo, autosave ---------- */
 /* Entities are never changed in place once committed: an edit swaps in a copy (see mut), so an undo step is just a list of references. */
-const ser=()=>JSON.stringify({ents:S.ents,layers:S.layers,blocks:S.blocks,ltypes:S.ltypes,cur:S.cur,name:S.name,set:{gridStep:S.gridStep,txtH:S.txtH,prec:S.prec,ltscale:S.ltscale}},strip);
-function docWeight(){let w=S.ents.length;for(const k in S.blocks)w+=S.blocks[k].ents.length;return w;}
-function applyDoc(){setBlocks(S.blocks);setPrec(S.prec);S.sel.clear();S.weight=docWeight();S.rev++;S.brev++;renderLayers();renderProps();syncStatus();}
+/* Model space and the sheets (layouts) each have their own list of objects. S.ents is always the list of the space on screen;
+   stash() puts it back where it belongs before anything reads the whole document. */
+const inLayout=()=>S.space>=0;
+const curLayout=()=>S.space>=0?S.layouts[S.space]:null;
+function stash(){if(S.space<0){S.model=S.ents;S.mset={gridStep:S.gridStep,txtH:S.txtH};}else{const L=S.layouts[S.space];if(L){L.ents=S.ents;L.gridStep=S.gridStep;L.txtH=S.txtH;}}}
+const modelEnts=()=>S.space<0?S.ents:S.model;
+const modelSet=()=>{stash();return {gridStep:S.mset.gridStep,txtH:S.mset.txtH,prec:S.prec,ltscale:S.ltscale};};
+const allLists=()=>{stash();return [S.model].concat(S.layouts.map(l=>l.ents));};
+const saveLayouts=()=>{stash();return S.layouts.map(l=>({name:l.name,pw:l.pw,ph:l.ph,mg:l.mg,u:l.u,mono:l.mono,frames:l.frames,txtH:l.txtH,gridStep:l.gridStep,ents:l.ents}));};
+const normLayout=l=>{const u=l.u||1;return Object.assign({name:'Layout',pw:420,ph:297,mg:[10,10,10,10],u:1,mono:true,frames:false,txtH:3.5/u,gridStep:u===1?10:0.5,ents:[]},l);};
+const ser=()=>JSON.stringify({ents:modelEnts(),layouts:saveLayouts(),layers:S.layers,blocks:S.blocks,ltypes:S.ltypes,cur:S.cur,name:S.name,set:modelSet()},strip);
+function docWeight(){let w=modelEnts().length;for(const l of S.layouts)w+=l.ents.length;for(const k in S.blocks)w+=S.blocks[k].ents.length;return w;}
+function applyDoc(){setBlocks(S.blocks);setPrec(S.prec);S.sel.clear();S.vpAct=null;S.weight=docWeight();S.rev++;S.brev++;renderLayers();renderTabs();renderProps();syncStatus();}
 function load(json){
   const d=typeof json==='string'?JSON.parse(json):json;
-  S.ents=d.ents||[];S.layers=d.layers&&d.layers.length?d.layers:[{name:'0',color:'#ffffff',visible:true,locked:false}];
+  closeTextEdit(false);
+  S.ents=d.ents||[];S.model=S.ents;S.space=-1;S.camModel=null;S.layouts=(d.layouts||[]).map(normLayout);
+  S.layers=d.layers&&d.layers.length?d.layers:[{name:'0',color:'#ffffff',visible:true,locked:false}];
   S.blocks=d.blocks||{};S.ltypes=d.ltypes||{};S.assets=d.assets||{};
   S.cur=S.layers.some(l=>l.name===d.cur)?d.cur:S.layers[0].name;S.name=d.name||'drawing';
   if(d.set){S.gridStep=d.set.gridStep||S.gridStep;S.txtH=d.set.txtH||S.txtH;S.prec=d.set.prec==null?S.prec:d.set.prec;S.ltscale=d.set.ltscale||1;}
-  let m=NEXT_ID-1;const scan=l=>{for(const e of l)if(e.id>m)m=e.id;};scan(S.ents);for(const k in S.blocks)scan(S.blocks[k].ents);
-  NEXT_ID=m+1;applyDoc();
+  S.mset={gridStep:S.gridStep,txtH:S.txtH};
+  let m=NEXT_ID-1;const scan=l=>{for(const e of l)if(e.id>m)m=e.id;};scan(S.ents);for(const l of S.layouts)scan(l.ents);for(const k in S.blocks)scan(S.blocks[k].ents);
+  NEXT_ID=m+1;for(const l of S.layouts)for(const e of l.ents)if(!e.id)e.id=NEXT_ID++;
+  applyDoc();
 }
-function snapNow(){return {ents:S.ents.slice(),layers:JSON.stringify(S.layers),blocks:Object.assign({},S.blocks),assets:Object.assign({},S.assets),ltypes:S.ltypes,cur:S.cur,name:S.name,
-  set:{gridStep:S.gridStep,txtH:S.txtH,prec:S.prec,ltscale:S.ltscale}};}
-function restore(h){S.ents=h.ents.slice();S.layers=JSON.parse(h.layers);S.blocks=Object.assign({},h.blocks);S.assets=Object.assign({},h.assets||{});S.ltypes=h.ltypes;S.cur=h.cur;S.name=h.name;
-  S.gridStep=h.set.gridStep;S.txtH=h.set.txtH;S.prec=h.set.prec;S.ltscale=h.set.ltscale;applyDoc();}
+function snapNow(){stash();return {ents:S.model.slice(),lays:S.layouts.map(l=>Object.assign({},l,{ents:l.ents.slice()})),layers:JSON.stringify(S.layers),blocks:Object.assign({},S.blocks),assets:Object.assign({},S.assets),ltypes:S.ltypes,cur:S.cur,name:S.name,
+  set:{gridStep:S.mset.gridStep,txtH:S.mset.txtH,prec:S.prec,ltscale:S.ltscale}};}
+function restore(h){
+  closeTextEdit(false);const here=curLayout(),keep=here?{cam:S.cam,name:here.name}:null;
+  S.model=h.ents.slice();S.layouts=(h.lays||[]).map(l=>Object.assign({},l,{ents:l.ents.slice()}));
+  S.layers=JSON.parse(h.layers);S.blocks=Object.assign({},h.blocks);S.assets=Object.assign({},h.assets||{});S.ltypes=h.ltypes;S.cur=h.cur;S.name=h.name;
+  S.mset={gridStep:h.set.gridStep,txtH:h.set.txtH};S.prec=h.set.prec;S.ltscale=h.set.ltscale;
+  /* stay on the sheet that was on screen if it still exists, otherwise go back to the model */
+  let sp=-1;if(keep){sp=S.space<S.layouts.length&&S.layouts[S.space].name===keep.name?S.space:S.layouts.findIndex(l=>l.name===keep.name);}
+  if(keep&&sp<0)S.cam=S.camModel||{x:0,y:0,z:.05};
+  S.space=sp;
+  if(sp<0){S.ents=S.model;S.gridStep=S.mset.gridStep;S.txtH=S.mset.txtH;}else{const L=S.layouts[sp];S.ents=L.ents;S.gridStep=L.gridStep;S.txtH=L.txtH;}
+  applyDoc();if(keep&&sp<0)zoomExtents();}
 function commit(){
   S.weight=docWeight();S.rev++;hist.splice(hi+1);hist.push(snapNow());const cap=S.weight>50000?12:60;while(hist.length>cap)hist.shift();hi=hist.length-1;
   renderProps();syncName();
 }
-function undo(){if(hi>0){hi--;restore(hist[hi]);return true;}log('Nothing to undo.');return false;}
-function redo(){if(hi<hist.length-1){hi++;restore(hist[hi]);}else log('Nothing to redo.');}
+function undo(){exitVp(true);if(hi>0){hi--;restore(hist[hi]);return true;}log('Nothing to undo.');return false;}
+function redo(){exitVp(true);if(hi<hist.length-1){hi++;restore(hist[hi]);}else log('Nothing to redo.');}
 function setDoc(d,msg){load(d);commit();zoomExtents();if(msg)log(msg,'res');}
+/* show the model (-1) or one of the sheets */
+function setSpace(i){
+  if(i===S.space||i>=S.layouts.length)return;
+  closeTextEdit(true);exitVp();if(T)endTool();stash();
+  if(S.space<0)S.camModel=S.cam;else S.layouts[S.space].cam=S.cam;
+  S.space=i;S.sel.clear();S.measure=null;
+  if(i<0){S.ents=S.model;S.cam=S.camModel||{x:0,y:0,z:.05};S.gridStep=S.mset.gridStep;S.txtH=S.mset.txtH;}
+  else{const L=S.layouts[i];S.ents=L.ents;S.gridStep=L.gridStep;S.txtH=L.txtH;if(L.cam)S.cam=L.cam;else fitPaper();}
+  renderTabs();renderProps();syncStatus();refreshPrompt();scn.camT=0;invalidate();
+}
 /* swap a committed entity for a private copy that may be edited */
 function mut(e){const i=S.ents.indexOf(e);if(i<0)return e;const k=clone(e);S.ents[i]=k;return k;}
 function relayer(from,to){
   const f=e=>e.layer===from?Object.assign(clone(e),{layer:to}):e;
-  S.ents=S.ents.map(f);
+  stash();S.model=S.model.map(f);for(const l of S.layouts)l.ents=l.ents.map(f);S.ents=S.space<0?S.model:S.layouts[S.space].ents;
   for(const k in S.blocks){const b=S.blocks[k];if(b.ents.some(e=>e.layer===from))S.blocks[k]={bx:b.bx,by:b.by,ents:b.ents.map(f)};}
   setBlocks(S.blocks);S.brev++;
 }
 const ltNames=()=>[...new Set(Object.keys(STD_LTYPES).concat(Object.keys(S.ltypes)))];
+/* lineweights are kept as in DWG files: hundredths of a millimetre */
+const LWS=[0,5,9,13,15,18,20,25,30,35,40,50,53,60,70,80,90,100,106,120,140,158,200,211];
+const lwOpts=(cur,none)=>`<option value=""${cur==null?' selected':''}>${none}</option>`+(cur!=null&&LWS.indexOf(cur)<0?[cur]:[]).concat(LWS).map(v=>`<option value="${v}"${cur===v?' selected':''}>${(v/100).toFixed(2)}</option>`).join('');
+const lwMm=(e,l)=>(e.lw>=0?e.lw:l&&l.lw>=0?l.lw:25)/100;
 
 /* ---------- layers ---------- */
 const ICON={
@@ -1262,6 +1572,7 @@ function renderLayers(){
     <input type="color" id="lc${i}" value="${esc(l.color)}" aria-label="Colour of layer ${esc(l.name)}">
     <button class="lname" data-a="cur" title="Click to draw on this layer. Double-click to rename">${esc(l.name)}</button>
     <select id="ll${i}" class="llt" aria-label="Linetype of layer ${esc(l.name)}" title="Linetype">${lts.map(n=>`<option${ltKey(l.lt||'CONTINUOUS')===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
+    <select id="lw${i}" class="llw" aria-label="Lineweight of layer ${esc(l.name)}" title="Lineweight in mm, used when printing">${lwOpts(l.lw,'Default')}</select>
     <button class="ic${l.visible?'':' off'}" data-a="vis" title="${l.visible?'Hide':'Show'} layer" aria-label="${l.visible?'Hide':'Show'} layer ${esc(l.name)}">${ICON.eye}</button>
     <button class="ic${l.locked?' on':''}" data-a="lock" title="${l.locked?'Unlock':'Lock'} layer" aria-label="${l.locked?'Unlock':'Lock'} layer ${esc(l.name)}">${l.locked?ICON.lock:ICON.unlock}</button>
     ${l.name==='0'?'<span style="width:19px"></span>':`<button class="ic" data-a="del" title="Delete layer, objects move to layer 0" aria-label="Delete layer ${esc(l.name)}">${ICON.del}</button>`}
@@ -1288,13 +1599,15 @@ $('layers').addEventListener('input',ev=>{if(ev.target.type==='color'){S.layers[
 $('layers').addEventListener('change',ev=>{
   if(ev.target.type==='color')commit();
   else if(ev.target.classList.contains('llt')){const l=S.layers[+ev.target.closest('.lay').dataset.i];if(ev.target.value==='CONTINUOUS')delete l.lt;else l.lt=ev.target.value;commit();}
+  else if(ev.target.classList.contains('llw')){const l=S.layers[+ev.target.closest('.lay').dataset.i];if(ev.target.value==='')delete l.lw;else l.lw=+ev.target.value;invalidate();commit();}
 });
 $('bLayer').onclick=()=>{let n=1;while(LM.has('Layer'+n))n++;const pal=['#00ffff','#ffff00','#00ff00','#ff00ff','#ff7f00','#7f9fff'];
   S.layers.push({name:'Layer'+n,color:pal[(S.layers.length-1)%pal.length],visible:true,locked:false});S.cur='Layer'+n;renderLayers();commit();};
 
 /* ---------- properties ---------- */
-const TYPE_NAME={line:'Line',pline:'Polyline',circle:'Circle',arc:'Arc',text:'Text',dim:'Dimension',point:'Point',hatch:'Hatch',insert:'Block',image:'Picture'};
+const TYPE_NAME={line:'Line',pline:'Polyline',circle:'Circle',arc:'Arc',text:'Text',dim:'Dimension',point:'Point',hatch:'Hatch',insert:'Block',image:'Picture',viewport:'Viewport'};
 const DIM_NAME={h:'Horizontal',v:'Vertical',rot:'Rotated',aligned:'Aligned',rad:'Radius',dia:'Diameter'};
+const layU=()=>{const L=curLayout();return L?L.u||1:1;};
 function propRows(e){
   const r=[],ro=(l,v)=>r.push({l,v}),ed=(l,k,t='num',o)=>r.push({l,k,t,o});
   switch(e.type){
@@ -1309,55 +1622,131 @@ function propRows(e){
     case 'hatch':ed('Pattern','pat','opt',[['ANSI31','Lines (ANSI31)'],['SOLID','Solid fill']].concat(e.solid||e.pat==='ANSI31'?[]:[[e.pat,e.pat]]));
       if(!e.solid){ed('Scale','sc');ed('Angle','ang');} ro('Area',fmt(entArea(e)));ro('Boundaries',e.loops.length);break;
     case 'image':{const m=e.m,A=S.assets[e.asset];ro('File',(e.name||'')+(A&&A.kind==='pdf'?', page '+(e.page||1):''));ed('Width','iw');ro('Height',fmt(e.h*Math.hypot(m.c,m.d)));
-      ro('Rotation',fmt(norm(Math.atan2(m.b,m.a))/RAD)+'\u00b0');ed('Opacity %','op');ed('Invert colours','inv','bool');ed('X','mx');ed('Y','my');break;}
+      ro('Rotation',fmt(norm(Math.atan2(m.b,m.a))/RAD)+'°');ed('Opacity %','op');ed('Invert colours','inv','bool');ed('X','mx');ed('Y','my');break;}
     case 'insert':{const m=e.m;ro('Block',e.name);ed('X','mx');ed('Y','my');ro('Scale',fmt(Math.hypot(m.a,m.b)));ro('Rotation',fmt(norm(Math.atan2(m.b,m.a))/RAD)+'°');ro('Objects inside',blockWeight(e.name));break;}
+    case 'viewport':{const n=vpScaleN(e,layU()),std=VP_SCALES.find(v=>Math.abs(v-n)<1e-6*v);
+      ed('Scale','vs','opt',VP_SCALES.map(v=>[v,'1:'+v]).concat(std?[]:[[n,vpScaleLabel(e,layU())+' (custom)']]));ed('Scale 1 :','vn');ed('Locked','locked','bool');
+      ed('X','x');ed('Y','y');ed('Width','w');ed('Height','h');ed('Model centre X','cx');ed('Model centre Y','cy');break;}
   }
   return r;
+}
+/* the fields that may be changed for several selected objects of one kind at a time */
+const MULTI={text:['s','h','rot','ha'],dim:['txt','h'],circle:['r'],arc:['r'],pline:['closed'],hatch:['pat','sc','ang'],image:['op','inv'],viewport:['vs','vn','locked']};
+function getProp(e,k){
+  switch(k){
+    case 'mx':return e.m.e;case 'my':return e.m.f;case 'iw':return e.w*Math.hypot(e.m.a,e.m.b);case 'op':return picOp(e)*100;case 'inv':return picInv(e);
+    case 'pat':return e.solid?'SOLID':e.pat;case 'vs':case 'vn':return +vpScaleN(e,layU()).toPrecision(10);case 'th':return e.h;
+  }
+  return e[k];
+}
+/* returns false when the value is not usable */
+function setProp(e,k,t,v){
+  if(k==='th'){if(e.type!=='text'&&e.type!=='dim')return true;k='h';}
+  if(e.type==='text'&&(k==='s'||k==='h'||k==='rot'||k==='ha')){
+    if(k==='s'&&!String(v).trim())return false;if(k==='h'&&!(v>0))return false;
+    setTextProps(e,k==='rot'?{rot:v*RAD}:{[k]:v});return true;}
+  if(t==='bool'){e[k]=!!v;return true;}
+  if(t==='str'){if(!v)return false;e[k]=v;return true;}
+  if(t==='ostr'){if(String(v).trim())e[k]=String(v).trim();else delete e[k];return true;}
+  if(t==='opt'){
+    if(k==='pat'){e.solid=v==='SOLID';e.pat=v;if(e.solid)delete e.pdef;else{e.sc=e.sc||Math.max(1,nice(S.txtH/25));e.ang=e.ang||0;e.pdef=hatchLines(e.pat,e.sc,e.ang);}return true;}
+    if(k==='vs'){const n=parseFloat(v);if(!(n>0))return false;if(e.locked)return 'locked';e.sc=vpScaleOf(n,layU());return true;}
+    const n=parseInt(v,10);if(n)e[k]=n;else delete e[k];return true;}
+  if(isNaN(v)||((k==='r'||k==='h'||k==='w'||k==='sc'||k==='iw'||k==='op'||k==='vn')&&v<=0))return false;
+  if(k==='mx')e.m.e=v;else if(k==='my')e.m.f=v;
+  else if(k==='iw')e.m=mMul(mScale(P(e.m.e,e.m.f),v/(e.w*Math.hypot(e.m.a,e.m.b))),e.m);
+  else if(k==='op')e.op=Math.max(0.05,Math.min(1,v/100));
+  else if(k==='vn'){if(e.locked)return 'locked';e.sc=vpScaleOf(v,layU());}
+  else if((k==='cx'||k==='cy')&&e.type==='viewport'&&e.locked)return 'locked';
+  else e[k]=t==='deg'?norm(v*RAD):v;
+  if(e.type==='hatch'&&(k==='sc'||k==='ang'))e.pdef=hatchLines(e.pat,e.sc,e.ang);
+  return true;
+}
+const same=(a,b)=>a===b||(typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<=1e-9*(Math.abs(a)+Math.abs(b)+1));
+function rowHtml(r,i,list){
+  if(!r.k)return `<span class="k">${r.l}</span><span class="v">${esc(r.v)}</span>`;
+  const first=getProp(list[0],r.k),mixed=list.some(e=>!same(getProp(e,r.k)||0,first||0)&&!(getProp(e,r.k)===first));
+  if(r.t==='bool')return `<label for="pf${i}">${r.l}</label><span><input type="checkbox" id="pf${i}" data-k="${r.k}" data-t="bool"${!mixed&&first?' checked':''}${mixed?' data-mixed="1"':''}></span>`;
+  if(r.t==='opt'){const cur=first||0;return `<label for="pf${i}">${r.l}</label><select id="pf${i}" data-k="${r.k}" data-t="opt">${mixed?'<option value="" selected>(varies)</option>':''}${r.o.map(([v,n])=>`<option value="${esc(v)}"${!mixed&&String(v)===String(cur)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;}
+  const txt=r.t==='str'||r.t==='ostr',v=mixed?'':txt?(first||''):r.t==='deg'?+(norm(first||0)/RAD).toFixed(6):+(+(first||0)).toFixed(6);
+  return `<label for="pf${i}">${r.l}</label><input type="${txt?'text':'number'}" step="any" id="pf${i}" data-k="${r.k}" data-t="${r.t}" value="${esc(v)}"${mixed?' placeholder="varies"':r.t==='ostr'?' placeholder="measured value"':''}>`;
+}
+function sheetHtml(L){
+  const u=L.u||1,pp=paperOf(L.pw*u,L.ph*u),mgs=L.mg.every(v=>Math.abs(v-L.mg[0])<1e-9),n=L.ents.filter(e=>e.type==='viewport').length;
+  return `<div class="props" id="sheetBox"><label for="shSize">Sheet size</label><select id="shSize">${Object.keys(PAPER).concat(['Custom']).map(k=>`<option${k===pp.name?' selected':''}>${k}</option>`).join('')}</select>
+    <label for="shLand">Orientation</label><select id="shLand"><option value="1"${pp.land?' selected':''}>Landscape</option><option value="0"${pp.land?'':' selected'}>Portrait</option></select>
+    <label for="shW">Width mm</label><input type="number" step="any" min="10" id="shW" value="${+(L.pw*u).toFixed(2)}">
+    <label for="shH">Height mm</label><input type="number" step="any" min="10" id="shH" value="${+(L.ph*u).toFixed(2)}">
+    <label for="shMg">Margin mm</label><input type="number" step="any" min="0" id="shMg" value="${mgs?+(L.mg[0]*u).toFixed(2):''}"${mgs?'':' placeholder="varies"'}>
+    <label for="shMono">Printed lines</label><select id="shMono"><option value="1"${L.mono?' selected':''}>Black</option><option value="0"${L.mono?'':' selected'}>In colour</option></select>
+    <label for="shFr">Viewport frames</label><span><label><input type="checkbox" id="shFr"${L.frames?' checked':''}> print them</label></span>
+    <span class="k">Viewports</span><span class="v">${n}</span><span class="k">Objects</span><span class="v">${S.ents.length-n}</span></div>
+    <div class="btnrow"><button data-act="mview">Add viewport</button><button data-act="titleblk">Add title block</button><button data-act="plot">PDF / Print</button></div>
+    <p class="hint">The dashed line is the printable margin. Double-click inside a viewport to pan and zoom the model through it; double-click outside, or press Esc, to finish. Select a viewport by its frame to set its scale or lock it.</p>`;
 }
 function renderProps(){
   invalidate();
   const el=$('props'),sel=S.sel.size?S.ents.filter(e=>S.sel.has(e.id)):[];
   const laySel=cur=>`<label for="pLayer">Layer</label><select id="pLayer">${cur==null?'<option value="" selected>(mixed)</option>':''}${S.layers.map(l=>`<option${l.name===cur?' selected':''}>${esc(l.name)}</option>`).join('')}</select>`;
   if(!sel.length){
+    const L=curLayout();if(L){el.innerHTML=sheetHtml(L);return;}
     const x=docExtents(S.ents),nb=Object.keys(S.blocks).length;
-    el.innerHTML=`<div class="props"><span class="k">Objects</span><span class="v">${S.ents.length}</span>${x?`<span class="k">Extents</span><span class="v">${fmt(x.x1-x.x0)} × ${fmt(x.y1-x.y0)}</span>`:''}${nb?`<span class="k">Blocks</span><span class="v">${nb}</span>`:''}</div><p class="hint">Select an object to see and edit its values.</p>`;return;}
-  if(sel.length>1){
-    const lay=sel.every(e=>e.layer===sel[0].layer)?sel[0].layer:null,tot=sel.reduce((s,e)=>s+(e.type==='dim'?0:entLength(e)),0);
-    const kinds={};sel.forEach(e=>kinds[TYPE_NAME[e.type]]=(kinds[TYPE_NAME[e.type]]||0)+1);
-    el.innerHTML=`<div class="props"><span class="k">Selected</span><span class="v">${sel.length} objects</span>${laySel(lay)}<span class="k">Total length</span><span class="v">${fmt(tot)}</span><span class="k">Kinds</span><span class="v">${esc(Object.entries(kinds).map(([k,v])=>v+' '+k).join(', '))}</span></div>`;return;}
-  const e=sel[0],L=LM.get(e.layer)||{color:'#ffffff'},own=e.color&&e.color!=='BYBLOCK',lt=ltKey(e.lt);
-  el.innerHTML=`<div class="props"><span class="k">Type</span><span class="v">${TYPE_NAME[e.type]} #${e.id}</span>${laySel(e.layer)}
-    <label for="pColBy">Colour</label><span class="colrow"><input type="color" id="pCol" value="${esc(own?e.color:L.color)}" aria-label="Object colour"><label><input type="checkbox" id="pColBy"${own?'':' checked'}> by layer</label></span>
-    <label for="pLt">Linetype</label><select id="pLt"><option value=""${lt?'':' selected'}>By layer</option>${ltNames().map(n=>`<option${lt===n?' selected':''}>${esc(n)}</option>`).join('')}</select>`+
-    propRows(e).map((r,i)=>{
-    if(!r.k)return `<span class="k">${r.l}</span><span class="v">${esc(r.v)}</span>`;
-    if(r.t==='bool')return `<label for="pf${i}">${r.l}</label><span><input type="checkbox" id="pf${i}" data-k="${r.k}" data-t="bool"${(r.k==='inv'?picInv(e):e[r.k])?' checked':''}></span>`;
-    if(r.t==='opt'){const cur=r.k==='pat'?(e.solid?'SOLID':e.pat):(e[r.k]||0);return `<label for="pf${i}">${r.l}</label><select id="pf${i}" data-k="${r.k}" data-t="opt">${r.o.map(([v,n])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;}
-    const raw=r.k==='mx'?e.m.e:r.k==='my'?e.m.f:r.k==='iw'?e.w*Math.hypot(e.m.a,e.m.b):r.k==='op'?picOp(e)*100:e[r.k];
-    const v=r.t==='str'||r.t==='ostr'?(raw||''):r.t==='deg'?+(norm(raw||0)/RAD).toFixed(6):+(+(raw||0)).toFixed(6);
-    return `<label for="pf${i}">${r.l}</label><input type="${r.t==='str'||r.t==='ostr'?'text':'number'}" step="any" id="pf${i}" data-k="${r.k}" data-t="${r.t}" value="${esc(v)}"${r.t==='ostr'?' placeholder="measured value"':''}>`;}).join('')+'</div>';
+    el.innerHTML=`<div class="props"><span class="k">Objects</span><span class="v">${S.ents.length}</span>${x?`<span class="k">Extents</span><span class="v">${fmt(x.x1-x.x0)} × ${fmt(x.y1-x.y0)}</span>`:''}${nb?`<span class="k">Blocks</span><span class="v">${nb}</span>`:''}</div><p class="hint">Select an object to see and edit its values. Double-click a text to change its words.</p>`;return;}
+  const e=sel[0],one=sel.length===1,sameType=sel.every(k=>k.type===e.type),L0=LM.get(e.layer)||{color:'#ffffff'};
+  const lay=sel.every(k=>k.layer===e.layer)?e.layer:null,own=k=>!!(k.color&&k.color!=='BYBLOCK'),colMixed=sel.some(k=>own(k)!==own(e)||(own(e)&&k.color!==e.color));
+  const lt=ltKey(e.lt),ltMixed=sel.some(k=>ltKey(k.lt)!==lt),lwMixed=sel.some(k=>k.lw!==e.lw);
+  let rows;
+  if(one)rows=propRows(e);
+  else if(sameType)rows=propRows(e).filter(r=>r.k&&(MULTI[e.type]||[]).indexOf(r.k)>=0);
+  else rows=sel.some(k=>k.type==='text'||k.type==='dim')?[{l:'Text height',k:'th',t:'num'}]:[];
+  const list=one?sel:rows.length&&rows[0].k==='th'?sel.filter(k=>k.type==='text'||k.type==='dim'):sel;
+  let head;
+  if(one)head=`<span class="k">Type</span><span class="v">${TYPE_NAME[e.type]} #${e.id}</span>`;
+  else{const kinds={};sel.forEach(k=>kinds[TYPE_NAME[k.type]]=(kinds[TYPE_NAME[k.type]]||0)+1);const tot=sel.reduce((a,k)=>a+(k.type==='dim'?0:entLength(k)),0);
+    head=`<span class="k">Selected</span><span class="v">${sel.length} objects: ${esc(Object.entries(kinds).map(([k,v])=>v+' '+k).join(', '))}</span><span class="k">Total length</span><span class="v">${fmt(tot)}</span>`;}
+  el.innerHTML=`<div class="props">${head}${laySel(lay)}
+    <label for="pColBy">Colour</label><span class="colrow"><input type="color" id="pCol" value="${esc(own(e)?e.color:L0.color)}" aria-label="Object colour"><label><input type="checkbox" id="pColBy"${!colMixed&&!own(e)?' checked':''}${colMixed?' data-mixed="1"':''}> by layer</label></span>
+    <label for="pLt">Linetype</label><select id="pLt">${ltMixed?'<option value="*" selected>(varies)</option>':''}<option value=""${!ltMixed&&!lt?' selected':''}>By layer</option>${ltNames().map(n=>`<option${!ltMixed&&lt===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
+    <label for="pLw">Lineweight</label><select id="pLw">${lwMixed?'<option value="*" selected>(varies)</option>':''}${lwOpts(lwMixed?undefined:e.lw,'By layer').replace(lwMixed?' selected':'\u0000','')}</select>`+
+    rows.map((r,i)=>rowHtml(r,i,list)).join('')+'</div>'+
+    (one&&e.type==='viewport'?'<div class="btnrow"><button data-act="vpfit">Fit the model</button><button data-act="vpenter">Pan / zoom inside</button></div>':'')+
+    (!one&&rows.length?'<p class="hint">A change here is applied to all '+list.length+' selected '+(rows[0].k==='th'?'texts and dimensions':'objects')+'.</p>':'');
+  el.querySelectorAll('[data-mixed]').forEach(c=>{c.indeterminate=true;});
+}
+/* change every selected object in one pass (each is swapped for a private copy) and record one undo step */
+function mutSel(fn){let n=0;S.ents=S.ents.map(e=>{if(!S.sel.has(e.id))return e;const k=clone(e);if(fn(k)===false)return e;n++;return touch(k);});if(n)commit();else renderProps();return n;}
+function sheetChange(t){
+  const L=curLayout();if(!L)return;const u=L.u||1,pp=paperOf(L.pw*u,L.ph*u);
+  const size=(name,land)=>{const d=PAPER[name];if(!d)return;L.pw=(land?d[1]:d[0])/u;L.ph=(land?d[0]:d[1])/u;};
+  if(t.id==='shSize'){if(t.value==='Custom'){L.pw+=1/u;}else size(t.value,pp.land);}
+  else if(t.id==='shLand'){const land=t.value==='1';if(land!==(L.pw>=L.ph)){const w=L.pw;L.pw=L.ph;L.ph=w;}}
+  else if(t.id==='shW'||t.id==='shH'){const v=parseFloat(t.value);if(v>=10&&v<=5000){if(t.id==='shW')L.pw=v/u;else L.ph=v/u;}}
+  else if(t.id==='shMg'){const v=parseFloat(t.value);if(v>=0&&v<Math.min(L.pw,L.ph)*u/2)L.mg=[v/u,v/u,v/u,v/u];}
+  else if(t.id==='shMono')L.mono=t.value==='1';
+  else if(t.id==='shFr')L.frames=t.checked;
+  else return;
+  commit();
 }
 $('props').addEventListener('change',ev=>{
-  const t=ev.target,sel=S.ents.filter(e=>S.sel.has(e.id));if(!sel.length)return;
-  if(t.id==='pLayer'){if(t.value){for(const e of sel)mut(e).layer=t.value;commit();}return;}
-  const e=mut(sel[0]);
-  if(t.id==='pColBy'){if(t.checked)delete e.color;else e.color=$('pCol').value;touch(e);commit();return;}
-  if(t.id==='pCol'){e.color=t.value;touch(e);commit();return;}
-  if(t.id==='pLt'){if(t.value)e.lt=t.value;else delete e.lt;commit();return;}
+  const t=ev.target;if(t.closest('#sheetBox')){sheetChange(t);return;}
+  if(!S.sel.size)return;
+  if(t.id==='pLayer'){if(t.value)mutSel(e=>{e.layer=t.value;});return;}
+  if(t.id==='pColBy'){const c=$('pCol').value;mutSel(e=>{if(t.checked)delete e.color;else e.color=c;});return;}
+  if(t.id==='pCol'){mutSel(e=>{e.color=t.value;});return;}
+  if(t.id==='pLt'){if(t.value!=='*')mutSel(e=>{if(t.value)e.lt=t.value;else delete e.lt;});return;}
+  if(t.id==='pLw'){if(t.value!=='*')mutSel(e=>{if(t.value==='')delete e.lw;else e.lw=+t.value;});return;}
   const k=t.dataset.k;if(!k)return;
-  if(t.dataset.t==='bool')e[k]=t.checked;
-  else if(t.dataset.t==='str'){if(!t.value){renderProps();return;}e[k]=t.value;}
-  else if(t.dataset.t==='ostr'){if(t.value.trim())e[k]=t.value.trim();else delete e[k];}
-  else if(t.dataset.t==='opt'){
-    if(k==='pat'){e.solid=t.value==='SOLID';e.pat=t.value;if(e.solid)delete e.pdef;else{e.sc=e.sc||Math.max(1,nice(S.txtH/25));e.ang=e.ang||0;e.pdef=hatchLines(e.pat,e.sc,e.ang);}}
-    else{const n=parseInt(t.value,10);if(n)e[k]=n;else delete e[k];}}
-  else{const v=parseFloat(t.value);if(isNaN(v)||((k==='r'||k==='h'||k==='sc'||k==='iw'||k==='op')&&v<=0)){renderProps();return;}
-    if(k==='mx')e.m.e=v;else if(k==='my')e.m.f=v;
-    else if(k==='iw')e.m=mMul(mScale(P(e.m.e,e.m.f),v/(e.w*Math.hypot(e.m.a,e.m.b))),e.m);
-    else if(k==='op')e.op=Math.max(0.05,Math.min(1,v/100));
-    else e[k]=t.dataset.t==='deg'?norm(v*RAD):v;
-    if(e.type==='hatch'&&(k==='sc'||k==='ang'))e.pdef=hatchLines(e.pat,e.sc,e.ang);}
-  touch(e);commit();
+  const ty=t.dataset.t,v=ty==='bool'?t.checked:ty==='str'||ty==='ostr'||ty==='opt'?t.value:parseFloat(t.value);let bad=false,locked=false;
+  if(ty==='opt'&&v==='')return;
+  mutSel(e=>{const r=setProp(e,k,ty,v);if(r==='locked'){locked=true;return false;}if(r===false){bad=true;return false;}});
+  if(locked)log('That viewport is locked. Untick Locked to change its scale or view.','err');
+  else if(bad)log('That value cannot be used here.','err');
+});
+$('props').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-act]');if(!b)return;b.blur();const a=b.dataset.act;
+  if(a==='vpfit'){const x=docExtents(visibleOf(modelEnts()));if(!x){log('The model is empty.','err');return;}let lk=false;mutSel(e=>{if(e.type!=='viewport')return false;if(e.locked){lk=true;return false;}vpFit(e,x,layU());});if(lk)log('That viewport is locked.','err');}
+  else if(a==='vpenter'){const e=selEnts().find(k=>k.type==='viewport');if(e)enterVp(e);}
+  else start(a);
 });
 $('props').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.blur();});
 
@@ -1365,7 +1754,12 @@ $('props').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.blur();
 /* The drawing is painted into an off-screen picture in short time slices, so the page stays responsive however large the file is.
    Blocks are drawn in their own coordinates through a canvas transform (never copied), parts outside the view are skipped,
    and objects smaller than a pixel become a dot or are left out. Panning and zooming reuse the last picture until a new one is ready. */
-const colCache={};
+const colCache={},paperCache={};
+/* on white paper: light colours would not show, so they are printed black; "black lines" prints everything black */
+function paperCol(hex){let c=paperCache[hex];if(c)return c;const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return paperCache[hex]=(0.299*r+0.587*g+0.114*b>200?'#000000':hex);}
+const monoCol=()=>'#000000';
+const VP_FRAME='#4c9bff';
 function visCol(hex){if(colCache[hex])return colCache[hex];const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
   return colCache[hex]=Math.max(r,g,b)<96?'#c9d3de':hex;}
 const dashCache=new Map();
@@ -1377,7 +1771,10 @@ function dashLocal(e,l,sc){
     if(dashCache.size>500)dashCache.clear();dashCache.set(key,q);}
   if(!q)return null;const px=q.tot*sc;return px<7||px>6000?null:q;
 }
-const mkR=(c,budget)=>({c,n:0,t0:performance.now(),budget,col:null,fill:null,dk:'',dkSet:null,cnt:0,open:false,al:1,force:null,dashPx:false,skip:null,selIn:null,selCol:null,max:Infinity,stop:false});
+const mkR=(c,budget)=>({c,n:0,t0:performance.now(),budget,col:null,fill:null,dk:'',dkSet:null,cnt:0,open:false,al:1,force:null,dashPx:false,skip:null,selIn:null,selCol:null,max:Infinity,stop:false,
+  paper:false,plot:false,pcol:null,lwK:0,lwMin:1,lw:null,frames:true});
+/* set a drawing pass up for a sheet: colours for white paper and true lineweights; k is pixels for one millimetre */
+function paperPass(R,L,k,plot){R.paper=true;R.plot=!!plot;R.pcol=L.mono?monoCol:paperCol;R.lwK=k;R.lwMin=plot?Math.max(1,0.05*k):1;R.frames=plot?!!L.frames:true;return R;}
 function flush(R){if(R.open){R.c.stroke();R.open=false;R.cnt=0;}}
 function useStroke(R,col,dash,dk){
   if(!R.open||R.col!==col||R.dk!==dk||R.cnt>3000){flush(R);
@@ -1389,6 +1786,7 @@ function useStroke(R,col,dash,dk){
 function useFill(R,col){if(R.fill!==col){R.c.fillStyle=col;R.fill=col;}}
 function strokeFor(R,e,l,col,sc,sel,plain){
   let d=null,dk='';
+  if(R.lwK){const w=(sel||R.force?1.25:Math.max(lwMm(e,l)*R.lwK,R.lwMin))/sc;if(R.lw!==w){flush(R);R.c.lineWidth=w;R.lw=w;}}
   if(sel||R.dashPx){d=[6/sc,4/sc];dk='s'+sc;}
   else if(!plain&&!R.force){const q=dashLocal(e,l,sc);if(q){d=q.d;dk=q.k;}}
   useStroke(R,col,d,dk);
@@ -1419,7 +1817,7 @@ function hatchL(R,e,col,ox,oy,sc,view,sel){
   const bb=bbox(e),x0=Math.max(bb.x0,view.x0),x1=Math.min(bb.x1,view.x1),y0=Math.max(bb.y0,view.y0),y1=Math.min(bb.y1,view.y1);
   if(x0>=x1||y0>=y1)return;const cs=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
   for(const d of e.pdef){const a=d.a*RAD,step=-d.ox*Math.sin(a)+d.oy*Math.cos(a);if(!isFinite(step)||Math.abs(step)*sc<3.5){soft(.28);return;}}
-  loops();c.save();c.clip('evenodd');c.lineWidth=1/sc;
+  loops();c.save();c.clip('evenodd');c.lineWidth=(R.lwK?Math.max(0.13*R.lwK,R.lwMin):1)/sc;R.lw=null;
   for(const d of e.pdef){const a=d.a*RAD,ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux,step=d.ox*nx+d.oy*ny;let nmin=Infinity,nmax=-Infinity;
     for(const [x,y] of cs){const n=(x-d.bx)*nx+(y-d.by)*ny;if(n<nmin)nmin=n;if(n>nmax)nmax=n;}
     const k0=Math.floor(Math.min(nmin/step,nmax/step)),k1=Math.ceil(Math.max(nmin/step,nmax/step));
@@ -1508,7 +1906,7 @@ async function renderHi(e,rt,cam,key){
 }
 function drawPic(R,e,ox,oy){
   const c=R.c,rt=rtFor(e);flush(R);if(!rt.bmp)return rt;
-  c.save();c.globalAlpha=R.al*picOp(e);if(picInv(e))c.filter='invert(1)';
+  c.save();c.globalAlpha=R.al*(R.paper?(e.op!=null?e.op:1):picOp(e));if(!R.paper&&picInv(e))c.filter='invert(1)';
   if(rt.hi&&R.cam&&rt.hi.key===hiKey(e,R.cam)){c.setTransform(1,0,0,1,0,0);c.drawImage(rt.hi.cv,0,0);}
   else{c.transform(e.m.a,e.m.b,e.m.c,e.m.d,e.m.e-ox,e.m.f-oy);c.transform(e.w/rt.bw,0,0,-e.h/rt.bh,0,e.h);c.imageSmoothingQuality='high';c.drawImage(rt.bmp,0,0);}
   c.restore();return rt;
@@ -1516,7 +1914,7 @@ function drawPic(R,e,ox,oy){
 /* T maps this level's coordinates to device pixels; view is the visible box in this level's coordinates; sc is CSS pixels per unit */
 function* walk(R,list,T,view,sc,ctxLayer,ctxColor,depth,top){
   const c=R.c,ox=(view.x0+view.x1)/2,oy=(view.y0+view.y1)/2,dot=1/sc,forced=R.force;
-  const level=()=>{flush(R);c.setTransform(T.a,T.b,T.c,T.d,T.a*ox+T.c*oy+T.e,T.b*ox+T.d*oy+T.f);c.lineWidth=1.25/sc;R.dkSet=null;};
+  const level=()=>{flush(R);c.setTransform(T.a,T.b,T.c,T.d,T.a*ox+T.c*oy+T.e,T.b*ox+T.d*oy+T.f);c.lineWidth=1.25/sc;R.lw=null;R.dkSet=null;};
   level();
   for(let i=0;i<list.length;i++){
     const e=list[i];
@@ -1524,8 +1922,11 @@ function* walk(R,list,T,view,sc,ctxLayer,ctxColor,depth,top){
     if(R.stop)return;
     let lname=e.layer;if(lname==='0'&&ctxLayer)lname=ctxLayer;
     const l=LM.get(lname);
-    if(l){if(!l.visible)continue;}else if(top)continue;
-    if(top){if(R.skip&&R.skip.has(e.id))continue;const al=l.locked?.55:1;if(al!==R.al){flush(R);c.globalAlpha=al;R.al=al;}}
+    let live=false,bare=false;
+    /* hidden layers are skipped, and so are layers set not to print when printing. A viewport on such a layer
+       (the usual way to hide its frame) still shows the model: only its frame is left out. */
+    if(l){if(!l.visible||(R.plot&&l.plot===false)){if(e.type!=='viewport'||!R.paper||forced)continue;bare=true;}}else if(top)continue;
+    if(top){if(R.skip&&R.skip.has(e.id)){if(e.type!=='viewport')continue;live=true;}const al=l.locked&&!R.paper?.55:1;if(al!==R.al){flush(R);c.globalAlpha=al;R.al=al;}}
     const bb=bbox(e);if(bb.x1<view.x0||bb.x0>view.x1||bb.y1<view.y0||bb.y0>view.y1)continue;
     const size=Math.max(bb.x1-bb.x0,bb.y1-bb.y0)*sc,isPt=e.type==='point';
     if(!isPt&&size<0.35)continue;
@@ -1533,11 +1934,17 @@ function* walk(R,list,T,view,sc,ctxLayer,ctxColor,depth,top){
     if(forced)col=forced;
     else if(R.selCol)col=R.selCol;
     else if(top&&R.selIn&&R.selIn.has(e.id)){col=COL.sel;sel=true;}
-    else{const ec=e.color;col=visCol(ec?(ec==='BYBLOCK'?(ctxColor||lc):ec):lc);}
+    else{const ec=e.color;col=(R.pcol||visCol)(ec?(ec==='BYBLOCK'?(ctxColor||lc):ec):lc);}
+    if(e.type==='viewport'){
+      /* the model seen through the window, then the window's frame (shown on screen, printed only when asked for) */
+      if(R.paper&&!forced&&!R.selCol){yield* vpWalk(R,e,T,view,sc);if(R.stop)return;level();}
+      if(!live&&!bare&&(forced||sel||R.frames)){strokeFor(R,e,null,forced||sel||R.plot?col:VP_FRAME,sc,sel,true);c.rect(e.x-ox,e.y-oy,e.w,e.h);}
+      continue;}
     if(!isPt&&size<1.6){useFill(R,col);c.fillRect((bb.x0+bb.x1)/2-ox-dot/2,(bb.y0+bb.y1)/2-oy-dot/2,dot,dot);continue;}
     if(e.type==='image'){
       const hl=forced||sel||!!R.selCol;if(!R.imgPass&&!hl)continue;
       const rt=R.imgPass&&!forced?drawPic(R,e,ox,oy):null,q=imgCorners(e);
+      if(R.plot&&rt&&rt.bmp)continue;                                   /* no outline round a picture on paper */
       strokeFor(R,e,null,col,sc,hl&&!forced,true);c.moveTo(q[0].x-ox,q[0].y-oy);for(let k=1;k<4;k++)c.lineTo(q[k].x-ox,q[k].y-oy);c.closePath();
       if(rt&&!rt.bmp){c.moveTo(q[0].x-ox,q[0].y-oy);c.lineTo(q[2].x-ox,q[2].y-oy);if(rt.error){c.moveTo(q[1].x-ox,q[1].y-oy);c.lineTo(q[3].x-ox,q[3].y-oy);}}
       continue;}
@@ -1549,6 +1956,20 @@ function* walk(R,list,T,view,sc,ctxLayer,ctxColor,depth,top){
     paintE(R,e,l,col,ox,oy,sc,view,sel||(!!R.selCol&&!forced));
   }
 }
+/* the model as seen through one viewport of a sheet, clipped to the viewport */
+let picsMemo={rev:-1,list:[]};
+function modelPics(){if(picsMemo.rev!==S.rev){picsMemo={rev:S.rev,list:modelEnts().filter(e=>e.type==='image')};}return picsMemo.list;}
+function* vpWalk(R,e,T,view,sc){
+  const x0=Math.max(e.x,view.x0),y0=Math.max(e.y,view.y0),x1=Math.min(e.x+e.w,view.x1),y1=Math.min(e.y+e.h,view.y1);if(!(x1>x0&&y1>y0)||!(e.sc>0))return;
+  const c=R.c,keep={skip:R.skip,selIn:R.selIn,cam:R.cam,al:R.al};flush(R);
+  c.save();if(R.buf)R.buf.clipOpen=true;c.setTransform(T.a,T.b,T.c,T.d,T.e,T.f);c.beginPath();c.rect(e.x,e.y,e.w,e.h);c.clip();
+  R.skip=null;R.selIn=null;R.cam=null;R.col=null;R.fill=null;R.dkSet=null;R.lw=null;
+  const mv={x0:e.cx+(x0-e.x-e.w/2)/e.sc,y0:e.cy+(y0-e.y-e.h/2)/e.sc,x1:e.cx+(x1-e.x-e.w/2)/e.sc,y1:e.cy+(y1-e.y-e.h/2)/e.sc},T2=mMul(T,vpM(e)),pics=modelPics();
+  if(pics.length){R.imgPass=true;yield* walk(R,pics,T2,mv,sc*e.sc,null,null,0,true);flush(R);R.imgPass=false;}
+  if(!R.stop)yield* walk(R,modelEnts(),T2,mv,sc*e.sc,null,null,0,true);
+  flush(R);c.restore();if(R.buf)R.buf.clipOpen=false;
+  R.skip=keep.skip;R.selIn=keep.selIn;R.cam=keep.cam;R.al=keep.al;R.col=null;R.fill=null;R.dkSet=null;R.lw=null;
+}
 const scn={front:null,back:null,job:null,ver:0,cost:0,camT:0,timer:0,liveSel:true};
 function invalidate(){scn.ver++;req();}
 function camMoved(){scn.camT=performance.now();req();}
@@ -1559,12 +1980,13 @@ function prepCtx(c){c.font='100px '+FONT;c.textBaseline='alphabetic';c.textAlign
 function startJob(){
   if(!scn.back){const k=document.createElement('canvas');scn.back={cv:k,ctx:k.getContext('2d'),cam:null,ver:-1,ok:false};}
   const b=scn.back;if(b.cv.width!==cv.width||b.cv.height!==cv.height){b.cv.width=cv.width;b.cv.height=cv.height;}
-  b.ctx.setTransform(1,0,0,1,0,0);b.ctx.clearRect(0,0,b.cv.width,b.cv.height);b.cam={x:S.cam.x,y:S.cam.y,z:S.cam.z};b.ver=scn.ver;b.ok=false;
+  else if(b.clipOpen){if(b.ctx.reset)b.ctx.reset();else b.cv.width=b.cv.width;}
+  b.clipOpen=false;b.ctx.setTransform(1,0,0,1,0,0);b.ctx.clearRect(0,0,b.cv.width,b.cv.height);b.cam={x:S.cam.x,y:S.cam.y,z:S.cam.z};b.ver=scn.ver;b.ok=false;
   const R=mkR(b.ctx,12);let w=0;
   if(S.sel.size)for(const e of S.ents)if(S.sel.has(e.id)){w+=e.type==='insert'?blockWeight(e.name)+1:1;if(w>4000)break;}
   scn.liveSel=w<=4000;if(S.sel.size){if(scn.liveSel)R.skip=S.sel;else R.selIn=S.sel;}
-  prepCtx(b.ctx);
-  R.cam=b.cam;scn.job={R,buf:b,slices:0,it:sceneGen(R,b.cam)};
+  prepCtx(b.ctx);const L=curLayout();if(L)paperPass(R,L,b.cam.z/(L.u||1),false);
+  R.cam=b.cam;R.buf=b;scn.job={R,buf:b,slices:0,it:sceneGen(R,b.cam)};
 }
 /* pictures first, so the drawing lies on top of them */
 function* sceneGen(R,cam){
@@ -1602,15 +2024,31 @@ function drawGrid(){
 }
 function label(txt,s,col){ctx.font='12px '+FONT;const w=ctx.measureText(txt).width;let x=s.x+14,y=s.y+22;if(x+w+10>W)x=s.x-w-18;if(y+8>H)y=s.y-14;
   ctx.fillStyle='rgba(15,21,28,.88)';ctx.fillRect(x-4,y-13,w+8,18);ctx.fillStyle=col||COL.ink;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(txt,x,y);}
+/* the sheet of a layout: white paper, its edge and the printable margin */
+function drawPaper(L){
+  const a=w2s(P(0,L.ph)),w=L.pw*S.cam.z,h=L.ph*S.cam.z,m=L.mg.map(v=>v*S.cam.z);
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(a.x+5,a.y+5,w,h);ctx.fillStyle='#ffffff';ctx.fillRect(a.x,a.y,w,h);
+  ctx.strokeStyle='#9aa7b5';ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.strokeRect(Math.round(a.x+m[0])+.5,Math.round(a.y+m[3])+.5,w-m[0]-m[2],h-m[1]-m[3]);ctx.setLineDash([]);
+}
+function drawVpNotes(L){
+  ctx.font='10px '+FONT;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  for(const e of S.ents){if(e.type!=='viewport')continue;const l=LM.get(e.layer);if(!l||!l.visible)continue;const p=w2s(P(e.x,e.y+e.h)),act=S.vpAct&&S.vpAct.e.id===e.id;
+    if(e.w*S.cam.z<46)continue;
+    ctx.fillStyle=act?COL.accent:'#5b7896';ctx.fillText(vpScaleLabel(e,L.u)+(e.locked?'  locked':'')+(act?'  active: wheel zooms, drag pans the model':''),p.x+3,p.y-4);
+    if(act){ctx.strokeStyle=COL.accent;ctx.lineWidth=2.5;ctx.strokeRect(p.x,p.y,e.w*S.cam.z,e.h*S.cam.z);}}
+}
 function draw(){
   dirty=false;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle=COL.bg;ctx.fillRect(0,0,W,H);
-  if(S.grid)drawGrid();
-  const o=w2s(P(0,0));ctx.strokeStyle=COL.muted;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x-8,o.y+.5);ctx.lineTo(o.x+8,o.y+.5);ctx.moveTo(o.x+.5,o.y-8);ctx.lineTo(o.x+.5,o.y+8);ctx.stroke();
+  const L=curLayout();
+  if(L)drawPaper(L);
+  else{if(S.grid)drawGrid();
+    const o=w2s(P(0,0));ctx.strokeStyle=COL.muted;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x-8,o.y+.5);ctx.lineTo(o.x+8,o.y+.5);ctx.moveTo(o.x+.5,o.y-8);ctx.lineTo(o.x+.5,o.y+8);ctx.stroke();}
   ensureScene();
   const f=scn.front,fresh=f&&f.ok&&f.ver===scn.ver&&sameCam(f.cam,S.cam);
   if(f&&f.cam)blit(f);
   if(!fresh&&scn.job&&sameCam(scn.job.buf.cam,S.cam))blit(scn.job.buf);
   if(!fresh&&scn.cost>200){ctx.font='11px '+FONT;ctx.fillStyle=COL.muted;ctx.textAlign='right';ctx.fillText('drawing ...',W-10,16);ctx.textAlign='left';}
+  if(L)drawVpNotes(L);
   const selE=S.sel.size?S.ents.filter(e=>S.sel.has(e.id)):[];
   if(selE.length){
     if(scn.liveSel)paintLive(selE,COL.sel,true);
@@ -1636,9 +2074,16 @@ function draw(){
     else{ctx.moveTo(s.x-6,s.y-6);ctx.lineTo(s.x+6,s.y-6);ctx.lineTo(s.x-6,s.y+6);ctx.lineTo(s.x+6,s.y+6);ctx.closePath();}
     ctx.stroke();
     ctx.font='10px '+FONT;ctx.fillStyle=COL.snap;ctx.textAlign='left';ctx.fillText({end:'Endpoint',mid:'Midpoint',cen:'Centre',int:'Intersection',nea:'Nearest',ins:'Insertion',nod:'Point'}[sn.k],s.x+10,s.y-9);}
+  drawAim();syncTbar();
 }
-const visible=()=>S.ents.filter(e=>{const l=LM.get(e.layer);return l&&l.visible;});
+const visibleOf=list=>list.filter(e=>{const l=LM.get(e.layer);return l&&l.visible;});
+const visible=()=>visibleOf(S.ents);
+function fitPaper(){const L=curLayout();if(!L)return;S.cam={x:L.pw/2,y:L.ph/2,z:Math.min(W/(L.pw*1.08),H/(L.ph*1.08))};if(!isFinite(S.cam.z)||S.cam.z<=0)S.cam.z=1;scn.camT=0;req();}
 function zoomExtents(){
+  if(inLayout()){
+    /* with a viewport active this fits the model inside it, otherwise it shows the whole sheet */
+    const a=S.vpAct;if(a){const x=docExtents(visibleOf(modelEnts()));if(x&&!a.e.locked){vpFit(a.e,x,layU());a.changed=true;invalidate();}return;}
+    fitPaper();return;}
   const x=docExtents(visible());
   if(!x){S.cam={x:0,y:0,z:.05};camMoved();return;}
   const w=Math.max(x.x1-x.x0,1e-9),h=Math.max(x.y1-x.y0,1e-9);S.cam={x:(x.x0+x.x1)/2,y:(x.y0+x.y1)/2,z:Math.min(W/(w*1.12),H/(h*1.12))};
@@ -1650,7 +2095,7 @@ new ResizeObserver(()=>{const first=W===300&&H===200;dpr=window.devicePixelRatio
 /* ---------- snapping, picking, grips ---------- */
 /* search inside blocks in their own coordinates: the cursor is carried down, results are carried back up */
 function findSnap(w,skip){
-  const tol=10/S.cam.z;let best=null,bd=tol,nb=null,nd=tol;const near=[];
+  const tol=10*hitK/S.cam.z;let best=null,bd=tol,nb=null,nd=tol;const near=[];
   const cand=(x,y,k)=>{const d=Math.hypot(x-w.x,y-w.y);if(d<bd){bd=d;best={x,y,k};}};
   (function rec(list,wl,tl,Mw,ctxLayer,depth,top){
     const at=(x,y,k)=>{if(Mw)cand(Mw.a*x+Mw.c*y+Mw.e,Mw.b*x+Mw.d*y+Mw.f,k);else cand(x,y,k);};
@@ -1690,7 +2135,7 @@ function hitEnt(e,w,tol,ctxLayer,depth){
   return false;
 }
 function pick(w,filter){
-  const tol=6/S.cam.z;
+  const tol=6*hitK/S.cam.z;
   for(let i=S.ents.length-1;i>=0;i--){const e=S.ents[i],l=LM.get(e.layer);if(!l||!l.visible||l.locked)continue;if(filter&&!filter(e))continue;if(hitEnt(e,w,tol))return e;}
   return null;
 }
@@ -1726,6 +2171,7 @@ function grips(e){
     case 'arc':return [P(e.cx,e.cy),P(e.cx+e.r*Math.cos(e.a1),e.cy+e.r*Math.sin(e.a1)),P(e.cx+e.r*Math.cos(e.a2),e.cy+e.r*Math.sin(e.a2))];
     case 'text':case 'point':return [P(e.x,e.y)];
     case 'insert':case 'image':return [P(e.m.e,e.m.f)];
+    case 'viewport':return [P(e.x+e.w/2,e.y+e.h/2)].concat(vpCorners(e));
     case 'dim':{if(e.mode==='rad'||e.mode==='dia')return [P(e.x3,e.y3)];const g=dimGeom(e);return [P(e.x1,e.y1),P(e.x2,e.y2),P((g.a.x+g.b.x)/2,(g.a.y+g.b.y)/2)];}
   }
   return [];
@@ -1738,13 +2184,18 @@ function setGrip(e,i,p){
     case 'arc':if(i===0){e.cx=p.x;e.cy=p.y;}else{const a=norm(Math.atan2(p.y-e.cy,p.x-e.cx));if(i===1)e.a1=a;else e.a2=a;}break;
     case 'text':case 'point':e.x=p.x;e.y=p.y;break;
     case 'insert':case 'image':e.m.e=p.x;e.m.f=p.y;break;
+    case 'viewport':if(i===0){e.x=p.x-e.w/2;e.y=p.y-e.h/2;}
+      else{/* drag a corner: the opposite corner stays, and so does the model under the window */
+        const q=vpCorners(e)[(i+1)%4],m0=vpToModel(e,q),x0=Math.min(p.x,q.x),y0=Math.min(p.y,q.y),w=Math.abs(p.x-q.x),h=Math.abs(p.y-q.y);
+        if(w>1e-6&&h>1e-6){e.x=x0;e.y=y0;e.w=w;e.h=h;e.cx=m0.x-(q.x-e.x-e.w/2)/e.sc;e.cy=m0.y-(q.y-e.y-e.h/2)/e.sc;}}
+      break;
     case 'dim':if(e.mode==='rad'||e.mode==='dia'||i===2){e.x3=p.x;e.y3=p.y;}else if(i===0){e.x1=p.x;e.y1=p.y;}else{e.x2=p.x;e.y2=p.y;}break;
   }
   touch(e);
 }
 function gripAt(s){
   if(S.sel.size>200)return null;
-  for(const e of S.ents){if(!S.sel.has(e.id))continue;const g=grips(e);for(let i=0;i<g.length;i++){const q=w2s(g[i]);if(Math.abs(q.x-s.x)<=6&&Math.abs(q.y-s.y)<=6)return {e,i};}}
+  for(const e of S.ents){if(!S.sel.has(e.id))continue;const g=grips(e);for(let i=0;i<g.length;i++){const q=w2s(g[i]);if(Math.abs(q.x-s.x)<=6*hitK&&Math.abs(q.y-s.y)<=6*hitK)return {e,i};}}
   return null;
 }
 
@@ -1755,7 +2206,8 @@ function getPoint(skip){
   if(T&&T.def.raw&&T.def.raw(T))return p;
   if(S.osnap){const s=findSnap(p,skip);if(s){cursor.snap=s;return P(s.x,s.y);}}
   const l=lastPt();
-  if(S.ortho&&l&&!(T.def.free&&T.def.free(T))){if(Math.abs(p.x-l.x)>=Math.abs(p.y-l.y))p.y=l.y;else p.x=l.x;}
+  /* ortho: the F8 setting, turned round while Shift is held. An object snap found above wins over it. */
+  if(orthoActive(S.ortho,shiftDown)&&l&&T&&!(T.def.free&&T.def.free(T)))p=orthoPoint(l,p);
   else if(S.gridSnap&&S.gridStep>0){p.x=Math.round(p.x/S.gridStep)*S.gridStep;p.y=Math.round(p.y/S.gridStep)*S.gridStep;}
   return p;
 }
@@ -1898,6 +2350,30 @@ const TOOLS={
     textInput(t,s){const k=Object.keys(S.blocks).find(n=>n.toLowerCase()===s.toLowerCase());if(!k){log('No block named "'+s+'".','err');return;}t.bname=k;t.text=false;refreshPrompt();},
     point(t,p){if(t.text)return;add(mk('insert',S.cur,{name:t.bname,m:mTrans(p.x,p.y)}));},
     preview:(t,c)=>t.text?[]:[{type:'insert',layer:S.cur,name:t.bname,m:mTrans(c.x,c.y)}]},
+  mview:{prompt:t=>t.pts.length?'Viewport: opposite corner':'Viewport: first corner of the window onto the model',free:()=>true,readout:false,
+    init(){if(!inLayout()){log('Viewports belong on a sheet. Open a Layout tab below the drawing first (the + adds one).','err');return false;}},
+    make(a,c){const e={type:'viewport',layer:S.cur,x:Math.min(a.x,c.x),y:Math.min(a.y,c.y),w:Math.abs(c.x-a.x),h:Math.abs(c.y-a.y),cx:0,cy:0,sc:vpScaleOf(100,layU()),locked:false};
+      vpFit(e,docExtents(visibleOf(modelEnts())),layU());return e;},
+    point(t,p){if(!t.pts.length){t.pts.push(p);return;}const a=t.pts[0];if(a.x===p.x||a.y===p.y){log('Pick a corner away from the first one.','err');return;}
+      const e=this.make(a,p);delete e.type;const k=mk('viewport',S.cur,e);S.ents.push(k);S.sel.clear();S.sel.add(k.id);commit();endTool();
+      log('Viewport added at '+vpScaleLabel(k,layU())+'. Set its scale in Properties, or double-click inside it to pan and zoom the model.','res');},
+    preview(t,c){return t.pts.length&&t.pts[0].x!==c.x&&t.pts[0].y!==c.y?[{type:'pline',closed:true,pts:[P(t.pts[0].x,t.pts[0].y),P(c.x,t.pts[0].y),P(c.x,c.y),P(t.pts[0].x,c.y)]}]:[];}},
+  titleblk:{instant(){
+    const L=curLayout();if(!L){log('A title block belongs on a sheet. Open a Layout tab below the drawing first (the + adds one).','err');return;}
+    if(!LM.has('TITLE')){S.layers.push({name:'TITLE',color:'#ffffff',visible:true,locked:false});renderLayers();}
+    const vp=S.ents.find(e=>e.type==='viewport'),u=L.u||1,pp=paperOf(L.pw*u,L.ph*u),d=new Date(),z=n=>String(n).padStart(2,'0');
+    const list=titleBlockEnts(L,{title:S.name&&S.name!=='drawing'?S.name:'',scale:vp?vpScaleLabel(vp,u):'-',size:pp.name==='Custom'?fmtNum(L.pw*u,0)+'x'+fmtNum(L.ph*u,0):pp.name,date:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())});
+    for(const e of list){const t=e.type;delete e.type;S.ents.push(mk(t,'TITLE',e));}
+    commit();log('Added a drawing frame and a title block on layer TITLE. Double-click any of its texts to change it.','res');}},
+  paste:{readout:false,init(t){if(!CLIP.ents||!CLIP.ents.length){log('Nothing has been copied yet. Select objects and press Ctrl+C first.','err');return false;}t.clip=CLIP;},
+    prompt:t=>'Paste '+t.clip.ents.length+(t.clip.ents.length===1?' object':' objects')+': click where the lower-left corner goes',
+    point(t,p){pasteAt(t.clip,p);endTool();},
+    preview:(t,c)=>{const M=mTrans(c.x-t.clip.base.x,c.y-t.clip.base.y);return t.clip.ents.slice(0,200).map(e=>xform(clone(e),M));}},
+  plot:{instant(){openPlot();}},
+  selall:{instant(){selectAll();}},
+  newdoc:{instant(){newDrawing();}},
+  opendoc:{instant(){$('fileIn').click();}},
+  keys:{instant(){togglePop('keys');}},
   pan:{prompt:()=>'Pan: drag the drawing  [Esc to stop]'},
   erase:{instant(){if(!S.sel.size){log('Select the objects first, then press Delete or type E.');return;}const n=S.sel.size;S.ents=S.ents.filter(e=>!S.sel.has(e.id));S.sel.clear();commit();log('Erased '+n+(n===1?' object.':' objects.'));}},
   zoomext:{instant:zoomExtents},undo:{instant:undo},redo:{instant:redo},save:{instant(){save();}},saveas:{instant(){saveAs();}},
@@ -1906,7 +2382,8 @@ const ALIAS={L:'line',LINE:'line',PL:'pline',PLINE:'pline',REC:'rect',RECTANG:'r
   T:'text',DT:'text',TEXT:'text',H:'hatch',BH:'hatch',HATCH:'hatch',DLI:'dimlin',DIMLINEAR:'dimlin',DIM:'dimlin',DAL:'dimali',DIMALIGNED:'dimali',DRA:'dimrad',DIMRADIUS:'dimrad',DDI:'dimdia',DIMDIAMETER:'dimdia',
   DI:'dist',DIST:'dist',AA:'area',AREA:'area',M:'move',MOVE:'move',CO:'copy',CP:'copy',COPY:'copy',RO:'rotate',ROTATE:'rotate',MI:'mirror',MIRROR:'mirror',SC:'scale',SCALE:'scale',SR:'scaleref',ATTACH:'pickpic',IMAGEATTACH:'pickpic',PDFATTACH:'pickpic',SAVE:'save',QSAVE:'save',SAVEAS:'saveas',
   O:'offset',OFFSET:'offset',TR:'trim',TRIM:'trim',EX:'extend',EXTEND:'extend',F:'fillet',FILLET:'fillet',X:'explode',EXPLODE:'explode',B:'block',BLOCK:'block',I:'insert',INSERT:'insert',
-  E:'erase',ERASE:'erase',DEL:'erase',P:'pan',PAN:'pan',Z:'zoomext',ZE:'zoomext',ZOOM:'zoomext',U:'undo',UNDO:'undo',REDO:'redo'};
+  E:'erase',ERASE:'erase',DEL:'erase',P:'pan',PAN:'pan',Z:'zoomext',ZE:'zoomext',ZOOM:'zoomext',U:'undo',UNDO:'undo',REDO:'redo',
+  MV:'mview',MVIEW:'mview',TB:'titleblk',TITLEBLOCK:'titleblk',PLOT:'plot',PRINT:'plot',PDF:'plot',PASTECLIP:'paste',PASTE:'paste',ALL:'selall',NEW:'newdoc',OPEN:'opendoc',KEYS:'keys'};
 function refreshPrompt(){$('prompt').textContent=!T?'Command:':T.selecting?'Select objects, then press Enter:':T.def.prompt(T)+':';
   document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===(T?T.name:'select'))));
   cv.style.cursor=T&&T.name==='pan'?'grab':'crosshair';}
@@ -1925,8 +2402,9 @@ function toolEnter(){
   if(T.def.enter)T.def.enter(T);else endTool();
 }
 function parsePt(s){
-  const l=lastPt();let m=/^(@?)\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)$/.exec(s);
-  if(m){const x=parseFloat(m[2]),y=parseFloat(m[3]);return m[1]&&l?P(l.x+x,l.y+y):P(x,y);}
+  /* x,y or x,y,z (and @dx,dy or @dx,dy,dz). The drawing is flat, so a Z value is accepted and left out. */
+  const l=lastPt();let m=/^(@?)\s*(-?\d*\.?\d+)\s*[,;]\s*(-?\d*\.?\d+)(?:\s*[,;]\s*(-?\d*\.?\d+))?\s*[,;]?$/.exec(s);
+  if(m){const x=parseFloat(m[2]),y=parseFloat(m[3]);if(m[4]&&parseFloat(m[4])!==0)log('Z = '+m[4]+' was left out: this is a 2D drawing.');return m[1]&&l?P(l.x+x,l.y+y):P(x,y);}
   m=/^(@?)\s*(-?\d*\.?\d+)\s*<\s*(-?\d*\.?\d+)$/.exec(s);
   if(m){const d=parseFloat(m[2]),a=parseFloat(m[3])*RAD,o=l||P(0,0);return P(o.x+d*Math.cos(a),o.y+d*Math.sin(a));}
   return null;
@@ -1945,16 +2423,39 @@ function onCmd(raw){
       if(l&&T.def.point){const c=cursor.pt,d=dist(l,c);if(d>0){toolPoint(P(l.x+(c.x-l.x)/d*v,l.y+(c.y-l.y)/d*v));return;}}
       log('Point the cursor in the direction you want, then type the distance.','err');return;}
   }
-  const name=ALIAS[s.toUpperCase()];if(name)start(name);else log('Unknown command "'+s+'". Open Help for the list.','err');
+  const name=ALIAS[s.toUpperCase()];if(name)start(name);
+  else if(/^@?\s*-?\d*\.?\d+\s*[,;<]/.test(s))log('That looks like a point. Start a command first, for example L for a line, then type the point.','err');
+  else log('Unknown command "'+s+'". Open Help for the list.','err');
 }
 
 /* ---------- pointer and keyboard ---------- */
-function updCursor(ev){const r=cv.getBoundingClientRect();cursor.s=P(ev.clientX-r.left,ev.clientY-r.top);cursor.w=s2w(cursor.s);cursor.inside=true;
+function recalcPt(){
   if(T&&!T.selecting&&T.def.point)cursor.pt=getPoint();else if(!(drag&&drag.k==='grip')){cursor.pt=cursor.w;cursor.snap=null;}
   $('coord').textContent=`X ${fmt(cursor.pt.x)}  Y ${fmt(cursor.pt.y)}`;}
+/* Shift is read from every key and pointer event, so the preview and the point that is placed always agree */
+function setShift(v){v=!!v;if(v===shiftDown)return;shiftDown=v;$('tOrtho').setAttribute('aria-pressed',orthoActive(S.ortho,shiftDown));if(cursor.inside&&T){recalcPt();req();}}
+function updCursor(ev){hitK=ev.pointerType==='touch'?2.4:1;const r=cv.getBoundingClientRect();cursor.s=P(ev.clientX-r.left,ev.clientY-r.top);cursor.w=s2w(cursor.s);cursor.inside=true;setShift(ev.shiftKey);recalcPt();}
+/* ---- a viewport made active: the wheel and dragging move the model inside it ---- */
+const inVp=(e,w)=>w.x>=e.x&&w.x<=e.x+e.w&&w.y>=e.y&&w.y<=e.y+e.h;
+function vpAt(w){for(let i=S.ents.length-1;i>=0;i--){const e=S.ents[i];if(e.type!=='viewport')continue;const l=LM.get(e.layer);if(!l||!l.visible||l.locked)continue;if(inVp(e,w))return e;}return null;}
+function enterVp(e){
+  exitVp();if(T)endTool();
+  if(e.locked){log('This viewport is locked. Select it by its frame and untick Locked to change its view.','err');return;}
+  S.vpAct={e:mut(e),changed:false};S.sel.clear();renderProps();
+  log('Viewport active: the wheel zooms and dragging pans the model inside it. Double-click outside it, or press Esc, to finish.');
+}
+function exitVp(quiet){const a=S.vpAct;if(!a)return;S.vpAct=null;if(a.changed&&!quiet){touch(a.e);commit();log('Viewport set to '+vpScaleLabel(a.e,layU())+'.','res');}req();}
+let midT=0,midS=null;
 cv.addEventListener('pointerdown',ev=>{
+  if(ev.pointerType==='touch'){tDown(ev);return;}
   try{cv.setPointerCapture(ev.pointerId);}catch(e){}
   updCursor(ev);
+  if(ev.button===1){
+    /* two quick presses of the wheel button zoom to show everything */
+    const now=performance.now();if(now-midT<400&&midS&&Math.abs(midS.x-ev.clientX)<6&&Math.abs(midS.y-ev.clientY)<6){midT=0;drag=null;ev.preventDefault();zoomExtents();return;}
+    midT=now;midS={x:ev.clientX,y:ev.clientY};}
+  const va=S.vpAct;
+  if(va&&(ev.button===1||(ev.button===0&&!T))&&inVp(va.e,cursor.w)){ev.preventDefault();drag={k:'vpan',sx:ev.clientX,sy:ev.clientY,cx:va.e.cx,cy:va.e.cy};return;}
   if(ev.button===1||(ev.button===0&&T&&T.name==='pan')){ev.preventDefault();drag={k:'pan',sx:ev.clientX,sy:ev.clientY,cx:S.cam.x,cy:S.cam.y};return;}
   if(ev.button!==0)return;
   if(T&&!T.selecting){toolPoint(cursor.pt);return;}
@@ -1964,10 +2465,12 @@ cv.addEventListener('pointerdown',ev=>{
   drag={k:'win',a:P(cursor.w.x,cursor.w.y),sa:P(cursor.s.x,cursor.s.y),shift:ev.shiftKey};
 });
 cv.addEventListener('pointermove',ev=>{
+  if(ev.pointerType==='touch'&&tMove(ev))return;
   updCursor(ev);
   if(drag){
     if(drag.k==='pan'){S.cam.x=drag.cx-(ev.clientX-drag.sx)/S.cam.z;S.cam.y=drag.cy+(ev.clientY-drag.sy)/S.cam.z;camMoved();}
-    else if(drag.k==='grip'){cursor.pt=getPoint(drag.e.id);setGrip(drag.e,drag.i,cursor.pt);drag.moved=true;if(!scn.liveSel)invalidate();}
+    else if(drag.k==='vpan'){const a=S.vpAct;if(a){const k=S.cam.z*a.e.sc;a.e.cx=drag.cx-(ev.clientX-drag.sx)/k;a.e.cy=drag.cy+(ev.clientY-drag.sy)/k;a.changed=true;invalidate();}}
+    else if(drag.k==='grip'){cursor.pt=getPoint(drag.e.id);setGrip(drag.e,drag.i,cursor.pt);drag.moved=true;if(!scn.liveSel||drag.e.type==='viewport')invalidate();}
   }
   req();
 });
@@ -1980,29 +2483,237 @@ function endDrag(){
     renderProps();}
   req();
 }
-cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointerup',ev=>{if(ev.pointerType==='touch')tUp(ev,false);else endDrag();});
+cv.addEventListener('pointercancel',ev=>{if(ev.pointerType==='touch')tUp(ev,true);else endDrag();});
+cv.addEventListener('lostpointercapture',ev=>{if(ev.pointerType==='touch'&&TS.pts.has(ev.pointerId))tUp(ev,true);});
+/* the drawing reads the fingers itself. Without this the browser also looks for its own gestures there: a long press opens its menu,
+   and after a quick swipe it swallows the next tap, which would make Done or Cancel miss once */
+cv.addEventListener('touchstart',ev=>{if(ev.cancelable)ev.preventDefault();},{passive:false});
 cv.addEventListener('pointerleave',()=>{cursor.inside=false;req();});
-cv.addEventListener('contextmenu',ev=>{ev.preventDefault();if(T)toolEnter();});
+cv.addEventListener('contextmenu',ev=>{ev.preventDefault();
+  if(ev.pointerType==='touch'||TS.pts.size||performance.now()-TS.last<1200)return;   /* a long press is not a right-click */
+  if(T)toolEnter();});
+cv.addEventListener('mousedown',ev=>{if(ev.button===1)ev.preventDefault();});
+cv.addEventListener('dblclick',ev=>{
+  if(T||ev.button!==0||performance.now()-TS.dblT<800)return;updCursor(ev);
+  if(S.vpAct){if(!inVp(S.vpAct.e,cursor.w))exitVp();return;}
+  const hit=pick(cursor.w,e=>e.type==='text'||e.type==='dim');if(hit){editText(hit);return;}
+  if(inLayout()){const v=vpAt(cursor.w);if(v)enterVp(v);}
+});
 cv.addEventListener('wheel',ev=>{ev.preventDefault();updCursor(ev);const before=s2w(cursor.s);
+  const va=S.vpAct;
+  if(va&&inVp(va.e,cursor.w)){const e=va.e,m=vpToModel(e,cursor.w);e.sc=Math.min(1e7,Math.max(1e-9,e.sc*Math.exp(-ev.deltaY*(ev.deltaMode?0.05:0.0015))));
+    e.cx=m.x-(cursor.w.x-e.x-e.w/2)/e.sc;e.cy=m.y-(cursor.w.y-e.y-e.h/2)/e.sc;va.changed=true;invalidate();return;}
   S.cam.z=Math.min(1e7,Math.max(1e-7,S.cam.z*Math.exp(-ev.deltaY*(ev.deltaMode?0.05:0.0015))));
   const after=s2w(cursor.s);S.cam.x+=before.x-after.x;S.cam.y+=before.y-after.y;camMoved();},{passive:false});
-function escapeAll(){drag=null;if(T)endTool();else if(S.sel.size){S.sel.clear();renderProps();}S.measure=null;drag=null;cmdIn.value='';$('help').hidden=true;$('textOut').hidden=true;$('saveDlg').hidden=true;req();}
+/* ---------- touch: fingers on a phone or tablet. A mouse or a pen never comes through here ----------
+   one finger: tap = select, drag = move the drawing, hold then drag = selection window (on a grip: reshape).
+   one finger in a command: tap = point; drag = a cross above the finger, the point is placed on lifting.
+   two fingers: pinch to zoom and move (inside an active viewport: the model in it). */
+const AIM_UP=56;                               /* how far above the finger the cross stands, in pixels */
+function tAimAt(x,y){const r=cv.getBoundingClientRect();hitK=TS.aim?1.5:2.4;
+  cursor.s=P(x-r.left,Math.max(2,y-r.top-(TS.aim?AIM_UP:0)));cursor.w=s2w(cursor.s);cursor.inside=true;recalcPt();req();}
+function tDown(ev){
+  TS.last=performance.now();TS.pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+  try{cv.setPointerCapture(ev.pointerId);}catch(e){}
+  if(!TS.told){TS.told=true;log('Touch: drag with one finger to move the drawing, pinch with two to zoom. Hold, then drag, to select with a window. Help lists the rest.');}
+  {const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,select,textarea'))a.blur();}   /* puts the on-screen keyboard away */
+  if(TS.pts.size===2){tPinchStart();return;}
+  if(TS.pts.size>2)return;
+  updCursor(ev);clearTimeout(TS.timer);
+  TS.id=ev.pointerId;TS.sx=ev.clientX;TS.sy=ev.clientY;TS.aim=false;TS.mode='drag';
+  const va=S.vpAct;
+  if(va&&!T&&inVp(va.e,cursor.w)){drag={k:'vpan',sx:ev.clientX,sy:ev.clientY,cx:va.e.cx,cy:va.e.cy};return;}
+  if(T&&T.name==='pan'){drag={k:'pan',sx:ev.clientX,sy:ev.clientY,cx:S.cam.x,cy:S.cam.y};return;}
+  if(T&&!T.selecting){TS.mode='aim';const id=TS.id;
+    TS.timer=setTimeout(()=>{if(TS.mode==='aim'&&TS.id===id&&!TS.aim){TS.aim=true;const p=TS.pts.get(id);if(p)tAimAt(p.x,p.y);}},260);req();return;}
+  /* resting on a grip for a moment takes hold of it; a quick swipe across one still moves the drawing, so nothing is reshaped by accident */
+  hitK=1.7;const g=T?null:gripAt(cursor.s);hitK=2.4;
+  TS.mode='wait';const id=TS.id;
+  TS.timer=setTimeout(()=>{if(TS.mode!=='wait'||TS.id!==id)return;TS.mode='drag';
+    drag=g&&S.ents.includes(g.e)?{k:'grip',e:mut(g.e),i:g.i,moved:false}:{k:'win',a:P(cursor.w.x,cursor.w.y),sa:P(cursor.s.x,cursor.s.y),shift:false};
+    try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}req();},g?250:450);
+}
+/* true: the finger was dealt with here. false: let the ordinary drag code move what is being dragged */
+function tMove(ev){
+  const p=TS.pts.get(ev.pointerId);if(!p)return true;
+  p.x=ev.clientX;p.y=ev.clientY;TS.last=performance.now();
+  if(TS.pinch){tPinchMove();return true;}
+  if(ev.pointerId!==TS.id)return true;
+  const far=Math.hypot(ev.clientX-TS.sx,ev.clientY-TS.sy)>10;
+  if(TS.mode==='aim'){if(far)TS.aim=true;tAimAt(ev.clientX,ev.clientY);return true;}
+  if(TS.mode==='wait'){if(far){clearTimeout(TS.timer);TS.mode='drag';drag={k:'pan',sx:ev.clientX,sy:ev.clientY,cx:S.cam.x,cy:S.cam.y};}return true;}
+  return TS.mode!=='drag'||!drag;
+}
+function tUp(ev,cancel){
+  if(!TS.pts.delete(ev.pointerId))return;
+  TS.last=performance.now();
+  if(TS.pinch){if(TS.pts.size<2){TS.pinch=null;TS.mode=TS.pts.size?'dead':null;}return;}
+  if(ev.pointerId!==TS.id)return;
+  clearTimeout(TS.timer);const mode=TS.mode;TS.mode=null;TS.id=-1;
+  if(mode==='aim'){TS.aim=false;if(!cancel)toolPoint(cursor.pt);cursor.snap=null;}
+  else if(mode==='wait'){if(!cancel)tTap(ev);}
+  else if(mode==='drag'){
+    /* a window that was cancelled or never opened selects nothing and clears nothing */
+    if(drag&&drag.k==='win'&&(cancel||(Math.abs(cursor.s.x-drag.sa.x)<=4&&Math.abs(cursor.s.y-drag.sa.y)<=4)))drag=null;
+    endDrag();}
+  cursor.inside=false;req();
+}
+function tTap(ev){
+  const now=performance.now(),dbl=now-TS.tapT<350&&Math.hypot(ev.clientX-TS.tapX,ev.clientY-TS.tapY)<28;
+  TS.tapT=dbl?0:now;TS.tapX=ev.clientX;TS.tapY=ev.clientY;
+  if(dbl&&!T){TS.dblT=now;
+    /* the same as a double-click with the mouse */
+    if(S.vpAct){if(!inVp(S.vpAct.e,cursor.w))exitVp();return;}
+    const t=pick(cursor.w,e=>e.type==='text'||e.type==='dim');if(t){editText(t);return;}
+    if(inLayout()){const v=vpAt(cursor.w);if(v){enterVp(v);return;}}
+    return;}
+  const hit=pick(cursor.w);
+  if(hit){if(S.sel.has(hit.id))S.sel.delete(hit.id);else S.sel.add(hit.id);S.measure=null;renderProps();return;}
+  if(!T&&S.sel.size){S.sel.clear();renderProps();}
+}
+function tMid(){const it=TS.pts.values(),a=it.next().value,b=it.next().value,r=cv.getBoundingClientRect();
+  return {m:P((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top),d:Math.max(8,Math.hypot(a.x-b.x,a.y-b.y))};}
+function tPinchStart(){
+  clearTimeout(TS.timer);
+  if(drag){if(drag.k==='grip')endDrag();else drag=null;}       /* whatever one finger had begun stops here; no point is placed */
+  TS.mode='pinch';TS.aim=false;cursor.inside=false;cursor.snap=null;
+  const {m,d}=tMid(),w=s2w(m),va=S.vpAct;
+  TS.pinch=va&&inVp(va.e,w)?{d,va,sc:va.e.sc,m:vpToModel(va.e,w)}:{d,z:S.cam.z,w};
+  req();
+}
+function tPinchMove(){
+  if(TS.pts.size<2)return;const q=TS.pinch,{m,d}=tMid(),k=d/q.d;
+  if(q.va){if(S.vpAct!==q.va)return;const e=q.va.e,w=s2w(m);e.sc=Math.min(1e7,Math.max(1e-9,q.sc*k));
+    e.cx=q.m.x-(w.x-e.x-e.w/2)/e.sc;e.cy=q.m.y-(w.y-e.y-e.h/2)/e.sc;q.va.changed=true;invalidate();return;}
+  /* the point of the drawing that was between the fingers stays between them */
+  S.cam.z=Math.min(1e7,Math.max(1e-7,q.z*k));S.cam.x=q.w.x-(m.x-W/2)/S.cam.z;S.cam.y=q.w.y+(m.y-H/2)/S.cam.z;camMoved();
+}
+function drawAim(){
+  if(TS.mode!=='aim'||!cursor.inside)return;
+  const s=cursor.s;ctx.setLineDash([]);
+  for(const [lw,col] of [[3.5,'rgba(15,21,28,.65)'],[1.5,'#ffffff']]){ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.beginPath();
+    ctx.moveTo(s.x-24,s.y);ctx.lineTo(s.x-7,s.y);ctx.moveTo(s.x+7,s.y);ctx.lineTo(s.x+24,s.y);
+    ctx.moveTo(s.x,s.y-24);ctx.lineTo(s.x,s.y-7);ctx.moveTo(s.x,s.y+7);ctx.lineTo(s.x,s.y+24);ctx.stroke();}
+}
+/* the buttons over the drawing: Done = Enter, Cancel = Esc */
+function syncTbar(){
+  const el=$('tbar'),k=T?'tool':S.vpAct?'vp':S.sel.size?'sel':S.measure?'mes':'';
+  if(el.dataset.k===k)return;el.dataset.k=k;
+  $('tbDone').hidden=!(k==='tool'||k==='vp');$('tbErase').hidden=k!=='sel';$('tbCancel').textContent=k==='sel'||k==='mes'?'Clear':'Cancel';
+}
+$('tbDone').onclick=()=>{if(T)toolEnter();else exitVp();req();};
+$('tbCancel').onclick=()=>escapeAll();
+$('tbErase').onclick=()=>TOOLS.erase.instant();
+$('tfFit').onclick=()=>zoomExtents();
+$('tfUndo').onclick=()=>undo();
+{const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+  if(coarse)document.body.classList.add('touch');
+  /* the buttons follow the hand: a finger brings them, a mouse takes them away */
+  window.addEventListener('pointerdown',ev=>{const t=ev.pointerType==='touch';if(t!==document.body.classList.contains('touch')&&(t||!coarse)){document.body.classList.toggle('touch',t);}},true);
+  /* Android greys out drawings whose type it does not know when the file box asks for extensions */
+  if(/Android/i.test(navigator.userAgent))$('fileIn').removeAttribute('accept');}
+/* Esc: stop the command, leave an active viewport, clear the selection, close any panel */
+function escapeAll(){drag=null;closeTextEdit(false);if(T)endTool();exitVp();if(S.sel.size){S.sel.clear();renderProps();}S.measure=null;cmdIn.value='';closePops();req();}
+const POPS=['help','keys','textOut','saveDlg','plotDlg'];
+function closePops(){for(const id of POPS)$(id).hidden=true;$('bHelp').setAttribute('aria-expanded','false');}
+function togglePop(id){const was=$(id).hidden;closePops();$(id).hidden=!was;if(id==='help')$('bHelp').setAttribute('aria-expanded',String(was));}
+function selectAll(){S.sel.clear();for(const e of S.ents){const l=LM.get(e.layer);if(l&&l.visible&&!l.locked)S.sel.add(e.id);}S.measure=null;renderProps();req();log('Selected '+S.sel.size+(S.sel.size===1?' object.':' objects.'));}
+
+/* ---- editing a text where it stands (double-click) ---- */
+let txtEd=null;
+function closeTextEdit(ok){
+  const t=txtEd;if(!t)return;txtEd=null;const v=t.inp.value;t.inp.remove();
+  if(!ok)return;const e=S.ents.find(k=>k.id===t.id);if(!e)return;
+  if(e.type==='dim'){const n=v.trim();if((e.txt||'')!==n){const k=mut(e);if(n)k.txt=n;else delete k.txt;touch(k);commit();}}
+  else if(v.trim()&&v!==e.s){setTextProps(mut(e),{s:v});commit();}
+  req();
+}
+function editText(e){
+  closeTextEdit(true);if(T)endTool();
+  const isDim=e.type==='dim',g=isDim?dimGeom(e):null,tb=isDim?null:textBox(e),rot=isDim?g.ta:(e.rot||0);
+  const anchor=isDim?P(g.tp.x-Math.cos(rot)*textWidth(dimLabel(e,g.val),e.h)/2,g.tp.y-Math.sin(rot)*textWidth(dimLabel(e,g.val),e.h)/2):P(tb.x0,tb.y0);
+  const s=w2s(anchor),px=Math.max(13,Math.min(64,e.h*S.cam.z)),val=isDim?(e.txt||''):e.s,inp=document.createElement('input');
+  inp.type='text';inp.id='txtEdit';inp.className='txted';inp.value=val;inp.spellcheck=false;inp.autocomplete='off';inp.setAttribute('aria-label',isDim?'Dimension text':'Text');
+  if(isDim)inp.placeholder=dimLabel(Object.assign({},e,{txt:undefined}),g.val);
+  inp.style.cssText=`left:${s.x-4}px;top:${s.y-px*1.25}px;font:${px}px ${FONT};width:${Math.max(140,(Math.max(val.length,6)+3)*0.62*px)}px;height:${px*1.5}px;transform:rotate(${-rot}rad);transform-origin:4px ${px*1.25}px`;
+  stage.appendChild(inp);txtEd={inp,id:e.id};inp.focus();inp.select();
+  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();closeTextEdit(true);cmdIn.focus();}else if(ev.key==='Escape'){ev.preventDefault();closeTextEdit(false);cmdIn.focus();}});
+  inp.addEventListener('blur',()=>closeTextEdit(true));
+  log(isDim?'Type the text for this dimension and press Enter. Leave it empty to show the measured value.':'Change the text and press Enter. Esc leaves it as it was.');
+}
+
+/* ---- clipboard: Ctrl+C, Ctrl+X, Ctrl+V ---- */
+const CLIP={ents:null,base:null,blocks:null,id:''};
+function copySel(cut){
+  const sel=selEnts();if(!sel.length){log('Select objects first, then press Ctrl+'+(cut?'X':'C')+'.');return null;}
+  const x=docExtents(sel)||{x0:0,y0:0},blocks={},need=sel.filter(e=>e.type==='insert').map(e=>e.name);
+  while(need.length){const n=need.pop();if(blocks[n]||!S.blocks[n])continue;blocks[n]=S.blocks[n];for(const e of S.blocks[n].ents)if(e.type==='insert')need.push(e.name);}
+  CLIP.ents=sel.map(e=>clone(e));CLIP.base=P(x.x0,x.y0);CLIP.blocks=blocks;CLIP.id=Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+  CLIP.layers=S.layers.filter(l=>sel.some(e=>e.layer===l.name)).map(l=>Object.assign({},l));
+  if(cut){S.ents=S.ents.filter(e=>!S.sel.has(e.id));S.sel.clear();commit();}
+  log((cut?'Cut ':'Copied ')+sel.length+(sel.length===1?' object.':' objects.')+' Press Ctrl+V and click to place '+(sel.length===1?'it.':'them.'),'res');
+  return CLIP;
+}
+function pasteAt(clip,p){
+  const M=mTrans(p.x-clip.base.x,p.y-clip.base.y);
+  for(const l of clip.layers||[])if(!LM.has(l.name)){S.layers.push(Object.assign({},l,{visible:true,locked:false}));LM.set(l.name,l);}
+  let nb=0;for(const n in clip.blocks||{})if(!S.blocks[n]){S.blocks[n]=clip.blocks[n];nb++;}
+  if(nb){setBlocks(S.blocks);S.brev++;}
+  S.sel.clear();let skipped=0;
+  for(const e0 of clip.ents){if(e0.type==='image'&&!S.assets[e0.asset]){skipped++;continue;}if(e0.type==='viewport'&&!inLayout()){skipped++;continue;}
+    const e=xform(clone(e0),M);e.id=NEXT_ID++;if(!LM.has(e.layer))e.layer=S.cur;S.ents.push(e);S.sel.add(e.id);}
+  renderLayers();commit();log('Pasted '+S.sel.size+(S.sel.size===1?' object.':' objects.')+(skipped?' '+skipped+' could not be placed here.':''),'res');
+}
+const nativeText=t=>{if(!t||!t.matches)return false;if(t===cmdIn)return cmdIn.selectionStart!==cmdIn.selectionEnd;return t.matches('input,textarea,select,[contenteditable]');};
+function onCopy(ev,cut){
+  if(nativeText(ev.target)||!S.sel.size)return;const c=copySel(cut);if(!c)return;ev.preventDefault();
+  try{ev.clipboardData.setData('text/plain','UI-CAD: '+c.ents.length+' objects (#'+c.id+')');
+    let w=c.ents.length;for(const n in c.blocks)w+=c.blocks[n].ents.length;
+    if(w<=20000&&!c.ents.some(e=>e.type==='image'))ev.clipboardData.setData('application/x-draftline',JSON.stringify({id:c.id,base:c.base,ents:c.ents,blocks:c.blocks,layers:c.layers},strip));}catch(e){}
+}
+document.addEventListener('copy',ev=>onCopy(ev,false));
+document.addEventListener('cut',ev=>onCopy(ev,true));
+document.addEventListener('paste',ev=>{
+  const t=ev.target;if(t&&t!==cmdIn&&t.matches&&t.matches('input,textarea,select,[contenteditable]'))return;
+  let own=null,txt='';try{txt=ev.clipboardData.getData('text/plain')||'';const j=ev.clipboardData.getData('application/x-draftline');if(j)own=JSON.parse(j);}catch(e){}
+  const m=/^UI-CAD: \d+ objects \(#(\w+)\)$/.exec(txt.trim());
+  if(m&&CLIP.ents&&CLIP.id===m[1])own=null;                                  /* copied in this window: use it as it is */
+  else if(own&&own.ents){CLIP.ents=own.ents;CLIP.base=own.base;CLIP.blocks=own.blocks||{};CLIP.layers=own.layers||[];CLIP.id=own.id;}
+  else if(!m){if(t!==cmdIn&&txt&&!T){ev.preventDefault();cmdIn.focus();cmdIn.value+=txt.replace(/[\r\n]+/g,' ');}return;}   /* ordinary text goes to the command line */
+  ev.preventDefault();if(T)endTool();start('paste');
+});
 function submit(){const v=cmdIn.value;cmdIn.value='';onCmd(v);}
 cmdIn.addEventListener('keydown',ev=>{
   if(ev.key==='Enter'||(ev.key===' '&&!(T&&T.text))){ev.preventDefault();ev.stopPropagation();submit();}
 });
+/* Keyboard shortcuts. A text box other than the command line keeps its own keys; so does the command line while something is typed in it. */
 window.addEventListener('keydown',ev=>{
+  if(ev.key==='Shift'){setShift(true);return;}
   if(ev.key==='Escape'){escapeAll();return;}
+  if(ev.key==='F1'){ev.preventDefault();togglePop('keys');return;}
   const fk={F3:'tOsnap',F7:'tGrid',F8:'tOrtho',F9:'tGsnap'}[ev.key];if(fk){ev.preventDefault();$(fk).click();return;}
-  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='s'){ev.preventDefault();ev.shiftKey?saveAs():save();return;}
-  const t=ev.target,field=t!==cmdIn&&t.matches&&t.matches('input,select,textarea');
+  const t=ev.target,field=t!==cmdIn&&t.matches&&t.matches('input,select,textarea,[contenteditable]'),k=ev.key.toLowerCase(),typing=t===cmdIn&&cmdIn.value!=='';
+  if((ev.ctrlKey||ev.metaKey)&&!ev.altKey){
+    if(k==='s'){ev.preventDefault();ev.shiftKey?saveAs():save();return;}
+    if(k==='o'){ev.preventDefault();$('fileIn').click();return;}
+    if(k==='p'){ev.preventDefault();openPlot();return;}
+    if(k==='n'){ev.preventDefault();newDrawing();return;}
+    if(field||typing)return;
+    if(k==='z'){ev.preventDefault();ev.shiftKey?redo():undo();}
+    else if(k==='y'){ev.preventDefault();redo();}
+    else if(k==='a'){ev.preventDefault();selectAll();}
+    return;                                    /* Ctrl+C, Ctrl+X and Ctrl+V arrive as clipboard events */
+  }
   if(field)return;
-  if(ev.ctrlKey||ev.metaKey){const k=ev.key.toLowerCase();if(k==='z'){ev.preventDefault();ev.shiftKey?redo():undo();}else if(k==='y'){ev.preventDefault();redo();}return;}
-  if(ev.key==='Delete'){if(t===cmdIn&&cmdIn.value)return;ev.preventDefault();TOOLS.erase.instant();return;}
+  if(ev.key==='Delete'){if(typing)return;ev.preventDefault();TOOLS.erase.instant();return;}
+  if(ev.key==='?'&&!typing&&!(T&&T.text)){ev.preventDefault();togglePop('keys');return;}
   if(t===cmdIn||ev.altKey)return;
   if(ev.key==='Enter'||(ev.key===' '&&!(T&&T.text))){ev.preventDefault();cmdIn.focus();submit();return;}
   if(ev.key.length===1||ev.key==='Backspace')cmdIn.focus();
 });
+window.addEventListener('keyup',ev=>{if(ev.key==='Shift')setShift(false);});
+window.addEventListener('blur',()=>setShift(false));
 
 /* ---------- tool rail, status strip ---------- */
 const MOVE_ICON='M8 2v12M2 8h12M6 4l2-2 2 2M6 12l2 2 2-2M4 6L2 8l2 2M12 6l2 2-2 2';
@@ -2018,11 +2729,12 @@ const RAIL=[['Draw',[['select','Select','Esc','M3 2l9 5-4 1.5L6.5 13z'],['line',
     ['fillet','Fillet','F','M3 3v5a5 5 0 0 0 5 5h5'],['explode','Explode','X','M8 2v3M8 11v3M2 8h3M11 8h3M4 4l2 2M10 10l2 2M12 4l-2 2M6 10l-2 2'],['erase','Erase','E','M4 4l8 8M12 4l-8 8']]],
   ['Pictures',[['pickpic','Attach PDF / image','','M2.5 3.5h11v9h-11zM2.5 10.5l3.5-3.5 3 3 2-2 2.5 2.5M10.5 6.2a.7.7 0 1 0 .01 0']]],
   ['Blocks',[['block','Make block','B','M3 5l5-2.5L13 5v6l-5 2.5L3 11zM3 5l5 2.5L13 5M8 7.5v6'],['insert','Insert block','I','M3 9v4h10V9M8 2v8M5.5 7.5L8 10l2.5-2.5']]],
+  ['Sheet',[['mview','Viewport','MV','M2.5 3.5h11v9h-11zM5 6h6v4H5z'],['titleblk','Title block','TB','M2.5 3.5h11v9h-11zM8 9.5h5.5M8 9.5v3M8 11h5.5'],['plot','PDF / Print','Ctrl+P','M4.5 6V2.5h7V6M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7v4h-7z']]],
   ['View',[['pan','Pan','P',MOVE_ICON],['zoomext','Zoom extents','Z','M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4']]]];
 $('rail').innerHTML=RAIL.map(([h,ts])=>`<h2>${h}</h2>`+ts.map(([t,n,k,d])=>`<button class="tool" data-t="${t}" aria-pressed="false" title="${n}${k?' ('+k+')':''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg><span>${n}</span><kbd>${k}</kbd></button>`).join('')).join('');
 $('rail').addEventListener('click',ev=>{const b=ev.target.closest('.tool');if(!b)return;b.blur();if(b.dataset.t==='select')escapeAll();else start(b.dataset.t);});
 function syncStatus(){
-  $('tGrid').setAttribute('aria-pressed',S.grid);$('tGsnap').setAttribute('aria-pressed',S.gridSnap);$('tOrtho').setAttribute('aria-pressed',S.ortho);$('tOsnap').setAttribute('aria-pressed',S.osnap);
+  $('tGrid').setAttribute('aria-pressed',S.grid);$('tGsnap').setAttribute('aria-pressed',S.gridSnap);$('tOrtho').setAttribute('aria-pressed',orthoActive(S.ortho,shiftDown));$('tOsnap').setAttribute('aria-pressed',S.osnap);
   document.querySelectorAll('.tg.sub').forEach(b=>b.setAttribute('aria-pressed',S.snap[b.dataset.s]));
   $('sGrid').value=S.gridStep;$('sTxt').value=S.txtH;$('sPrec').value=S.prec;$('sLts').value=S.ltscale;syncName();
 }
@@ -2072,7 +2784,7 @@ async function openFile(f){
     if(head.replace(/^\uFEFF|^\xef\xbb\xbf/,'').trimStart()[0]==='{'){
       const d=JSON.parse(new TextDecoder('utf-8').decode(buf));if(!d||!d.draftline||!d.ents)throw new Error('this is not a UI-CAD file');
       const assets={};for(const id in d.assets||{}){const a=d.assets[id];assets[id]={kind:a.kind,mime:a.mime,name:a.name,bytes:unb64(a.b64)};}
-      setDoc({ents:d.ents,layers:d.layers,blocks:d.blocks||{},ltypes:d.ltypes||{},assets,cur:d.cur,name:f.name.replace(/(\.draftline)?(\.json)?$/i,''),set:d.set},'Opened '+f.name+': '+d.ents.length+' objects.');
+      setDoc({ents:d.ents,layouts:d.layouts||[],layers:d.layers,blocks:d.blocks||{},ltypes:d.ltypes||{},assets,cur:d.cur,name:f.name.replace(/(\.draftline)?(\.json)?$/i,''),set:d.set},'Opened '+f.name+': '+d.ents.length+' objects'+((d.layouts||[]).length?', '+d.layouts.length+' layout'+(d.layouts.length>1?'s':''):'')+'.');
       S.file={name:f.name.replace(/\.json$/i,''),kind:'draftline',handle:null};S.savedRev=S.rev;syncName();busy=false;return;}
     const isDwg=/^AC(1\.|2\.|10)\d\d/.test(head)||(/\.dwg$/i.test(f.name)&&!/^\s*0\s/.test(head)&&!/^AutoCAD Binary DXF/.test(head));
     progress('Opening '+f.name+' ('+(buf.length/1048576).toFixed(1)+' MB) ...');
@@ -2082,8 +2794,9 @@ async function openFile(f){
     const hs=d.ents.filter(e=>e.type==='text'||e.type==='dim').map(e=>e.h).sort((a,b)=>a-b),txtH=hs.length?hs[hs.length>>1]:nice(diag/80);
     const sk=Object.entries(d.skipped).map(([k,v])=>k+' ×'+v).join(', '),nb=Object.keys(d.blocks).length;let inb=0;for(const k in d.blocks)inb+=d.blocks[k].ents.length;
     if(progEl)progEl.remove();
-    setDoc({ents:d.ents,layers:d.layers,blocks:d.blocks,ltypes:d.ltypes,cur:'0',name:f.name.replace(/\.[^.]+$/,''),set:{gridStep:nice(diag/100),txtH,prec:S.prec,ltscale:d.ltscale}},
-      `Opened ${f.name} in ${((performance.now()-t0)/1000).toFixed(1)} s: ${d.ents.length} objects on ${d.layers.length} layers`+(nb?`, ${nb} blocks holding ${inb} more objects`:'')+'.'+(sk?' Not imported: '+sk+'.':''));
+    const nl=(d.layouts||[]).length;
+    setDoc({ents:d.ents,layouts:d.layouts||[],layers:d.layers,blocks:d.blocks,ltypes:d.ltypes,cur:'0',name:f.name.replace(/\.[^.]+$/,''),set:{gridStep:nice(diag/100),txtH,prec:S.prec,ltscale:d.ltscale}},
+      `Opened ${f.name} in ${((performance.now()-t0)/1000).toFixed(1)} s: ${d.ents.length} objects on ${d.layers.length} layers`+(nb?`, ${nb} blocks holding ${inb} more objects`:'')+(nl?`, ${nl} layout${nl>1?'s':''} (tabs below the drawing)`:'')+'.'+(sk?' Not imported: '+sk+'.':''));
     S.file={name:f.name,kind:kindOf(f.name),handle:null};S.savedRev=S.rev;syncName();
   }catch(err){log('Could not open "'+f.name+'": '+err.message,'err');}
   busy=false;
@@ -2110,7 +2823,7 @@ stage.addEventListener('dragover',ev=>{ev.preventDefault();stage.classList.add('
 stage.addEventListener('dragleave',()=>stage.classList.remove('over'));
 stage.addEventListener('drop',ev=>{ev.preventDefault();stage.classList.remove('over');const f=ev.dataTransfer.files[0];if(f)takeFile(f);});
 
-function showText(title,note,text){$('textOutTitle').textContent=title;$('textOutNote').textContent=note;$('textOutArea').value=text;$('help').hidden=true;$('textOut').hidden=false;}
+function showText(title,note,text){$('textOutTitle').textContent=title;$('textOutNote').textContent=note;$('textOutArea').value=text;closePops();$('textOut').hidden=false;}
 $('textOutClose').onclick=()=>$('textOut').hidden=true;
 $('textOutCopy').onclick=async()=>{const a=$('textOutArea');try{await navigator.clipboard.writeText(a.value);log('Copied to the clipboard.','res');}catch(e){a.focus();a.select();log('Copy was blocked. The text is selected: press Ctrl+C.','err');}};
 let dlCap;
@@ -2124,7 +2837,9 @@ async function saveOut(fname,data,opt){
       if(opt.native)fname+='.json';
       if(opt.zip){const bytes=typeof data==='string'?new TextEncoder().encode(data):data,zn=fname.replace(/\.([^.]+)$/,'-$1.zip');
         await dl.save({filename:zn,data:makeZip(fname,bytes)});log('Saved '+zn+'. Extract '+fname+' from it. The offline copy of UI-CAD saves '+fname.split('.').pop().toUpperCase()+' files directly.','res');}
-      else{await dl.save({filename:fname,data});log('Saved '+fname+'.','res');}
+      else{try{await dl.save({filename:fname,data});}catch(e2){if(!opt.pdf||(e2&&e2.code==='declined'))throw e2;
+          const zn=fname.replace(/\.([^.]+)$/,'-$1.zip');await dl.save({filename:zn,data:makeZip(fname,data)});fname=zn;}
+        log('Saved '+fname+'.','res');}
       return true;
     }catch(err){if(err&&err.code==='declined'){log('Save cancelled.');return false;}
       if(typeof data!=='string'){log('The file could not be saved here ('+((err&&err.code)||'unavailable')+').','err');return false;}}
@@ -2132,19 +2847,20 @@ async function saveOut(fname,data,opt){
   if(typeof data==='string'&&data.length<3e6){showText(fname,'Saving files is not available in this view. Copy the text, paste it into a text editor and save it as '+fname+'.',data);return true;}
   log('Saving files is not available in this view.','err');return false;
 }
-const exportDoc=()=>({ents:S.ents,layers:S.layers,blocks:S.blocks,ltypes:S.ltypes,ltscale:S.ltscale,prec:S.prec});
+const exportDoc=()=>({ents:modelEnts(),layouts:saveLayouts().map(l=>({name:l.name,pw:l.pw,ph:l.ph,mg:l.mg,u:l.u,ents:l.ents})),layers:S.layers,blocks:S.blocks,ltypes:S.ltypes,ltscale:S.ltscale,prec:S.prec});
+const hasContent=()=>modelEnts().length>0||S.layouts.some((l,i)=>(i===S.space?S.ents:l.ents).length>0);
 const baseName=()=>(S.name||'drawing').replace(/[^\w.-]+/g,'_');
 /* ---------- Save and Save as ---------- */
 const HAS_PICKER=typeof window.showSaveFilePicker==='function';
 const kindOf=name=>/\.dxf$/i.test(name)?'dxf':/\.dwg$/i.test(name)?'dwg':'draftline';
 function b64(bytes){let t='';for(let i=0;i<bytes.length;i+=32768)t+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));return btoa(t);}
 function unb64(t){const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
-const hasPics=()=>S.ents.some(e=>e.type==='image');
-const usedAssets=()=>[...new Set(S.ents.filter(e=>e.type==='image').map(e=>e.asset))];
+const usedAssets=()=>{const u=new Set();for(const l of allLists())for(const e of l)if(e.type==='image')u.add(e.asset);return [...u];};
+const hasPics=()=>usedAssets().length>0;
 /* the UI-CAD file: the whole drawing as JSON, with attached pictures and PDFs inside */
 function nativeBytes(){
   const assets={};for(const id of usedAssets()){const A=S.assets[id];if(A)assets[id]={kind:A.kind,mime:A.mime,name:A.name,b64:b64(A.bytes)};}
-  return new TextEncoder().encode(JSON.stringify({draftline:1,name:S.name,layers:S.layers,ltypes:S.ltypes,cur:S.cur,set:{gridStep:S.gridStep,txtH:S.txtH,prec:S.prec,ltscale:S.ltscale},ents:S.ents,blocks:S.blocks,assets},strip));
+  return new TextEncoder().encode(JSON.stringify({draftline:1,name:S.name,layers:S.layers,ltypes:S.ltypes,cur:S.cur,set:modelSet(),ents:modelEnts(),layouts:saveLayouts(),blocks:S.blocks,assets},strip));
 }
 async function buildFile(kind){
   if(kind==='draftline')return nativeBytes();
@@ -2163,9 +2879,9 @@ async function downloadSave(name,kind){
 }
 function svNote(){const k=$('svKind').value;$('svNote').textContent=k==='draftline'?'Keeps everything, including attached pictures and PDFs. It opens only in UI-CAD.':
   (hasPics()?'Attached pictures and PDFs are not stored in this format. ':'')+'Saved in version '+$('cadVer').value+', picked in the top bar.';}
-function openSaveDlg(){$('svName').value=baseName();$('svKind').value=hasPics()?'draftline':(S.file?S.file.kind:'dwg');svNote();$('help').hidden=true;$('textOut').hidden=true;$('saveDlg').hidden=false;$('svName').focus();$('svName').select();}
+function openSaveDlg(){$('svName').value=baseName();$('svKind').value=hasPics()?'draftline':(S.file?S.file.kind:'dwg');svNote();closePops();$('saveDlg').hidden=false;$('svName').focus();$('svName').select();}
 async function saveAs(){
-  if(!S.ents.length){log('The drawing is empty, there is nothing to save.','err');return;}
+  if(!hasContent()){log('The drawing is empty, there is nothing to save.','err');return;}
   if(busy){log('Another file is still being processed.','err');return;}
   if(HAS_PICKER&&!S.noPicker){
     const all=[{description:'AutoCAD drawing (DWG)',accept:{'application/acad':['.dwg']}},{description:'DXF drawing',accept:{'application/dxf':['.dxf']}},{description:'UI-CAD file, keeps pictures and PDFs',accept:{'application/json':['.draftline']}}];
@@ -2177,7 +2893,7 @@ async function saveAs(){
   openSaveDlg();
 }
 async function save(){
-  if(!S.ents.length){log('The drawing is empty, there is nothing to save.','err');return;}
+  if(!hasContent()){log('The drawing is empty, there is nothing to save.','err');return;}
   if(busy){log('Another file is still being processed.','err');return;}
   if(S.file&&S.file.handle){busy=true;try{await writeHandle(S.file.handle,S.file.kind);}catch(e){log('Could not save to '+S.file.name+': '+(e&&e.message||e)+'. Use Save as.','err');}busy=false;return;}
   if(S.file&&S.file.dl){await downloadSave(S.file.name,S.file.kind);return;}
@@ -2187,7 +2903,7 @@ $('bSave').onclick=()=>save();$('bSaveAs').onclick=()=>saveAs();
 $('svKind').onchange=svNote;$('svCancel').onclick=()=>$('saveDlg').hidden=true;
 $('svOk').onclick=()=>{const k=$('svKind').value,n=($('svName').value.trim()||'drawing').replace(/[\\/:*?"<>|]+/g,'_').replace(/\.(dwg|dxf|draftline)$/i,'');$('saveDlg').hidden=true;downloadSave(n+'.'+k,k);};
 $('svName').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('svOk').click();}});
-window.addEventListener('beforeunload',ev=>{if(S.rev!==S.savedRev&&S.ents.length){ev.preventDefault();ev.returnValue='';}});
+window.addEventListener('beforeunload',ev=>{if(S.rev!==S.savedRev&&hasContent()){ev.preventDefault();ev.returnValue='';}});
 
 /* ---------- recovery copy, written every 10 seconds when something changed ---------- */
 const AS={db:null,rev:-1,blk:new Map(),meta:{},chunks:[],assets:new Set(),busy:false,warned:false,fails:0};
@@ -2200,7 +2916,7 @@ async function autosaveNow(){
   if(AS.busy||S.rev===AS.rev||AS.fails>=3)return;AS.busy=true;const rev=S.rev,used=usedAssets();
   try{
     if(AS.db){
-      const blocks=Object.assign({},S.blocks),ents=S.ents.slice(),meta={};
+      const blocks=Object.assign({},S.blocks),ents=modelEnts().slice(),meta={},lays=saveLayouts();
       for(const n in blocks){const b=blocks[n];
         if(AS.blk.get(n)!==b){const parts=Math.max(1,Math.ceil(b.ents.length/CHUNK));
           for(let i=0;i<parts;i++){await kvWrite(st=>st.put(b.ents.slice(i*CHUNK,(i+1)*CHUNK),'blk:'+n+':'+i));if(b.ents.length>1500)await breathe();}
@@ -2213,7 +2929,7 @@ async function autosaveNow(){
         await kvWrite(st=>st.put(cur,'ents:'+i));AS.chunks[i]=cur;if(parts>1)await breathe();}
       AS.chunks.length=parts;
       await kvWrite(st=>{
-        st.put({v:2,rev,time:Date.now(),name:S.name,layers:S.layers,ltypes:S.ltypes,cur:S.cur,set:{gridStep:S.gridStep,txtH:S.txtH,prec:S.prec,ltscale:S.ltscale},entParts:parts,blocks:meta,assetIds:used,
+        st.put({v:2,rev,time:Date.now(),name:S.name,layers:S.layers,ltypes:S.ltypes,cur:S.cur,set:modelSet(),layouts:lays,entParts:parts,blocks:meta,assetIds:used,
           file:S.file?{name:S.file.name,kind:S.file.kind}:null,unsaved:rev!==S.savedRev},'doc');
         for(const id of used)if(!AS.assets.has(id)&&S.assets[id])st.put(S.assets[id],'asset:'+id);});
       for(const id of used)AS.assets.add(id);}
@@ -2232,10 +2948,10 @@ async function restoreAutosave(){
   const meta=doc.blocks||{},names=Object.keys(meta),blocks={},assets={},chunks=[];let ents=doc.ents||null;
   if(names.length>20)progress('Bringing back the autosaved drawing ...');
   if(!ents){ents=[];for(let i=0;i<doc.entParts;i++){const c=await kvGet('ents:'+i);if(!c)return false;chunks.push(c);for(const e of c)ents.push(e);}}
-  if(!ents.length)return false;
+  if(!ents.length&&!(doc.layouts||[]).some(l=>l.ents&&l.ents.length))return false;
   for(const n of names){const m=meta[n],be=[];for(let i=0;i<m.parts;i++){const c=await kvGet('blk:'+n+':'+i);if(!c)return false;for(const e of c)be.push(e);}blocks[n]={bx:m.bx,by:m.by,ents:be};}
   for(const id of doc.assetIds||[]){const A=await kvGet('asset:'+id);if(A){assets[id]=A;AS.assets.add(id);}}
-  load({ents,layers:doc.layers,blocks,ltypes:doc.ltypes,assets,cur:doc.cur,name:doc.name,set:doc.set});
+  load({ents,layouts:doc.layouts||[],layers:doc.layers,blocks,ltypes:doc.ltypes,assets,cur:doc.cur,name:doc.name,set:doc.set});
   for(const n of names){AS.blk.set(n,blocks[n]);AS.meta[n]=meta[n];}
   AS.chunks=chunks.length?chunks.map((c,i)=>S.ents.slice(i*CHUNK,i*CHUNK+c.length)):[];
   S.file=doc.file?{name:doc.file.name,kind:doc.file.kind,handle:null}:null;S.savedRev=doc.unsaved?-1:S.rev;AS.rev=S.rev;syncName();
@@ -2252,24 +2968,207 @@ async function restoreAutosave(){
   return true;
 }
 async function exportCsv(points){
-  if(!S.ents.length){log('The drawing is empty, there is nothing to export.','err');return;}
+  if(!modelEnts().length){log('The model is empty, there is nothing to export.','err');return;}
   await saveOut(baseName()+(points?'-points.csv':'-objects.csv'),points?csvPoints(exportDoc()):csvEntities(exportDoc()));
 }
 function exportPng(){cv.toBlob(async b=>{if(b)await saveOut(baseName()+'.png',b);},'image/png');}
 $('bCsvE').onclick=()=>exportCsv(false);$('bCsvP').onclick=()=>exportCsv(true);$('bPng').onclick=exportPng;
-$('bNew').onclick=()=>{setDoc({ents:[],layers:[{name:'0',color:'#ffffff',visible:true,locked:false}],blocks:{},ltypes:{},cur:'0',name:'drawing',set:{gridStep:S.gridStep,txtH:S.txtH,prec:S.prec,ltscale:S.ltscale}},'New empty drawing. Undo brings the previous one back.');S.file=null;S.savedRev=S.rev;syncName();};
+function newDrawing(){escapeAll();setDoc({ents:[],layers:[{name:'0',color:'#ffffff',visible:true,locked:false}],blocks:{},ltypes:{},cur:'0',name:'drawing',set:modelSet()},'New empty drawing. Undo brings the previous one back.');S.file=null;S.savedRev=S.rev;syncName();}
+$('bNew').onclick=newDrawing;
 $('bEx').onclick=()=>{setDoc(sampleDoc(),'Loaded the example midship section. Undo brings the previous drawing back.');S.file=null;S.savedRev=S.rev;syncName();};
 $('bUndo').onclick=undo;$('bRedo').onclick=redo;$('bExt').onclick=zoomExtents;
-$('bHelp').onclick=()=>{const h=$('help');h.hidden=!h.hidden;$('textOut').hidden=true;$('bHelp').setAttribute('aria-expanded',String(!h.hidden));};
-$('helpClose').onclick=()=>{$('help').hidden=true;$('bHelp').setAttribute('aria-expanded','false');};
+$('bHelp').onclick=()=>togglePop('help');$('bKeys').onclick=()=>togglePop('keys');$('bPlot').onclick=()=>openPlot();
+$('helpClose').onclick=$('keysClose').onclick=closePops;
 $('panelBtn').onclick=()=>$('side').classList.toggle('open');
+
+/* ---------- Model and Layout tabs ---------- */
+function renderTabs(){
+  const el=$('tabs');if(!el)return;
+  el.innerHTML=`<button class="tab${S.space<0?' on':''}" data-i="-1" role="tab" aria-selected="${S.space<0}">Model</button>`+
+    S.layouts.map((l,i)=>`<span class="tabw${i===S.space?' on':''}"><button class="tab${i===S.space?' on':''}" data-i="${i}" role="tab" aria-selected="${i===S.space}" title="Double-click to rename">${esc(l.name)}</button>${i===S.space?`<button class="tabx" data-del="${i}" title="Delete this layout" aria-label="Delete layout ${esc(l.name)}">${ICON.del}</button>`:''}</span>`).join('')+
+    `<button class="tab add" id="tabAdd" title="Add a layout: a sheet of paper with viewports onto the model" aria-label="Add a layout">+ Layout</button>`;
+}
+function addLayout(){
+  stash();let n=1;while(S.layouts.some(l=>l.name==='Layout'+n))n++;
+  const L=newLayout('Layout'+n,'A3',true),x=docExtents(visibleOf(modelEnts()));
+  if(x){const g=5,e={x:L.mg[0]+g,y:L.mg[1]+g,w:L.pw-L.mg[0]-L.mg[2]-2*g,h:L.ph-L.mg[1]-L.mg[3]-2*g,cx:0,cy:0,sc:1,locked:false};vpFit(e,x,1);L.ents.push(mk('viewport',S.cur,e));}
+  S.layouts.push(L);setSpace(S.layouts.length-1);commit();
+  log('Added '+L.name+': an A3 sheet'+(x?' with one viewport at '+vpScaleLabel(L.ents[0],1):'')+'. Sheet size, margin and title block are in the Properties panel.','res');
+}
+function deleteLayout(i){const L=S.layouts[i];if(!L)return;setSpace(-1);S.layouts.splice(i,1);renderTabs();commit();log('Deleted the layout "'+L.name+'". Undo brings it back.');}
+$('tabs').addEventListener('click',ev=>{
+  const d=ev.target.closest('[data-del]');if(d){deleteLayout(+d.dataset.del);return;}
+  const b=ev.target.closest('.tab');if(!b)return;b.blur();if(b.id==='tabAdd')addLayout();else setSpace(+b.dataset.i);});
+$('tabs').addEventListener('dblclick',ev=>{
+  const b=ev.target.closest('.tab');if(!b||b.id==='tabAdd'||+b.dataset.i<0)return;const L=S.layouts[+b.dataset.i];
+  const inp=document.createElement('input');inp.type='text';inp.className='ren';inp.id='tabRen';inp.value=L.name;inp.setAttribute('aria-label','Layout name');b.replaceWith(inp);inp.focus();inp.select();
+  let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim().replace(/[<>\/\\":;?*|=`,]/g,'_');
+    if(ok&&v&&v!==L.name){if(v.toLowerCase()==='model'||S.layouts.some(l=>l!==L&&l.name.toLowerCase()===v.toLowerCase()))log('That layout name is already in use.','err');else{L.name=v;commit();}}
+    renderTabs();};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false);});
+  inp.addEventListener('blur',()=>fin(true));
+});
+
+/* ---------- PDF: the calls the drawing code makes on a canvas, written out as vector page content ---------- */
+const WIN1252={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+function pdfString(s){let o='';for(const ch of String(s)){let c=ch.codePointAt(0);if(c>255||(c>=128&&c<160))c=WIN1252[c]||0;if(!c||c<32)return null;
+  o+=c===40||c===41||c===92?'\\'+ch:c<127?ch:'\\'+c.toString(8).padStart(3,'0');}return o;}
+/* wmm by hmm page; the drawing code works in dots, `dots` of them to a millimetre, with y pointing down as on a canvas */
+function PdfPage(wmm,hmm,dots){
+  const k=72/25.4/dots,Hpt=hmm*72/25.4,out=[],st=[],gs={},xo=[],masks=new Map(),jpgs=new Map();let buf='',M=[1,0,0,1,0,0],path=[],last=null;
+  const em={sc:null,fc:null,lw:null,dash:null,al:null};
+  const f=v=>{const r=Math.round(v*100)/100;return r===0?'0':String(r);};
+  const put=t=>{buf+=t+'\n';if(buf.length>262144){out.push(buf);buf='';}};
+  const X=(x,y)=>(M[0]*x+M[2]*y+M[4])*k,Y=(x,y)=>Hpt-(M[1]*x+M[3]*y+M[5])*k,pt=(x,y)=>f(X(x,y))+' '+f(Y(x,y));
+  const rgb=h=>{const c=typeof h==='string'&&h[0]==='#'&&h.length>=7?h:'#000000';return [1,3,5].map(i=>f(parseInt(c.slice(i,i+2),16)/255)).join(' ');};
+  const scaleOf=()=>Math.sqrt(Math.abs(M[0]*M[3]-M[1]*M[2]))*k;
+  const mul=(a,b,c,d,e,g)=>{M=[M[0]*a+M[2]*b,M[1]*a+M[3]*b,M[0]*c+M[2]*d,M[1]*c+M[3]*d,M[0]*e+M[2]*g+M[4],M[1]*e+M[3]*g+M[5]];};
+  /* a matrix A in drawing coordinates, as a PDF matrix */
+  const cm=A=>{const a=M[0]*A[0]+M[2]*A[1],b=M[1]*A[0]+M[3]*A[1],c=M[0]*A[2]+M[2]*A[3],d=M[1]*A[2]+M[3]*A[3],e=M[0]*A[4]+M[2]*A[5]+M[4],g=M[1]*A[4]+M[3]*A[5]+M[5];
+    return [a*k,-b*k,c*k,-d*k,e*k,Hpt-g*k].map(v=>String(Math.round(v*1e5)/1e5)).join(' ');};
+  const alpha=()=>{const a=Math.max(0,Math.min(1,Math.round(c.globalAlpha*100)/100));if(em.al!==a){const n='G'+Math.round(a*100);gs[n]=a;put('/'+n+' gs');em.al=a;}};
+  const strokeState=()=>{alpha();const col=rgb(c.strokeStyle);if(em.sc!==col){put(col+' RG');em.sc=col;}
+    const s=scaleOf(),w=f(Math.max(0.05,c.lineWidth*s));if(em.lw!==w){put(w+' w');em.lw=w;}
+    const d=dash.length?'['+dash.map(v=>f(Math.max(0.05,v*s))).join(' ')+'] 0 d':'[] 0 d';if(em.dash!==d){put(d);em.dash=d;}};
+  const fillState=()=>{alpha();const col=rgb(c.fillStyle);if(em.fc!==col){put(col+' rg');em.fc=col;}};
+  let dash=[];
+  const c={lineWidth:1,strokeStyle:'#000000',fillStyle:'#000000',globalAlpha:1,font:'100px monospace',textAlign:'left',textBaseline:'alphabetic',lineJoin:'round',lineCap:'butt',filter:'none',imageSmoothingQuality:'high',
+    setTransform(a,b,cc,d,e,g){M=[a,b,cc,d,e,g];},transform:mul,translate(x,y){mul(1,0,0,1,x,y);},scale(x,y){mul(x,0,0,y,0,0);},rotate(a){const co=Math.cos(a),si=Math.sin(a);mul(co,si,-si,co,0,0);},
+    save(){st.push({M:M.slice(),lw:c.lineWidth,ss:c.strokeStyle,fs:c.fillStyle,al:c.globalAlpha,dash:dash.slice(),ta:c.textAlign,em:Object.assign({},em)});put('q');},
+    restore(){const q=st.pop();if(!q)return;M=q.M;c.lineWidth=q.lw;c.strokeStyle=q.ss;c.fillStyle=q.fs;c.globalAlpha=q.al;dash=q.dash;c.textAlign=q.ta;Object.assign(em,q.em);put('Q');},
+    setLineDash(d){dash=d?d.slice():[];},
+    beginPath(){path=[];last=null;},
+    moveTo(x,y){path.push(pt(x,y)+' m');last=[x,y];},
+    lineTo(x,y){path.push(pt(x,y)+(last?' l':' m'));last=[x,y];},
+    closePath(){if(path.length)path.push('h');},
+    rect(x,y,w,h){path.push(pt(x,y)+' m',pt(x+w,y)+' l',pt(x+w,y+h)+' l',pt(x,y+h)+' l','h');last=[x,y];},
+    arc(cx,cy,r,a0,a1,ccw){
+      let sw=a1-a0;if(ccw){if(sw<=-TAU)sw=-TAU;else{while(sw>0)sw-=TAU;}}else{if(sw>=TAU)sw=TAU;else{while(sw<0)sw+=TAU;}}
+      const sx=cx+r*Math.cos(a0),sy=cy+r*Math.sin(a0);
+      if(!last)path.push(pt(sx,sy)+' m');else if(Math.abs(last[0]-sx)>1e-9*(Math.abs(sx)+1)||Math.abs(last[1]-sy)>1e-9*(Math.abs(sy)+1))path.push(pt(sx,sy)+' l');
+      const n=Math.max(1,Math.ceil(Math.abs(sw)/(Math.PI/2)-1e-9)),da=sw/n,t=4/3*Math.tan(da/4);
+      for(let i=0;i<n;i++){const u0=a0+i*da,u1=u0+da,c0=Math.cos(u0),s0=Math.sin(u0),c1=Math.cos(u1),s1=Math.sin(u1);
+        path.push(pt(cx+r*(c0-t*s0),cy+r*(s0+t*c0))+' '+pt(cx+r*(c1+t*s1),cy+r*(s1-t*c1))+' '+pt(cx+r*c1,cy+r*s1)+' c');}
+      last=[cx+r*Math.cos(a0+sw),cy+r*Math.sin(a0+sw)];},
+    stroke(){if(!path.length)return;strokeState();put(path.join('\n')+'\nS');},
+    fill(rule){if(!path.length)return;fillState();put(path.join('\n')+(rule==='evenodd'?'\nf*':'\nf'));},
+    clip(rule){if(!path.length)return;put(path.join('\n')+(rule==='evenodd'?'\nW* n':'\nW n'));},
+    fillRect(x,y,w,h){fillState();put(pt(x,y)+' m '+pt(x+w,y)+' l '+pt(x+w,y+h)+' l '+pt(x,y+h)+' l f');},
+    strokeRect(x,y,w,h){const p=path,l=last;c.beginPath();c.rect(x,y,w,h);c.stroke();path=p;last=l;},
+    fillText(s,x,y){
+      s=String(s);if(!s.trim())return;const size=parseFloat(c.font)||100,enc=pdfString(s);fillState();
+      if(enc!=null){const w=s.length*0.6*size,dx=c.textAlign==='center'?-w/2:c.textAlign==='right'?-w:0;
+        put('BT /F1 '+f(size)+' Tf '+cm([1,0,0,-1,x+dx,y])+' Tm ('+enc+') Tj ET');return;}
+      /* letters the built-in PDF font does not have (Cyrillic and others): placed as a sharp one-colour picture of the text */
+      const key=size+'|'+s;let m=masks.get(key);
+      if(!m){const P0=150,cvs=document.createElement('canvas'),g0=cvs.getContext('2d');g0.font=P0+'px '+FONT;const tw=g0.measureText(s).width;
+        cvs.width=Math.ceil(tw)+12;cvs.height=Math.ceil(P0*1.5);const g=cvs.getContext('2d');g.font=P0+'px '+FONT;g.textBaseline='alphabetic';g.fillStyle='#000';g.fillText(s,6,P0*1.1);
+        const d=g.getImageData(0,0,cvs.width,cvs.height).data,rb=Math.ceil(cvs.width/8),bits=new Uint8Array(rb*cvs.height);
+        for(let yy=0;yy<cvs.height;yy++)for(let xx=0;xx<cvs.width;xx++)if(d[(yy*cvs.width+xx)*4+3]>110)bits[yy*rb+(xx>>3)]|=128>>(xx&7);
+        m={name:'T'+xo.length,w:cvs.width,h:cvs.height,q:size/P0,tw,base:P0*1.1};xo.push({name:m.name,dict:'/Type /XObject /Subtype /Image /Width '+m.w+' /Height '+m.h+' /ImageMask true /BitsPerComponent 1 /Decode [1 0]',data:bits,flate:true});masks.set(key,m);}
+      const dx=c.textAlign==='center'?-m.tw*m.q/2:c.textAlign==='right'?-m.tw*m.q:0;
+      put('q '+cm([m.w*m.q,0,0,-m.h*m.q,x+dx-6*m.q,y+(m.h-m.base)*m.q])+' cm /'+m.name+' Do Q');},
+    drawImage(bmp,x,y){
+      let j=jpgs.get(bmp);
+      if(!j){const cvs=document.createElement('canvas');cvs.width=bmp.width;cvs.height=bmp.height;const g=cvs.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cvs.width,cvs.height);g.drawImage(bmp,0,0);
+        j={name:'P'+xo.length,w:cvs.width,h:cvs.height};xo.push({name:j.name,dict:'/Type /XObject /Subtype /Image /Width '+j.w+' /Height '+j.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',data:unb64(cvs.toDataURL('image/jpeg',0.9).split(',')[1])});jpgs.set(bmp,j);}
+      alpha();put('q '+cm([j.w,0,0,-j.h,x||0,(y||0)+j.h])+' cm /'+j.name+' Do Q');},
+  };
+  put('1 j 0 J');
+  async function deflate(u8){if(typeof CompressionStream==='undefined')return null;try{return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());}catch(e){return null;}}
+  async function finish(title){
+    while(st.length)c.restore();out.push(buf);buf='';
+    const enc=new TextEncoder(),chunks=[],offs=[];let pos=0;
+    const w=d=>{const u=typeof d==='string'?enc.encode(d):d;chunks.push(u);pos+=u.length;};
+    const obj=(n,body,stream)=>{offs[n]=pos;w(n+' 0 obj\n<< '+body+(stream?' /Length '+stream.length:'')+' >>\n');if(stream){w('stream\n');w(stream);w('\nendstream\n');}w('endobj\n');};
+    w('%PDF-1.4\n%âãÏÓ\n');
+    let content=enc.encode(out.join(''));const z=await deflate(content);
+    const xn=xo.map((o,i)=>6+i);
+    obj(1,'/Type /Catalog /Pages 2 0 R');
+    obj(2,'/Type /Pages /Kids [3 0 R] /Count 1');
+    obj(3,'/Type /Page /Parent 2 0 R /MediaBox [0 0 '+f(wmm*72/25.4)+' '+f(Hpt)+'] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << '+
+      Object.keys(gs).map(n=>'/'+n+' << /CA '+gs[n]+' /ca '+gs[n]+' >>').join(' ')+' >> /XObject << '+xo.map((o,i)=>'/'+o.name+' '+xn[i]+' 0 R').join(' ')+' >> >>');
+    obj(4,z?'/Filter /FlateDecode':'',z||content);
+    obj(5,'/Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding');
+    for(let i=0;i<xo.length;i++){const o=xo[i];let d=o.data,extra='';if(o.flate){const zz=await deflate(d);if(zz){d=zz;extra=' /Filter /FlateDecode';}}obj(xn[i],o.dict+extra,d);}
+    const n=6+xo.length;offs[n]=pos;w(n+' 0 obj\n<< /Title ('+(pdfString(title||'')||'drawing')+') /Producer (UI-CAD) >>\nendobj\n');
+    const xref=pos;w('xref\n0 '+(n+1)+'\n0000000000 65535 f \n');for(let i=1;i<=n;i++)w(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+    w('trailer\n<< /Size '+(n+1)+' /Root 1 0 R /Info '+n+' 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+    const all=new Uint8Array(pos);let o=0;for(const ch of chunks){all.set(ch,o);o+=ch.length;}return all;
+  }
+  return {ctx:c,finish,ops:()=>out.length};
+}
+/* ---------- printing a sheet: vector PDF, or a picture handed to the browser's print dialog ---------- */
+/* draw one sheet with the ordinary drawing code onto any canvas-like target; z is dots for one sheet unit */
+async function plotInto(c,L,z,note){
+  const R=mkR(c,40);prepCtx(c);paperPass(R,L,z/(L.u||1),true);
+  const it=walk(R,L.ents,{a:z,b:0,c:0,d:-z,e:0,f:L.ph*z},{x0:0,y0:0,x1:L.pw,y1:L.ph},z,null,null,0,true);let n=0;
+  for(;;){R.t0=performance.now();if(it.next().done)break;if(note&&(++n&7)===0)progress(note+' '+R.n+' objects ...');await breathe();}
+  flush(R);
+}
+/* the sheet to print: the layout on screen, or for the model a sheet with one window fitted to the drawing or to the view */
+function plotSheet(){
+  const L=curLayout();if(L){stash();return Object.assign({},L,{mono:$('plMono').value==='1',frames:$('plFrames').checked});}
+  const size=$('plSize').value,land=$('plLand').value==='1',T0=newLayout(S.name,size,land),area=$('plArea').value;
+  const x=area==='view'?viewOf(S.cam):docExtents(visible());if(!x)return null;
+  const e={x:T0.mg[0],y:T0.mg[1],w:T0.pw-T0.mg[0]-T0.mg[2],h:T0.ph-T0.mg[1]-T0.mg[3],cx:(x.x0+x.x1)/2,cy:(x.y0+x.y1)/2,sc:1,locked:false};
+  const fit=$('plScale').value;
+  if(fit==='fit')e.sc=Math.min(e.w/Math.max(x.x1-x.x0,1e-9),e.h/Math.max(x.y1-x.y0,1e-9));else e.sc=vpScaleOf(parseFloat(fit),1);
+  T0.ents=[mk('viewport',S.cur,e)];T0.mono=$('plMono').value==='1';T0.frames=false;T0._scale=vpScaleLabel(e,1);return T0;
+}
+function plNote(){
+  const L=curLayout();$('plModel').hidden=!!L;$('plFramesRow').hidden=$('plFramesRow2').hidden=!L;
+  if(L){const u=L.u||1,pp=paperOf(L.pw*u,L.ph*u);$('plInfo').textContent='Layout "'+L.name+'": '+(pp.name==='Custom'?'':pp.name+' ')+(L.pw>=L.ph?'landscape':'portrait')+', '+fmtNum(L.pw*u,1)+' × '+fmtNum(L.ph*u,1)+' mm, at the scale of each viewport.';return;}
+  const d=PAPER[$('plSize').value],land=$('plLand').value==='1',fit=$('plScale').value,x=$('plArea').value==='view'?viewOf(S.cam):docExtents(visible());let t='The model on one sheet. ';
+  if(x){const w=(land?d[1]:d[0])-20,h=(land?d[0]:d[1])-20,n=Math.max((x.x1-x.x0)/w,(x.y1-x.y0)/h);t+=fit==='fit'?'Fitted to the sheet, about 1:'+fmtNum(n,1)+'.':parseFloat(fit)<n*0.999?'At 1:'+fit+' the drawing is larger than the sheet and will be cut off (it needs about 1:'+fmtNum(n,1)+').':'True scale 1:'+fit+'.';}
+  $('plInfo').textContent=t+' For several views or a title block, add a Layout (tab below the drawing).';
+}
+function openPlot(){
+  if(!curLayout()&&!S.ents.length){log('The drawing is empty, there is nothing to print.','err');return;}
+  const L=curLayout();if(L){$('plMono').value=L.mono?'1':'0';$('plFrames').checked=!!L.frames;}
+  closePops();plNote();$('plotDlg').hidden=false;$('plPdf').focus();
+}
+['plSize','plLand','plArea','plScale'].forEach(id=>$(id).onchange=plNote);
+$('plCancel').onclick=closePops;
+async function plotPdf(){
+  if(busy){log('Another file is still being processed.','err');return;}
+  const L=plotSheet();if(!L){log('There is nothing to print.','err');return;}
+  busy=true;closePops();const t0=performance.now(),u=L.u||1,dots=600/25.4;
+  try{progress('Writing the PDF ...');
+    const pg=PdfPage(L.pw*u,L.ph*u,dots);await plotInto(pg.ctx,L,dots*u,'Writing the PDF:');
+    const bytes=await pg.finish(S.name+' '+L.name),name=baseName()+(curLayout()?'-'+L.name.replace(/[^\w.-]+/g,'_'):'')+'.pdf';
+    if(progEl)progEl.remove();S.lastPdf=bytes;
+    if(await saveOut(name,bytes,{pdf:true}))log('PDF: '+fmtNum(L.pw*u,1)+' × '+fmtNum(L.ph*u,1)+' mm, vector, '+(bytes.length/1024).toFixed(0)+' KB, in '+((performance.now()-t0)/1000).toFixed(1)+' s. Print it at 100% ("actual size") to keep the scale.','res');
+  }catch(e){if(progEl)progEl.remove();log('Could not write the PDF: '+(e&&e.message||e),'err');}
+  busy=false;
+}
+async function plotPrint(){
+  if(busy){log('Another file is still being processed.','err');return;}
+  const L=plotSheet();if(!L){log('There is nothing to print.','err');return;}
+  busy=true;closePops();
+  try{progress('Preparing the page for printing ...');
+    const u=L.u||1,wi=L.pw*u/25.4,hi=L.ph*u/25.4,dpi=Math.max(72,Math.min(300,Math.floor(15000/Math.max(wi,hi)),Math.floor(Math.sqrt(64e6/(wi*hi))))),z=dpi/25.4*u;
+    const k=document.createElement('canvas');k.width=Math.round(L.pw*z);k.height=Math.round(L.ph*z);const g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,k.width,k.height);
+    await plotInto(g,L,z,'Preparing the page:');
+    const blob=await new Promise(r=>k.toBlob(r,'image/png'));if(!blob)throw new Error('the page is too large for this browser');
+    const img=$('printImg'),url=URL.createObjectURL(blob);img.src=url;try{await img.decode();}catch(e){}
+    $('printCss').textContent='@page{size:'+(L.pw*u).toFixed(2)+'mm '+(L.ph*u).toFixed(2)+'mm;margin:0}@media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important;display:block!important}body>*{display:none!important}#printBox{display:block!important}#printImg{display:block;width:'+(L.pw*u).toFixed(2)+'mm;height:'+(L.ph*u).toFixed(2)+'mm}}';
+    if(progEl)progEl.remove();S.printInfo={w:k.width,h:k.height,dpi};
+    log('Print dialog: choose the paper '+fmtNum(L.pw*u,0)+' × '+fmtNum(L.ph*u,0)+' mm, margins "None" and scale 100% to keep the drawing scale. The page is a '+dpi+' dpi picture; the PDF button gives sharper vector lines.','res');
+    await breathe();
+    try{window.print();}catch(e){log('This view does not allow the print dialog. Use the PDF button and print the PDF.','err');}
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){if(progEl)progEl.remove();log('Could not prepare the page: '+(e&&e.message||e),'err');}
+  busy=false;
+}
+$('plPdf').onclick=plotPdf;$('plPrint').onclick=plotPrint;
 
 /* ---------- start ---------- */
 (async function init(){
   let ok=false;
   try{ok=await restoreAutosave();}catch(e){}
   if(!ok){let saved=null;try{saved=localStorage.getItem('draftline.doc');}catch(e){}
-    if(saved){try{const d=JSON.parse(saved);if(d&&d.ents&&d.ents.length){load(d);S.savedRev=-1;ok=true;log('Restored your last drawing from this browser.');}}catch(e){}}}
+    if(saved){try{const d=JSON.parse(saved);if(d&&d.ents&&(d.ents.length||(d.layouts||[]).length)){load(d);S.savedRev=-1;ok=true;log('Restored your last drawing from this browser.');}}catch(e){}}}
   if(!ok){load(sampleDoc());S.savedRev=S.rev;AS.rev=S.rev;log('Example drawing loaded: midship section, units mm. Press New for an empty sheet.');}
   hist.push(snapNow());hi=0;refreshPrompt();syncName();zoomExtents();
   log('Type a command (L, PL, C, O, TR, F, DLI, M ...) or pick a tool. Help lists everything.');
