@@ -104,3 +104,22 @@ a.tname:hover{color:var(--accent)}
   .tool-table td:nth-child(3),.tool-table td:nth-child(4){display:flex;align-items:center;justify-content:space-between;padding-top:10px;margin-top:10px;border-top:1px solid var(--rule)}
   .tool-table td:nth-child(3)::before,.tool-table td:nth-child(4)::before{content:attr(data-label);font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 }
+
+/* UI-CAD page: example steps and the file support table */
+.more{white-space:nowrap}
+.btn.wide{min-width:220px}
+.steps{padding:10px 0 6px;max-width:76ch}
+.steps ol{margin:0;padding-left:22px}
+.steps li{margin:10px 0;color:#b9c6d4}
+.steps li::marker{color:var(--accent);font-weight:600}
+.steps strong{color:var(--ink)}
+.steps code,.notes code{font:14px var(--mono);color:var(--ink);background:var(--panel2);padding:1px 5px;border-radius:4px}
+.support{padding:18px 0 6px}
+.support .tool-table td,.support .tool-table th{padding:11px 16px;font-size:15px;vertical-align:top}
+.support .tool-table tbody th{white-space:nowrap;font-weight:600;color:var(--ink)}
+.support .tool-table td{color:#b9c6d4;white-space:normal!important;width:auto!important}
+.support p{max-width:76ch;color:#b9c6d4;font-size:15px}
+.vals{border-collapse:collapse;margin:8px 0 2px;font:14px var(--mono)}
+.vals th,.vals td{padding:3px 14px 3px 0;text-align:left;color:#b9c6d4;border-bottom:1px solid var(--rule)}
+.vals th{color:var(--muted);font-weight:500}
+@media (max-width:720px){.support .tool-table td::before{content:none!important}.support .tool-table td{display:block!important;border:0!important;padding:4px 0!important;margin:0!important}}

@@ -121,6 +121,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
 .txted:focus-visible{outline:none}
 kbd.k{font:11px var(--mono);border:1px solid var(--rule);border-radius:3px;padding:0 4px;background:var(--bg);color:var(--ink);white-space:nowrap}
 #printBox{display:none}
+/* a strip over the drawing after a DWG or DXF was opened with losses or conversions */
+.impbar{position:absolute;z-index:2;left:8px;right:8px;top:8px;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 10px;background:var(--panel);border:1px solid var(--accent);border-radius:4px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.impbar[hidden]{display:none}
+.impbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.impbar button{font-size:12px;padding:2px 8px;flex:none}
+body.touch .impbar{right:58px}
+#impBody td:first-child{text-align:right;font-family:var(--mono);white-space:nowrap}
 
 @media (max-width:820px){
   .main{grid-template-columns:44px minmax(0,1fr)}
@@ -210,6 +217,7 @@ body.touch .tbar:not([data-k=""]){display:flex}
 
   <div class="stage" id="stage">
     <canvas id="cv" aria-label="Drawing area"></canvas>
+    <div class="impbar" id="impBar" role="status" hidden><span id="impText"></span><button id="impMore">Import summary</button><button id="impClose" aria-label="Hide this note">Hide</button></div>
     <div class="tfab" id="tfab">
       <button id="tfFit" title="Show the whole drawing" aria-label="Show the whole drawing"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
       <button id="tfUndo" title="Undo" aria-label="Undo"><svg viewBox="0 0 16 16"><path d="M5.5 2.5l-3 3 3 3M2.5 5.5h7a4 4 0 0 1 0 8H7"/></svg></button>
@@ -275,9 +283,12 @@ body.touch .tbar:not([data-k=""]){display:flex}
       <p>Save (Ctrl+S) writes the drawing to its file. Save as picks a name and a format: DWG, DXF, or a UI-CAD file. Only a UI-CAD file keeps attached pictures and PDFs. A copy for recovery is also kept in this browser every 10 seconds and is brought back when you open UI-CAD again.</p>
       <h4>Pictures and PDFs</h4>
       <p>Attach PDF / image places a PDF page, JPG or PNG under the drawing. Click its edge to select it. To bring it to true size use Scale to size (SR): click two points of a known length on it, then type the real length.</p>
+      <h4>Units and CSV</h4>
+      <p>With nothing selected, the Properties panel shows the drawing's Units (read from the file, millimetres in the example). All coordinates and lengths are in that unit. CSV: objects writes one row per object. CSV: points writes one row per defining point; for a block it writes the insertion point and then the points of the objects inside, placed in drawing coordinates, with the block's name in the last column.</p>
       <h4>DWG and DXF files</h4>
-      <p>Open reads DWG and DXF from R13 to 2018. Blocks, dimensions, hatches, linetypes, layer and object colours are kept and written back. Export saves in the version picked beside the buttons.</p>
-      <p>Layouts with their paper size, viewports and sheet objects are read and written. A viewport shows the model from above, unrotated, inside a rectangle; layers frozen in one viewport only are shown in all of them. Splines and ellipses become polylines and multi-line text becomes separate lines without wrapping. 3D solids, images and external references are left out and listed in the command line.</p>
+      <p>Open reads DWG and DXF from R13 to 2018. Save writes DWG or DXF in version 2000, 2004, 2010, 2013 or 2018, picked beside the buttons. Lines, arcs, circles, polylines, text, hatches, blocks, layers, colours, linetypes, lineweights, layouts and viewports are kept and written back.</p>
+      <p>After a DWG or DXF is opened, a strip over the drawing says how many objects were left out or converted; Import summary lists them. Converted: splines and ellipses become polylines, multi-line text becomes single lines without wrapping, block attributes become text, leaders and tables become lines and text, and dimensions are redrawn in the UI-CAD style. Left out: 3D solids, surfaces, regions, pictures, OLE objects, wipeouts and external references (xrefs). A viewport shows the model from above, unrotated, inside a rectangle; layers frozen in one viewport only are shown in all of them.</p>
+      <p>Save offers a new name ending in -copy for an imported drawing, so the original file stays as it was.</p>
       <div class="row"><button id="helpClose">Close</button></div>
     </div>
 
@@ -345,12 +356,18 @@ body.touch .tbar:not([data-k=""]){display:flex}
       <div class="row"><button id="plPdf">Save PDF</button><button id="plPrint">Print ...</button><button id="plCancel">Cancel</button></div>
     </div>
 
+    <div class="pop" id="impDlg" hidden>
+      <h3>Import summary</h3>
+      <div id="impBody"></div>
+      <div class="row"><button id="impDlgClose">Close</button></div>
+    </div>
+
     <div class="pop" id="saveDlg" hidden>
       <h3>Save as</h3>
       <div class="props">
         <label for="svName">File name</label><input type="text" id="svName" autocomplete="off" spellcheck="false">
         <label for="svKind">Format</label><select id="svKind">
-          <option value="dwg">DWG drawing</option><option value="dxf">DXF drawing</option><option value="draftline">UI-CAD file (keeps pictures and PDFs)</option></select>
+          <option value="dwg">DWG drawing</option><option value="dxf">DXF drawing</option><option value="draftline">UI-CAD file, .draftline (keeps pictures and PDFs)</option></select>
       </div>
       <p class="hint" id="svNote"></p>
       <div class="row"><button id="svOk">Save</button><button id="svCancel">Cancel</button></div>
@@ -831,8 +848,24 @@ function binReader(u8){
       else if(rec)rec.g.push([code,v]);}
     return rec;}};
 }
+/* Text DXF up to version 2004 is written in the code page named in its header ($DWGCODEPAGE), with other letters as \U+XXXX.
+   From 2007 on it is UTF-8. A file that is valid UTF-8 anyway is read as UTF-8. */
+const DXF_CODEPAGES={ANSI_874:'windows-874',ANSI_932:'shift_jis',ANSI_936:'gbk',ANSI_949:'euc-kr',ANSI_950:'big5',ANSI_1250:'windows-1250',ANSI_1251:'windows-1251',ANSI_1252:'windows-1252',
+  ANSI_1253:'windows-1253',ANSI_1254:'windows-1254',ANSI_1255:'windows-1255',ANSI_1256:'windows-1256',ANSI_1257:'windows-1257',ANSI_1258:'windows-1258'};
+function dxfEncoding(bytes){
+  const head=new TextDecoder('latin1').decode(bytes.subarray(0,Math.min(bytes.length,65536)));
+  const ver=(/\$ACADVER\s+1\s+(AC\d{4})/.exec(head)||[])[1]||'AC1009';if(ver>='AC1021')return 'utf-8';
+  let k=-1;for(let j=0;j<bytes.length;j++)if(bytes[j]>127){k=j;break;}
+  if(k<0)return 'utf-8';
+  /* letters above ASCII: test a stretch of the file from the first one, cut at line ends */
+  let a=bytes.lastIndexOf(10,k)+1,e=bytes.indexOf(10,Math.min(bytes.length-1,k+65536));if(e<0)e=bytes.length;
+  try{new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(a,e));return 'utf-8';}catch(err){}
+  const cp=((/\$DWGCODEPAGE\s+3\s+(\S+)/.exec(head)||[])[1]||'ANSI_1252').toUpperCase();
+  try{const enc=DXF_CODEPAGES[cp]||'windows-1252';new TextDecoder(enc);return enc;}catch(err){return 'windows-1252';}
+}
+const unesc=v=>v.indexOf('\\U+')<0?v:v.replace(/\\U\+([0-9A-Fa-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
 function asciiReader(input){
-  const isStr=typeof input==='string',CH=1<<22,dec=isStr?null:new TextDecoder('utf-8'),total=input.length;let pos=0,L=[],i=0,pend=null,eof=false;
+  const isStr=typeof input==='string',CH=1<<22,dec=isStr?null:new TextDecoder(dxfEncoding(input)),total=input.length;let pos=0,L=[],i=0,pend=null,eof=false;
   const more=()=>{if(eof)return false;let end=Math.min(total,pos+CH);
     if(end<total){const k=isStr?input.indexOf('\n',end):input.indexOf(10,end);end=k<0?total:k+1;}
     const chunk=isStr?input.slice(pos,end):dec.decode(input.subarray(pos,end),{stream:end<total});pos=end;if(pos>=total)eof=true;
@@ -841,7 +874,7 @@ function asciiReader(input){
   return {frac:()=>pos/(total||1),next(){let rec=pend;pend=null;
     for(;;){if(i+1>=L.length){if(!more())break;continue;}
       const c=parseInt(L[i],10);if(isNaN(c)){if(L[i].trim()===''){i++;continue;}eof=true;L=[];i=0;break;}
-      const raw=L[i+1];i+=2;const v=(c===1||c===3)?raw:raw.trim();
+      const raw=unesc(L[i+1]);i+=2;const v=(c===1||c===3)?raw:raw.trim();
       if(c===0){const nr={type:v.toUpperCase(),g:[]};if(rec){pend=nr;return rec;}rec=nr;}
       else if(rec)rec.g.push([c,v]);}
     return rec;}};
@@ -861,6 +894,9 @@ function parseDXF(input,opts){
   const rgbHex=v=>'#'+(v&0xffffff).toString(16).padStart(6,'0');
   const layers=new Map(),raw={},defs={},top=[],skipped={},ltypes={},dimstyles={},hdr={},brName={},layDefs=[],paperTop=[];let inPaper=false;
   const skip=t=>{skipped[t]=(skipped[t]||0)+1;};
+  /* what was changed on the way in, counted per kind for the import summary */
+  const conv={},cvB={};let mute=0,tgt=conv;const note=k=>{if(!mute)tgt[k]=(tgt[k]||0)+1;};   /* counts inside a block wait in cvB until the block is known to be used */
+  const hasZ=r=>{for(const g of r.g){const c=g[0];if((c===30||c===31||c===38)&&Math.abs(+g[1])>1e-6)return true;}return false;};
   const decode=s=>s.replace(/\\U\+([0-9A-Fa-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').replace(/%%[uUoO]/g,'');
   const mtextPlain=s=>decode(s.replace(/\\[fFHWQTCApc][^;]*;/g,'').replace(/\\S([^;^#\/]*)[\^#\/]?([^;]*);/g,'$1/$2').replace(/\\[LlOoKk]/g,'').replace(/\\~/g,' ').replace(/[{}]/g,''));
   const defH=opts.textHeight||2.5;
@@ -882,6 +918,7 @@ function parseDXF(input,opts){
   }
   function convert(r){
     if((F(r,67)===1&&!inPaper)||F(r,60)===1)return [];
+    const ck=CONV_KIND[r.type];if(ck)note(ck);if(!mute&&hasZ(r))note('Z');
     const layer=S1(r,8,'0'),flip=F(r,230,1)<0,sx=flip?-1:1,out=[];
     const put=(type,props)=>{out.push(common(r,mk(type,layer,props)));};
     switch(r.type){
@@ -973,11 +1010,12 @@ function parseDXF(input,opts){
       const kx=F(r,41,1)||1,ky=F(r,42,1)||1,rot=F(r,50)*RAD,nc=Math.max(1,F(r,70,1)),nr=Math.max(1,F(r,71,1)),dc=F(r,44),dr=F(r,45),c=Math.cos(rot),s=Math.sin(rot);
       for(let i=0;i<nc;i++)for(let j=0;j<nr;j++){const ox=i*dc,oy=j*dr;
         out.push(common(r,mk('insert',layer,{name,m:mInsert(F(r,10)+ox*c-oy*s,F(r,20)+ox*s+oy*c,kx,ky,rot)})));}
-      for(const a of r.attribs||[]){if(F(a,70)&1)continue;const e=textEnt(a,S1(a,8,layer)); if(e)out.push(common(a,mk('text',S1(a,8,layer),e)));}
+      for(const a of r.attribs||[]){if(F(a,70)&1)continue;const e=textEnt(a,S1(a,8,layer)); if(e){note('ATTRIB');out.push(common(a,mk('text',S1(a,8,layer),e)));}}
       return out;}
     if(isDeferred(r)){
       const bn=S1(r,2),t=F(r,70)&7,st=dimstyles[S1(r,3).toUpperCase()]||{};
-      const whole=()=>raw[bn]?explodeBlock(bn,r.type==='ACAD_TABLE'?mInsert(F(r,10),F(r,20),1,1,has(r,11)?Math.atan2(F(r,21),F(r,11,1)):0):M_ID,layer,depth).filter(e=>r.type==='ACAD_TABLE'||e.type!=='point')
+      const whole=()=>{note(r.type==='ACAD_TABLE'?'TABLE':'DIMGEO');mute++;const o=whole0();mute--;return o;};
+      const whole0=()=>raw[bn]?explodeBlock(bn,r.type==='ACAD_TABLE'?mInsert(F(r,10),F(r,20),1,1,has(r,11)?Math.atan2(F(r,21),F(r,11,1)):0):M_ID,layer,depth).filter(e=>r.type==='ACAD_TABLE'||e.type!=='point')
         :defs[bn]?[common(r,mk('insert',layer,{name:bn,m:r.type==='ACAD_TABLE'?mTrans(F(r,10),F(r,20)):mTrans(0,0)}))]:(skip(r.type),[]);
       if(r.type==='DIMENSION'&&(t===0||t===1||t===3||t===4)&&!opts.explodeDims){
         const h=findH(bn)||(st.txt?st.txt*st.sc:0)||defH,e={h};
@@ -989,7 +1027,7 @@ function parseDXF(input,opts){
         let txt=mtextPlain(S1(r,1)).replace(/\\P/g,' '); if(!txt&&st.post&&/<>/.test(st.post)&&st.post!=='<>')txt=st.post; if(txt&&txt!=='<>')e.txt=txt;
         if(st.lf&&st.lf!==1)e.lf=st.lf;
         if((e.mode==='rad'||e.mode==='dia')&&dist(P(e.x1,e.y1),P(e.x2,e.y2))<1e-9)return whole();
-        return [common(r,mk('dim',layer,e))];}
+        note('DIM');return [common(r,mk('dim',layer,e))];}
       return whole();}
     return convert(r);
   }
@@ -999,9 +1037,12 @@ function parseDXF(input,opts){
     return out;
   }
   const isDeferred=r=>/DIMENSION$/.test(r.type)||r.type==='ACAD_TABLE';
+  const CONV_KIND={MTEXT:'MTEXT',ELLIPSE:'ELLIPSE',SPLINE:'SPLINE',LEADER:'LEADER',MULTILEADER:'LEADER',MLEADER:'LEADER',MLINE:'MLINE',SOLID:'SOLID',TRACE:'SOLID','3DFACE':'SOLID'};
   /* a viewport on a sheet; number 1 is the sheet's own view and is not an object */
   function vpEnt(r){
     const w=F(r,40),h=F(r,41);if(F(r,69)===1||!(w>0&&h>0))return null;const vh=F(r,45,h)||h;
+    if(Math.abs(F(r,51))>1e-9)note('VPTWIST');if(Math.abs(F(r,16))>1e-9||Math.abs(F(r,26))>1e-9||F(r,36,1)<0)note('VP3D');
+    if(F(r,90)&65536)note('VPCLIP');if(has(r,331))note('VPFROZEN');
     return mk('viewport',S1(r,8,'0'),{x:F(r,10)-w/2,y:F(r,20)-h/2,w,h,cx:F(r,17)+F(r,12),cy:F(r,27)+F(r,22),sc:h/vh,locked:!!(F(r,90)&16384)});
   }
   function layoutDef(r){
@@ -1016,12 +1057,12 @@ function parseDXF(input,opts){
   /* ---- one pass over the file ---- */
   let sec='',blk=null,owner=null,cnt=0,any=false,r;
   const place=q=>{
-    if(sec==='BLOCKS'){if(!blk)return; inPaper=!!blk.paper; if(blk.keep)blk.recs.push(q);else if(isDeferred(q))blk.items.push({_rec:q});else for(const e of build(q,1))blk.items.push(e); inPaper=false;}
+    if(sec==='BLOCKS'){if(!blk)return; inPaper=!!blk.paper;tgt=cvB[blk.name]=cvB[blk.name]||{}; if(blk.keep)blk.recs.push(q);else if(isDeferred(q))blk.items.push({_rec:q});else for(const e of build(q,1))blk.items.push(e); inPaper=false;tgt=conv;}
     else if(F(q,67)===1){inPaper=true;for(const e of build(q,0))paperTop.push(e);inPaper=false;}
     else for(const e of build(q,0))top.push(e);};
   const flushOwner=()=>{if(owner){const o=owner;owner=null;place(o);}};
   const resolve=()=>{for(const k in defs){const d=defs[k]; if(d.keep||!d.items.some(x=>x._rec))continue; const out=[];
-    inPaper=!!d.paper;for(const x of d.items){if(x._rec){for(const e of build(x._rec,1))out.push(e);}else out.push(x);} inPaper=false;d.items=out;}};
+    inPaper=!!d.paper;tgt=cvB[k]=cvB[k]||{};for(const x of d.items){if(x._rec){for(const e of build(x._rec,1))out.push(e);}else out.push(x);} inPaper=false;tgt=conv;d.items=out;}};
   while((r=rd.next())){any=true;
     if(opts.progress&&(++cnt&32767)===0)opts.progress(rd.frac());
     if(r.type==='SECTION'){flushOwner();sec=S1(r,2).toUpperCase();
@@ -1078,8 +1119,9 @@ function parseDXF(input,opts){
   for(const k in blocks)for(const e of blocks[k].ents)if(!layers.has(e.layer))layers.set(e.layer,{name:e.layer,color:'#ffffff',visible:true,locked:false});
   if(!layers.has('0'))layers.set('0',{name:'0',color:'#ffffff',visible:true,locked:false});
   for(const k of ['SEQEND','ENDSEC','EOF','ENDTAB','TABLE'])delete skipped[k];
-  const ltscale=num(hdr['$LTSCALE'])||1;
-  return {ents,layers:[...layers.values()],blocks,ltypes,ltscale,skipped,layouts};
+  for(const k in cvB)if(blocks[k]||/^\*PAPER_SPACE/i.test(k))for(const q in cvB[k])conv[q]=(conv[q]||0)+cvB[k][q];
+  const ltscale=num(hdr['$LTSCALE'])||1,iu=parseInt(hdr['$INSUNITS'],10),xrefs=Object.keys(defs).filter(k=>defs[k].xref&&!/^\*/.test(k));
+  return {ents,layers:[...layers.values()],blocks,ltypes,ltscale,skipped,layouts,conv,xrefs,units:isNaN(iu)?null:iu,acadver:String(hdr['$ACADVER']||'')};
 }
 
 /* ---------- DXF export: interchange file for the converter (and a plain R12 fallback) ---------- */
@@ -1106,7 +1148,7 @@ function toDXF(doc,asBytes){
   const dimStyles={},dsName=(h,lf)=>{const k='DL_'+fmtNum(h,4).replace('.','p').replace('-','m')+(lf&&lf!==1?'_F'+fmtNum(lf,6).replace('.','p'):'');dimStyles[k]={h,lf:lf||1};return k;};
   const dims=all.filter(e=>e.type==='dim'); dims.forEach((e,i)=>{e._blk='*D'+(i+1);e._sty=dsName(e.h,e.lf);});
   const ex=docExtents(doc.ents)||{x0:0,y0:0,x1:1,y1:1};
-  g(0,'SECTION');g(2,'HEADER');g(9,'$ACADVER');g(1,'AC1015');g(9,'$LTSCALE');g(40,n(doc.ltscale||1));
+  g(0,'SECTION');g(2,'HEADER');g(9,'$ACADVER');g(1,'AC1015');g(9,'$LTSCALE');g(40,n(doc.ltscale||1));if(doc.units!=null){g(9,'$INSUNITS');g(70,doc.units);}
   g(9,'$EXTMIN');g(10,n(ex.x0));g(20,n(ex.y0));g(30,0);g(9,'$EXTMAX');g(10,n(ex.x1));g(20,n(ex.y1));g(30,0);g(0,'ENDSEC');
   g(0,'SECTION');g(2,'TABLES');
   g(0,'TABLE');g(2,'LTYPE');g(70,Object.keys(lts).length);
@@ -1226,6 +1268,11 @@ function toDXF12(doc){
   return W.join('\r\n')+'\r\n';
 }
 
+/* ---------- drawing units (the $INSUNITS value of DWG and DXF files) ---------- */
+const UNITS={0:['Unitless',''],1:['Inches','in'],2:['Feet','ft'],4:['Millimetres','mm'],5:['Centimetres','cm'],6:['Metres','m']};
+const unitName=u=>u==null?'Not set':(UNITS[u]||['Other (code '+u+')',''])[0];
+const unitAbbr=u=>u==null?'':(UNITS[u]||['',''])[1];
+
 /* ---------- CSV export ---------- */
 const csvCell=v=>{if(v==null)return '';const s=String(v);return /[",\r\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
 const csvNum=v=>v==null?'':String(+(+v).toFixed(6));
@@ -1247,20 +1294,29 @@ function csvEntities(doc){
     R.push(r);}
   return '﻿'+R.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
 }
-function csvPoints(doc){
-  const R=[['EntityID','Type','Layer','PointNo','Role','X','Y','Bulge','Radius']],N=csvNum;
-  for(const e of doc.ents){const t=TYPE_CSV[e.type]||e.type;let k=1;
-    const row=(role,x,y,b,r)=>R.push([e.id,t,e.layer,k++,role,N(x),N(y),b?N(b):'',r?N(r):'']);
-    if(e.type==='line'||(e.type==='dim'&&DIM_LINEAR[e.mode])){row('start',e.x1,e.y1);row('end',e.x2,e.y2);}
-    else if(e.type==='dim'){row('center',e.x1,e.y1,0,dist(P(e.x1,e.y1),P(e.x2,e.y2)));}
-    else if(e.type==='pline')e.pts.forEach(p=>row('vertex',p.x,p.y,p.b));
-    else if(e.type==='hatch')e.loops.forEach((l,i)=>l.pts.forEach(p=>row('loop '+(i+1),p.x,p.y,p.b)));
-    else if(e.type==='circle')row('center',e.cx,e.cy,0,e.r);
-    else if(e.type==='arc'){const p=prims(e)[0],s=arcPt(p,p.a1),q=arcPt(p,p.a2);row('center',e.cx,e.cy,0,e.r);row('start',s.x,s.y);row('end',q.x,q.y);}
-    else if(e.type==='text')row('insert',e.x,e.y);
-    else if(e.type==='point')row('point',e.x,e.y);
-    else if(e.type==='insert')row('insert',e.m.e,e.m.f);}
-  return '﻿'+R.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+/* One row for every defining point. A block insert gives its insertion point and then the points of the objects inside it,
+   moved, turned, scaled and mirrored to their place in the drawing; those rows name the block in the last column.
+   info (optional) receives the counts. Block contents are left out when they would make the file too long for a spreadsheet. */
+function csvPoints(doc,info){
+  const R=[['EntityID','Type','Layer','PointNo','Role','X','Y','Bulge','Radius','Block']],N=csvNum;info=info||{};
+  if(doc.blocks)setBlocks(doc.blocks);
+  let inside=0;for(const e of doc.ents)if(e.type==='insert')inside+=blockWeight(e.name);
+  const deep=inside<=(info.maxInside||300000);let nIn=0;
+  for(const top of doc.ents){let k=1;
+    const add=(e,blk,depth)=>{const t=TYPE_CSV[e.type]||e.type;
+      const row=(role,x,y,b,r)=>{R.push([top.id,t,e.layer,k++,role,N(x),N(y),b?N(b):'',r?N(r):'',blk]);if(blk)nIn++;};
+      if(e.type==='line'||(e.type==='dim'&&DIM_LINEAR[e.mode])){row('start',e.x1,e.y1);row('end',e.x2,e.y2);}
+      else if(e.type==='dim'){row('center',e.x1,e.y1,0,dist(P(e.x1,e.y1),P(e.x2,e.y2)));}
+      else if(e.type==='pline')e.pts.forEach(p=>row('vertex',p.x,p.y,p.b));
+      else if(e.type==='hatch')e.loops.forEach((l,i)=>l.pts.forEach(p=>row('loop '+(i+1),p.x,p.y,p.b)));
+      else if(e.type==='circle')row('center',e.cx,e.cy,0,e.r);
+      else if(e.type==='arc'){const p=prims(e)[0],s=arcPt(p,p.a1),q=arcPt(p,p.a2);row('center',e.cx,e.cy,0,e.r);row('start',s.x,s.y);row('end',q.x,q.y);}
+      else if(e.type==='text')row('insert',e.x,e.y);
+      else if(e.type==='point')row('point',e.x,e.y);
+      else if(e.type==='insert'){row('insert',e.m.e,e.m.f);if(deep&&depth<8)for(const c of expand(e))add(c,e.name,depth+1);}};
+    add(top,'',0);}
+  info.rows=R.length-1;info.inBlocks=nIn;info.leftOut=deep?0:inside;
+  return '\ufeff'+R.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
 }
 
 /* ---------- single-file ZIP (stored) ---------- */
@@ -1403,7 +1459,7 @@ function sampleDoc(){
   ];
   for(const x of [-5000,-4000,-2000,-1000,1000,2000,4000,5000]){ents.push(ins(x,0,false));ents.push(ins(x,1200,true));ents.push(ins(x,4500,true));}
   ents.push(mk('hatch','HATCH',{loops:[{pts:[{x:-60,y:0},{x:60,y:0},{x:60,y:1200},{x:-60,y:1200}]}],pat:'ANSI31',solid:false,ang:0,sc:10,pdef:hatchLines('ANSI31',10,0)}));
-  return {ents,layers,blocks,ltypes:{},cur:'STRUCTURE',set:{gridStep:500,txtH:250,prec:2,ltscale:20},name:'midship-section'};
+  return {ents,layers,blocks,ltypes:{},cur:'STRUCTURE',set:{gridStep:500,txtH:250,prec:2,ltscale:20,units:4},name:'midship-section'};
 }
 
 /* ================= DWG/DXF converter bridge (acadrust compiled to WebAssembly) ================= */
@@ -1464,14 +1520,14 @@ if(typeof WorkerGlobalScope!=='undefined'&&typeof self!=='undefined'&&self insta
 }
 if(typeof module!=='undefined')module.exports={TAU,RAD,norm,dist,P,mk,touch,clone,setBlocks,setPrec,prims,bbox,expand,xform,explodeEnt,simplify,dimGeom,dimLabel,entArea,entLength,
   parseDXF,toDXF,toDXF12,csvEntities,csvPoints,makeZip,sampleDoc,offsetEnt,trimEnt,extendEnt,filletLines,cutPrimsOf,imgCorners,blockBBox,blockWeight,xformPrim,mInv,DwgBridge,jobOpen,jobExport,arc3,isect,mRot,mMirror,mTrans,mScale,mInsert,mMul,hexAci,aciHex,hatchLines,fromPrims,STD_LTYPES,docExtents,
-  orthoPoint,orthoActive,setTextProps,PAPER,VP_SCALES,paperOf,newLayout,vpCorners,vpM,vpToModel,vpModelBox,vpScaleN,vpScaleOf,vpScaleLabel,vpFit,titleBlockEnts,textBox};
+  UNITS,unitName,unitAbbr,expand,orthoPoint,orthoActive,setTextProps,PAPER,VP_SCALES,paperOf,newLayout,vpCorners,vpM,vpToModel,vpModelBox,vpScaleN,vpScaleOf,vpScaleLabel,vpFit,titleBlockEnts,textBox};
 </script>
 <script>
 'use strict';
 /* ================= application ================= */
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),cmdIn=$('cmdIn');
-const S={ents:[],model:[],layouts:[],space:-1,camModel:null,mset:null,vpAct:null,layers:[],blocks:{},ltypes:{},assets:{},rev:0,savedRev:0,brev:0,file:null,cur:'0',sel:new Set(),cam:{x:0,y:0,z:.05},measure:null,name:'drawing',
+const S={units:4,orig:null,imp:null,ents:[],model:[],layouts:[],space:-1,camModel:null,mset:null,vpAct:null,layers:[],blocks:{},ltypes:{},assets:{},rev:0,savedRev:0,brev:0,file:null,cur:'0',sel:new Set(),cam:{x:0,y:0,z:.05},measure:null,name:'drawing',
   osnap:true,snap:{end:true,mid:true,cen:true,int:true,nea:false},grid:true,gridSnap:false,ortho:false,gridStep:100,txtH:250,prec:2,ltscale:1,
   offsetDist:0,filletR:0};
 const COL={accent:'#f2a33a',bg:'#0f151c',grid:'rgba(130,160,190,.07)',grid2:'rgba(130,160,190,.17)',sel:'#f2a33a',snap:'#3de0c5',ink:'#dbe4ee',muted:'#8497ab'};
@@ -1496,13 +1552,13 @@ const inLayout=()=>S.space>=0;
 const curLayout=()=>S.space>=0?S.layouts[S.space]:null;
 function stash(){if(S.space<0){S.model=S.ents;S.mset={gridStep:S.gridStep,txtH:S.txtH};}else{const L=S.layouts[S.space];if(L){L.ents=S.ents;L.gridStep=S.gridStep;L.txtH=S.txtH;}}}
 const modelEnts=()=>S.space<0?S.ents:S.model;
-const modelSet=()=>{stash();return {gridStep:S.mset.gridStep,txtH:S.mset.txtH,prec:S.prec,ltscale:S.ltscale};};
+const modelSet=()=>{stash();return {gridStep:S.mset.gridStep,txtH:S.mset.txtH,prec:S.prec,ltscale:S.ltscale,units:S.units,orig:S.orig};};
 const allLists=()=>{stash();return [S.model].concat(S.layouts.map(l=>l.ents));};
 const saveLayouts=()=>{stash();return S.layouts.map(l=>({name:l.name,pw:l.pw,ph:l.ph,mg:l.mg,u:l.u,mono:l.mono,frames:l.frames,txtH:l.txtH,gridStep:l.gridStep,ents:l.ents}));};
 const normLayout=l=>{const u=l.u||1;return Object.assign({name:'Layout',pw:420,ph:297,mg:[10,10,10,10],u:1,mono:true,frames:false,txtH:3.5/u,gridStep:u===1?10:0.5,ents:[]},l);};
 const ser=()=>JSON.stringify({ents:modelEnts(),layouts:saveLayouts(),layers:S.layers,blocks:S.blocks,ltypes:S.ltypes,cur:S.cur,name:S.name,set:modelSet()},strip);
 function docWeight(){let w=modelEnts().length;for(const l of S.layouts)w+=l.ents.length;for(const k in S.blocks)w+=S.blocks[k].ents.length;return w;}
-function applyDoc(){setBlocks(S.blocks);setPrec(S.prec);S.sel.clear();S.vpAct=null;S.weight=docWeight();S.rev++;S.brev++;renderLayers();renderTabs();renderProps();syncStatus();}
+function applyDoc(){setBlocks(S.blocks);setPrec(S.prec);S.sel.clear();S.vpAct=null;S.weight=docWeight();S.rev++;S.brev++;renderLayers();renderTabs();renderProps();syncStatus();renderImp();}
 function load(json){
   const d=typeof json==='string'?JSON.parse(json):json;
   closeTextEdit(false);
@@ -1511,18 +1567,19 @@ function load(json){
   S.blocks=d.blocks||{};S.ltypes=d.ltypes||{};S.assets=d.assets||{};
   S.cur=S.layers.some(l=>l.name===d.cur)?d.cur:S.layers[0].name;S.name=d.name||'drawing';
   if(d.set){S.gridStep=d.set.gridStep||S.gridStep;S.txtH=d.set.txtH||S.txtH;S.prec=d.set.prec==null?S.prec:d.set.prec;S.ltscale=d.set.ltscale||1;}
+  S.units=d.set&&d.set.units!=null?d.set.units:null;S.orig=d.set&&d.set.orig||null;S.imp=d.imp||null;
   S.mset={gridStep:S.gridStep,txtH:S.txtH};
   let m=NEXT_ID-1;const scan=l=>{for(const e of l)if(e.id>m)m=e.id;};scan(S.ents);for(const l of S.layouts)scan(l.ents);for(const k in S.blocks)scan(S.blocks[k].ents);
   NEXT_ID=m+1;for(const l of S.layouts)for(const e of l.ents)if(!e.id)e.id=NEXT_ID++;
   applyDoc();
 }
 function snapNow(){stash();return {ents:S.model.slice(),lays:S.layouts.map(l=>Object.assign({},l,{ents:l.ents.slice()})),layers:JSON.stringify(S.layers),blocks:Object.assign({},S.blocks),assets:Object.assign({},S.assets),ltypes:S.ltypes,cur:S.cur,name:S.name,
-  set:{gridStep:S.mset.gridStep,txtH:S.mset.txtH,prec:S.prec,ltscale:S.ltscale}};}
+  imp:S.imp,set:{gridStep:S.mset.gridStep,txtH:S.mset.txtH,prec:S.prec,ltscale:S.ltscale,units:S.units,orig:S.orig}};}
 function restore(h){
   closeTextEdit(false);const here=curLayout(),keep=here?{cam:S.cam,name:here.name}:null;
   S.model=h.ents.slice();S.layouts=(h.lays||[]).map(l=>Object.assign({},l,{ents:l.ents.slice()}));
   S.layers=JSON.parse(h.layers);S.blocks=Object.assign({},h.blocks);S.assets=Object.assign({},h.assets||{});S.ltypes=h.ltypes;S.cur=h.cur;S.name=h.name;
-  S.mset={gridStep:h.set.gridStep,txtH:h.set.txtH};S.prec=h.set.prec;S.ltscale=h.set.ltscale;
+  S.mset={gridStep:h.set.gridStep,txtH:h.set.txtH};S.prec=h.set.prec;S.ltscale=h.set.ltscale;S.units=h.set.units==null?null:h.set.units;S.orig=h.set.orig||null;S.imp=h.imp||null;
   /* stay on the sheet that was on screen if it still exists, otherwise go back to the model */
   let sp=-1;if(keep){sp=S.space<S.layouts.length&&S.layouts[S.space].name===keep.name?S.space:S.layouts.findIndex(l=>l.name===keep.name);}
   if(keep&&sp<0)S.cam=S.camModel||{x:0,y:0,z:.05};
@@ -1691,7 +1748,9 @@ function renderProps(){
   if(!sel.length){
     const L=curLayout();if(L){el.innerHTML=sheetHtml(L);return;}
     const x=docExtents(S.ents),nb=Object.keys(S.blocks).length;
-    el.innerHTML=`<div class="props"><span class="k">Objects</span><span class="v">${S.ents.length}</span>${x?`<span class="k">Extents</span><span class="v">${fmt(x.x1-x.x0)} × ${fmt(x.y1-x.y0)}</span>`:''}${nb?`<span class="k">Blocks</span><span class="v">${nb}</span>`:''}</div><p class="hint">Select an object to see and edit its values. Double-click a text to change its words.</p>`;return;}
+    el.innerHTML=`<div class="props"><span class="k">Objects</span><span class="v">${S.ents.length}</span>${x?`<span class="k">Extents</span><span class="v">${fmt(x.x1-x.x0)} × ${fmt(x.y1-x.y0)}</span>`:''}${nb?`<span class="k">Blocks</span><span class="v">${nb}</span>`:''}
+      <label for="pUnits" title="The unit of one drawing unit. Lengths, coordinates and the CSV exports are in this unit">Units</label><select id="pUnits">${S.units==null?'<option value="" selected>Not set</option>':''}${Object.keys(UNITS).concat(S.units!=null&&!UNITS[S.units]?[S.units]:[]).map(k=>`<option value="${k}"${String(S.units)===String(k)?' selected':''}>${esc(unitName(+k))}</option>`).join('')}</select></div>
+      <p class="hint">Units names what one drawing unit stands for. Changing it does not resize the drawing. Select an object to see and edit its values. Double-click a text to change its words.</p>`;return;}
   const e=sel[0],one=sel.length===1,sameType=sel.every(k=>k.type===e.type),L0=LM.get(e.layer)||{color:'#ffffff'};
   const lay=sel.every(k=>k.layer===e.layer)?e.layer:null,own=k=>!!(k.color&&k.color!=='BYBLOCK'),colMixed=sel.some(k=>own(k)!==own(e)||(own(e)&&k.color!==e.color));
   const lt=ltKey(e.lt),ltMixed=sel.some(k=>ltKey(k.lt)!==lt),lwMixed=sel.some(k=>k.lw!==e.lw);
@@ -1729,6 +1788,7 @@ function sheetChange(t){
 }
 $('props').addEventListener('change',ev=>{
   const t=ev.target;if(t.closest('#sheetBox')){sheetChange(t);return;}
+  if(t.id==='pUnits'){if(t.value!==''){S.units=+t.value;commit();log('Drawing units set to '+unitName(S.units)+'. The drawing itself is not resized.');}return;}
   if(!S.sel.size)return;
   if(t.id==='pLayer'){if(t.value)mutSel(e=>{e.layer=t.value;});return;}
   if(t.id==='pColBy'){const c=$('pCol').value;mutSel(e=>{if(t.checked)delete e.color;else e.color=c;});return;}
@@ -2615,7 +2675,7 @@ $('tfUndo').onclick=()=>undo();
   if(/Android/i.test(navigator.userAgent))$('fileIn').removeAttribute('accept');}
 /* Esc: stop the command, leave an active viewport, clear the selection, close any panel */
 function escapeAll(){drag=null;closeTextEdit(false);if(T)endTool();exitVp();if(S.sel.size){S.sel.clear();renderProps();}S.measure=null;cmdIn.value='';closePops();req();}
-const POPS=['help','keys','textOut','saveDlg','plotDlg'];
+const POPS=['help','keys','textOut','saveDlg','plotDlg','impDlg'];
 function closePops(){for(const id of POPS)$(id).hidden=true;$('bHelp').setAttribute('aria-expanded','false');}
 function togglePop(id){const was=$(id).hidden;closePops();$(id).hidden=!was;if(id==='help')$('bHelp').setAttribute('aria-expanded',String(was));}
 function selectAll(){S.sel.clear();for(const e of S.ents){const l=LM.get(e.layer);if(l&&l.visible&&!l.locked)S.sel.add(e.id);}S.measure=null;renderProps();req();log('Selected '+S.sel.size+(S.sel.size===1?' object.':' objects.'));}
@@ -2793,10 +2853,11 @@ async function openFile(f){
     const x=docExtents(d.ents),diag=x?Math.hypot(x.x1-x.x0,x.y1-x.y0):1000;
     const hs=d.ents.filter(e=>e.type==='text'||e.type==='dim').map(e=>e.h).sort((a,b)=>a-b),txtH=hs.length?hs[hs.length>>1]:nice(diag/80);
     const sk=Object.entries(d.skipped).map(([k,v])=>k+' ×'+v).join(', '),nb=Object.keys(d.blocks).length;let inb=0;for(const k in d.blocks)inb+=d.blocks[k].ents.length;
+    const imp={file:f.name,skipped:d.skipped||{},conv:d.conv||{},xrefs:d.xrefs||[],ver:d.acadver||'',hide:false},nc=impCount(imp).conv;
     if(progEl)progEl.remove();
     const nl=(d.layouts||[]).length;
-    setDoc({ents:d.ents,layouts:d.layouts||[],layers:d.layers,blocks:d.blocks,ltypes:d.ltypes,cur:'0',name:f.name.replace(/\.[^.]+$/,''),set:{gridStep:nice(diag/100),txtH,prec:S.prec,ltscale:d.ltscale}},
-      `Opened ${f.name} in ${((performance.now()-t0)/1000).toFixed(1)} s: ${d.ents.length} objects on ${d.layers.length} layers`+(nb?`, ${nb} blocks holding ${inb} more objects`:'')+(nl?`, ${nl} layout${nl>1?'s':''} (tabs below the drawing)`:'')+'.'+(sk?' Not imported: '+sk+'.':''));
+    setDoc({imp,ents:d.ents,layouts:d.layouts||[],layers:d.layers,blocks:d.blocks,ltypes:d.ltypes,cur:'0',name:f.name.replace(/\.[^.]+$/,''),set:{gridStep:nice(diag/100),txtH,prec:S.prec,ltscale:d.ltscale,units:d.units,orig:f.name}},
+      `Opened ${f.name} in ${((performance.now()-t0)/1000).toFixed(1)} s: ${d.ents.length} objects on ${d.layers.length} layers`+(nb?`, ${nb} blocks holding ${inb} more objects`:'')+(nl?`, ${nl} layout${nl>1?'s':''} (tabs below the drawing)`:'')+'. Units: '+unitName(d.units)+'.'+(sk?' Not imported: '+sk+'.':'')+(nc?' '+nc+' objects were converted or redrawn; the Import summary above the drawing lists them.':''));
     S.file={name:f.name,kind:kindOf(f.name),handle:null};S.savedRev=S.rev;syncName();
   }catch(err){log('Could not open "'+f.name+'": '+err.message,'err');}
   busy=false;
@@ -2847,9 +2908,14 @@ async function saveOut(fname,data,opt){
   if(typeof data==='string'&&data.length<3e6){showText(fname,'Saving files is not available in this view. Copy the text, paste it into a text editor and save it as '+fname+'.',data);return true;}
   log('Saving files is not available in this view.','err');return false;
 }
-const exportDoc=()=>({ents:modelEnts(),layouts:saveLayouts().map(l=>({name:l.name,pw:l.pw,ph:l.ph,mg:l.mg,u:l.u,ents:l.ents})),layers:S.layers,blocks:S.blocks,ltypes:S.ltypes,ltscale:S.ltscale,prec:S.prec});
+const exportDoc=()=>({units:S.units,ents:modelEnts(),layouts:saveLayouts().map(l=>({name:l.name,pw:l.pw,ph:l.ph,mg:l.mg,u:l.u,ents:l.ents})),layers:S.layers,blocks:S.blocks,ltypes:S.ltypes,ltscale:S.ltscale,prec:S.prec});
 const hasContent=()=>modelEnts().length>0||S.layouts.some((l,i)=>(i===S.space?S.ents:l.ents).length>0);
 const baseName=()=>(S.name||'drawing').replace(/[^\w.-]+/g,'_');
+/* An imported DWG or DXF is never written back over its original unasked: until it has been saved once,
+   the name offered is "<name>-copy". The user can still type the original name. */
+const isImport=()=>!!S.orig&&!(S.file&&(S.file.handle||S.file.dl));
+const saveName=()=>baseName()+(isImport()&&!/-copy$/i.test(baseName())?'-copy':'');
+const copyNote=()=>isImport()?'This drawing was imported from '+S.orig+'. It is saved as a separate copy, so the original stays as it was. ':'';
 /* ---------- Save and Save as ---------- */
 const HAS_PICKER=typeof window.showSaveFilePicker==='function';
 const kindOf=name=>/\.dxf$/i.test(name)?'dxf':/\.dwg$/i.test(name)?'dwg':'draftline';
@@ -2868,7 +2934,7 @@ async function buildFile(kind){
   try{return (await runJob({job:'export',kind,ver,doc:exportDoc(),wasm:await bridgeData()})).out;}finally{if(progEl)progEl.remove();}
 }
 function markSaved(name,kind,handle,dl){
-  S.file={name,kind,handle:handle||null,dl:!!dl};S.name=name.replace(/\.(dwg|dxf|draftline)$/i,'');S.savedRev=S.rev;syncName();
+  S.file={name,kind,handle:handle||null,dl:!!dl};S.orig=null;S.name=name.replace(/\.(dwg|dxf|draftline)$/i,'');S.savedRev=S.rev;syncName();
   if(kind!=='draftline'&&hasPics())log('Attached pictures and PDFs are not stored in '+kind.toUpperCase()+' files. Use Save as and pick UI-CAD file to keep them.','err');
 }
 async function writeHandle(h,kind){const data=await buildFile(kind),w=await h.createWritable();await w.write(data);await w.close();markSaved(h.name,kind,h);log('Saved '+h.name+'.','res');}
@@ -2877,16 +2943,17 @@ async function downloadSave(name,kind){
   try{ok=await saveOut(name,await buildFile(kind),{zip:kind!=='draftline',native:kind==='draftline'});}catch(e){log('Could not save: '+(e&&e.message||e),'err');}
   busy=false;if(ok)markSaved(name,kind,null,true);
 }
-function svNote(){const k=$('svKind').value;$('svNote').textContent=k==='draftline'?'Keeps everything, including attached pictures and PDFs. It opens only in UI-CAD.':
-  (hasPics()?'Attached pictures and PDFs are not stored in this format. ':'')+'Saved in version '+$('cadVer').value+', picked in the top bar.';}
-function openSaveDlg(){$('svName').value=baseName();$('svKind').value=hasPics()?'draftline':(S.file?S.file.kind:'dwg');svNote();closePops();$('saveDlg').hidden=false;$('svName').focus();$('svName').select();}
+function svNote(){const k=$('svKind').value;$('svNote').textContent=copyNote()+(k==='draftline'?'Keeps everything, including attached pictures and PDFs. It opens only in UI-CAD.':
+  (hasPics()?'Attached pictures and PDFs are not stored in this format. ':'')+'Saved in version '+$('cadVer').value+', picked in the top bar.');}
+function openSaveDlg(){$('svName').value=saveName();$('svKind').value=hasPics()?'draftline':(S.file?S.file.kind:'dwg');svNote();closePops();$('saveDlg').hidden=false;$('svName').focus();$('svName').select();}
 async function saveAs(){
   if(!hasContent()){log('The drawing is empty, there is nothing to save.','err');return;}
   if(busy){log('Another file is still being processed.','err');return;}
   if(HAS_PICKER&&!S.noPicker){
-    const all=[{description:'AutoCAD drawing (DWG)',accept:{'application/acad':['.dwg']}},{description:'DXF drawing',accept:{'application/dxf':['.dxf']}},{description:'UI-CAD file, keeps pictures and PDFs',accept:{'application/json':['.draftline']}}];
+    const all=[{description:'DWG drawing',accept:{'application/acad':['.dwg']}},{description:'DXF drawing',accept:{'application/dxf':['.dxf']}},{description:'UI-CAD file, keeps pictures and PDFs',accept:{'application/json':['.draftline']}}];
     const first=hasPics()?2:S.file&&S.file.kind==='dxf'?1:S.file&&S.file.kind==='draftline'?2:0,types=[all[first]].concat(all.filter((x,i)=>i!==first));let h=null;
-    try{h=await window.showSaveFilePicker({suggestedName:baseName()+['.dwg','.dxf','.draftline'][first],types});}
+    if(isImport())log(copyNote()+'Offered name: '+saveName()+['.dwg','.dxf','.draftline'][first]+'.');
+    try{h=await window.showSaveFilePicker({suggestedName:saveName()+['.dwg','.dxf','.draftline'][first],types});}
     catch(e){if(e&&e.name==='AbortError')return;S.noPicker=true;}
     if(h){busy=true;try{await writeHandle(h,kindOf(h.name));}catch(e){log('Could not save: '+(e&&e.message||e),'err');}busy=false;return;}
   }
@@ -2969,13 +3036,47 @@ async function restoreAutosave(){
 }
 async function exportCsv(points){
   if(!modelEnts().length){log('The model is empty, there is nothing to export.','err');return;}
-  await saveOut(baseName()+(points?'-points.csv':'-objects.csv'),points?csvPoints(exportDoc()):csvEntities(exportDoc()));
+  const doc=exportDoc(),info={},u=unitAbbr(S.units),name=baseName()+(points?'-points.csv':'-objects.csv');
+  if(!await saveOut(name,points?csvPoints(doc,info):csvEntities(doc)))return;
+  log((points?'Points: '+info.rows+' rows'+(info.inBlocks?', '+info.inBlocks+' of them inside blocks, placed in drawing coordinates (column Block)':'')
+      +(info.leftOut?'. The '+info.leftOut+' objects inside blocks were left out, as the file would be too long for a spreadsheet; explode the blocks you need first':''):'Objects: '+doc.ents.length+' rows')
+    +'. Coordinates and lengths are in drawing units'+(u?' ('+u+')':S.units===0?' (unitless)':' (units are not set in this drawing)')+'.','res');
 }
 function exportPng(){cv.toBlob(async b=>{if(b)await saveOut(baseName()+'.png',b);},'image/png');}
 $('bCsvE').onclick=()=>exportCsv(false);$('bCsvP').onclick=()=>exportCsv(true);$('bPng').onclick=exportPng;
-function newDrawing(){escapeAll();setDoc({ents:[],layers:[{name:'0',color:'#ffffff',visible:true,locked:false}],blocks:{},ltypes:{},cur:'0',name:'drawing',set:modelSet()},'New empty drawing. Undo brings the previous one back.');S.file=null;S.savedRev=S.rev;syncName();}
+function newDrawing(){escapeAll();setDoc({ents:[],layers:[{name:'0',color:'#ffffff',visible:true,locked:false}],blocks:{},ltypes:{},cur:'0',name:'drawing',set:Object.assign(modelSet(),{orig:null,units:S.units==null?4:S.units})},'New empty drawing. Undo brings the previous one back.');S.file=null;S.savedRev=S.rev;syncName();}
 $('bNew').onclick=newDrawing;
-$('bEx').onclick=()=>{setDoc(sampleDoc(),'Loaded the example midship section. Undo brings the previous drawing back.');S.file=null;S.savedRev=S.rev;syncName();};
+function loadExample(){escapeAll();setDoc(sampleDoc(),'Loaded the example: a midship section drawn in millimetres. Undo brings the previous drawing back.');S.file=null;S.savedRev=S.rev;syncName();}
+$('bEx').onclick=loadExample;
+
+/* ---------- import summary: what a DWG or DXF lost or had changed on the way in ---------- */
+const CONV_TEXT={MTEXT:['multi-line texts','split into single lines, not wrapped to their box'],SPLINE:['splines','turned into polylines'],ELLIPSE:['ellipses','turned into polylines'],
+  LEADER:['leaders','turned into polylines and text'],MLINE:['multilines','turned into single polylines'],SOLID:['2D solids, traces and 3D faces','kept as outlines without fill'],
+  ATTRIB:['block attributes','turned into plain text'],TABLE:['tables','turned into lines and text'],DIM:['dimensions','redrawn in the UI-CAD style (still editable; special arrowheads, tolerances and moved text are not kept)'],
+  DIMGEO:['angular, ordinate and other dimensions','turned into lines and text'],Z:['objects with a height (Z)','flattened onto the drawing plane'],
+  VPTWIST:['viewports with a rotated view','shown unrotated'],VP3D:['viewports with a 3D view','shown from above'],VPCLIP:['clipped viewports','shown as plain rectangles'],
+  VPFROZEN:['viewports with layers frozen in them','those layers are shown in every viewport']};
+const SKIP_TEXT={XREF:'external references (xrefs)',IMAGE:'pictures',WIPEOUT:'wipeouts (masks)',REGION:'regions','3DSOLID':'3D solids',BODY:'3D bodies',SURFACE:'surfaces',MESH:'meshes','POLYLINE mesh':'polygon meshes',
+  OLE2FRAME:'OLE objects',OLEFRAME:'OLE objects',XLINE:'construction lines',RAY:'rays',TOLERANCE:'tolerance frames',ACAD_PROXY_ENTITY:'objects of other programs (proxies)',PDFUNDERLAY:'PDF underlays',DWFUNDERLAY:'DWF underlays',DGNUNDERLAY:'DGN underlays',
+  'INSERT (missing block)':'inserts of blocks that are not in the file',LIGHT:'lights',SHAPE:'shapes',HELIX:'helixes'};
+function impCount(m){let skip=0,conv=0;for(const k in m.skipped)skip+=m.skipped[k];for(const k in m.conv)conv+=m.conv[k];return {skip,conv};}
+function renderImp(){
+  const el=$('impBar'),m=S.imp;if(!el)return;const c=m?impCount(m):null;
+  if(!m||m.hide||!(c.skip||c.conv)){el.hidden=true;return;}
+  $('impText').textContent=m.file+': '+[c.skip?c.skip+' objects were not imported':'',c.conv?c.conv+' were converted or redrawn':''].filter(Boolean).join(', ')+'.';
+  el.hidden=false;
+}
+function showImp(){
+  const m=S.imp;if(!m)return;const row=(n,a,b)=>`<tr><td>${n}</td><td>${esc(a)}</td><td>${esc(b)}</td></tr>`;
+  const sk=Object.keys(m.skipped).sort((a,b)=>m.skipped[b]-m.skipped[a]),cv=Object.keys(m.conv).sort((a,b)=>m.conv[b]-m.conv[a]);
+  $('impBody').innerHTML=`<p>${esc(m.file)}${m.ver?', file version '+esc(m.ver):''}. Counts are for the whole file, including objects inside blocks.</p>`+
+    (sk.length?'<h4>Not imported</h4><table>'+sk.map(k=>row(m.skipped[k],SKIP_TEXT[k]||k,k==='XREF'&&m.xrefs.length?'files: '+m.xrefs.slice(0,8).join(', ')+(m.xrefs.length>8?' ...':''):'left out')).join('')+'</table>':'<h4>Not imported</h4><p>Nothing was left out.</p>')+
+    (cv.length?'<h4>Converted or redrawn</h4><table>'+cv.map(k=>row(m.conv[k],(CONV_TEXT[k]||[k,''])[0],(CONV_TEXT[k]||['',''])[1])).join('')+'</table>':'')+
+    '<h4>Not detected by the importer</h4><p>Text fonts and widths, dimension style details, plot styles, draw order, fields inside text, dynamic block settings and annotation scales are not checked. Compare the drawing with the original where these matter.</p>'+
+    '<p>Save keeps the original file as it is: the name offered is a separate copy.</p>';
+  closePops();$('impDlg').hidden=false;
+}
+$('impMore').onclick=showImp;$('impClose').onclick=()=>{if(S.imp)S.imp.hide=true;renderImp();};$('impDlgClose').onclick=closePops;
 $('bUndo').onclick=undo;$('bRedo').onclick=redo;$('bExt').onclick=zoomExtents;
 $('bHelp').onclick=()=>togglePop('help');$('bKeys').onclick=()=>togglePop('keys');$('bPlot').onclick=()=>openPlot();
 $('helpClose').onclick=$('keysClose').onclick=closePops;
@@ -3172,6 +3273,10 @@ $('plPdf').onclick=plotPdf;$('plPrint').onclick=plotPrint;
   if(!ok){load(sampleDoc());S.savedRev=S.rev;AS.rev=S.rev;log('Example drawing loaded: midship section, units mm. Press New for an empty sheet.');}
   hist.push(snapNow());hi=0;refreshPrompt();syncName();zoomExtents();
   log('Type a command (L, PL, C, O, TR, F, DLI, M ...) or pick a tool. Help lists everything.');
+  /* a link ending in ?example opens the example drawing. A drawing restored from this browser stays one Undo away. */
+  let wantEx=false;try{wantEx=new URLSearchParams(location.search).has('example');}catch(e){}
+  if(wantEx){if(ok)loadExample();else log('This is the example: a midship section drawn in millimetres. CSV: points saves its coordinates as midship-section-points.csv.','res');
+    try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(invalidate);
 })();
 </script>
