@@ -1197,7 +1197,7 @@ function toDXF(doc,asBytes){
         g(98,0);break;}
       case 'viewport':vport(e,e._vid||2);break;
       case 'dim':{const d=dimGeom(e),mid=P(d.tp.x-Math.sin(d.ta)*e.h/2,d.tp.y+Math.cos(d.ta)*e.h/2);
-        head('DIMENSION',e);g(2,e._blk);g(1,e.txt?txt(e.txt):'');g(3,e._sty);
+        head('DIMENSION',e);g(2,e._blk);g(1,e.txt?txt(e.txt):'');g(3,e._sty);g(42,n(d.val));   /* the measured value, stored as other programs expect to find it */
         if(e.mode==='rad'||e.mode==='dia'){const far=e.mode==='dia'?P(2*e.x1-e.x2,2*e.y1-e.y2):P(e.x1,e.y1);
           g(10,n(far.x));g(20,n(far.y));g(30,0);g(11,n(mid.x));g(21,n(mid.y));g(31,0);g(70,32+(e.mode==='dia'?3:4));g(15,n(e.x2));g(25,n(e.y2));g(35,0);g(40,n(dist(P(e.x2,e.y2),P(e.x3,e.y3))));}
         else{g(10,n(d.b.x));g(20,n(d.b.y));g(30,0);g(11,n(mid.x));g(21,n(mid.y));g(31,0);g(70,32+(e.mode==='aligned'?1:0));
@@ -3052,8 +3052,8 @@ $('bEx').onclick=loadExample;
 /* ---------- import summary: what a DWG or DXF lost or had changed on the way in ---------- */
 const CONV_TEXT={MTEXT:['multi-line texts','split into single lines, not wrapped to their box'],SPLINE:['splines','turned into polylines'],ELLIPSE:['ellipses','turned into polylines'],
   LEADER:['leaders','turned into polylines and text'],MLINE:['multilines','turned into single polylines'],SOLID:['2D solids, traces and 3D faces','kept as outlines without fill'],
-  ATTRIB:['block attributes','turned into plain text'],TABLE:['tables','turned into lines and text'],DIM:['dimensions','redrawn in the UI-CAD style (still editable; special arrowheads, tolerances and moved text are not kept)'],
-  DIMGEO:['angular, ordinate and other dimensions','turned into lines and text'],Z:['objects with a height (Z)','flattened onto the drawing plane'],
+  ATTRIB:['block attributes','turned into plain text'],TABLE:['tables','turned into lines and text'],DIM:['dimensions','measured value kept; redrawn in the UI-CAD dimension style (still editable; special arrowheads, a decimal comma, tolerances and moved text are not kept)'],
+  DIMGEO:['angular, ordinate and other dimensions','turned into lines and text that show the same numbers; no longer dimensions'],Z:['objects with a height (Z)','flattened onto the drawing plane'],
   VPTWIST:['viewports with a rotated view','shown unrotated'],VP3D:['viewports with a 3D view','shown from above'],VPCLIP:['clipped viewports','shown as plain rectangles'],
   VPFROZEN:['viewports with layers frozen in them','those layers are shown in every viewport']};
 const SKIP_TEXT={XREF:'external references (xrefs)',IMAGE:'pictures',WIPEOUT:'wipeouts (masks)',REGION:'regions','3DSOLID':'3D solids',BODY:'3D bodies',SURFACE:'surfaces',MESH:'meshes','POLYLINE mesh':'polygon meshes',

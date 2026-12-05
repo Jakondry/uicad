@@ -92,13 +92,15 @@
       <tbody>
         <tr><th scope="row">Open</th><td>R13, R14, 2000, 2004, 2007, 2010, 2013, 2018</td><td>R12, R14, 2000, 2004, 2007, 2010, 2013, 2018, as text or binary. Files up to 2004 are read in their own code page, Cyrillic included.</td></tr>
         <tr><th scope="row">Save a copy</th><td>2000, 2004, 2010, 2013, 2018</td><td>2000, 2004, 2010, 2013, 2018 (text)</td></tr>
-        <tr><th scope="row">Reopen the saved copy</th><td colspan="2">Every combination above: 23 source files, each saved in all 10 formats and reopened (230 round trips). Geometry, layers, colours, blocks and their placement, text, dimensions and units came back the same.</td></tr>
+        <tr><th scope="row">Reopen the saved copy</th><td colspan="2">Every combination above: 23 source files, each saved in all 10 formats and reopened (230 round trips). Geometry, layers, colours, blocks and their placement, text and units came back the same. In the reference drawings, dimension measurements were preserved. Imported dimensions were redrawn using the UI-CAD dimension style.</td></tr>
         <tr><th scope="row">Not supported</th><td>DWG older than R13 cannot be opened. Saving in the 2007 format is not offered: pick 2004 or 2010.</td><td>R12 cannot be written.</td></tr>
       </tbody>
     </table>
     <p>The check used a small reference drawing with lines, an arc, a circle, a polyline with arc segments, a point, text, four layers, three dimensions, and a block placed moved, rotated, mirrored, scaled and nested, made in every DXF version by an independent program, plus drawings written by AutoCAD in every DWG version from R13 to 2018. Copies saved by UI-CAD were also read by two other programs (LibreDWG and ezdxf) and matched the reference.</p>
-    <p>What changes in a saved copy: imported dimensions are written back in the UI-CAD style, blocks without a name get ordinary names, and a drawing that had no layout gets one empty layout. When a DWG or DXF is opened, UI-CAD shows how many objects were left out or converted, and lists them under <code>Import summary</code>.</p>
-    <p>Not checked: opening the saved copies in AutoCAD, BricsCAD or DWG TrueView. Please report a file that does not open there.</p>
+    <p><strong>Dimensions in a saved copy.</strong> Linear, aligned, radius and diameter dimensions stay dimensions, with the same measured value and text height. Their appearance changes to the UI-CAD dimension style: closed filled arrowheads (ticks and other arrowhead shapes are not kept), a decimal point (a decimal comma is not kept), the number of decimals set in the editor, and a dimension style name of UI-CAD's own. Angular, ordinate and arc-length dimensions become lines and text that show the same numbers; they are no longer dimensions.</p>
+    <p>Other changes in a saved copy: blocks without a name get ordinary names, and a drawing that had no layout gets one empty layout. When a DWG or DXF is opened, UI-CAD shows how many objects were left out or converted, and lists them under <code>Import summary</code>.</p>
+    <p>Save and reopen, checked on 6 December 2026 with a reference DWG 2013 and a reference DXF 2013: after one added line, Save proposed <code>reference-2013-copy.dwg</code> and <code>reference-2013-copy.dxf</code>, the original files were unchanged, and the reopened copies had the added line, the same units, layer names, block positions and rotations, text and dimension measurements.</p>
+    <p>Not tested: opening the saved copies in AutoCAD, BricsCAD or DWG TrueView. Please report a file that does not open there, or that opens with a warning.</p>
   </section>
 
   <section class="notes">
