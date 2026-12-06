@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UI-CAD: free 2D drafting in the browser, with DWG and DXF</title>
-<meta name="description" content="UI-CAD is a free 2D drafting tool that runs in the browser. It opens and saves DWG and DXF files. Open the online editor, try the example drawing, or download one file and use it offline.">
+<title>UI-CAD Online: free 2D CAD editor in the browser, with DWG and DXF</title>
+<meta name="description" content="UI-CAD Online is a free 2D CAD editor that runs in the browser. Create, edit and review 2D drawings, add comments, and save a copy as DWG, DXF or a UI-CAD file. No account, payment details or licence key.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f151c'/%3E%3Cpath d='M7 24 L16 8 L25 24 Z' fill='none' stroke='%23f2a33a' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='8' r='2.2' fill='%233de0c5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../site.css">
 </head>
@@ -16,25 +16,22 @@
 
 <main>
   <section class="hero">
-    <p class="kicker">Free 2D drafting tool</p>
-    <h1>Open, draw and save DWG files in your browser.</h1>
-    <p class="lead">UI-CAD is a 2D drafting tool for engineers and drafters. It needs no installation and no account. Your drawings stay on your computer.</p>
+    <p class="kicker">UI-CAD Online &middot; free 2D CAD editor</p>
+    <h1>Draw, edit and review DWG and DXF drawings in your browser.</h1>
+    <p class="lead" id="offer">Create, edit and review 2D drawings in your browser, add comments, and save a copy in a supported format.</p>
+    <p class="lead small">It is free. You need no account, no payment details and no licence key: the editor opens straight away, and your drawings stay on your computer.</p>
 
     <div class="actions">
       <a class="btn primary" id="openEditor" href="app/">
-        <span class="btn-title">Open online editor</span>
-        <span class="btn-note">Opens in this browser</span>
+        <span class="btn-title">Open free editor</span>
+        <span class="btn-note">Opens in this browser, no sign-up</span>
       </a>
       <a class="btn wide" id="tryExample" href="app/?example">
         <span class="btn-title">Try an example</span>
         <span class="btn-note">Midship section drawing</span>
       </a>
-      <a class="btn wide" id="getOffline" href="download/ui-cad-offline.html" download="UI-CAD.html">
-        <span class="btn-title">Download to use offline</span>
-        <span class="btn-note">One HTML file, about 2.5 MB</span>
-      </a>
     </div>
-    <p class="hint">To use the downloaded file, save it and double-click it. It opens in your browser and works without internet. Chrome or Edge on a computer works best.</p>
+    <p class="hint">Chrome or Edge on a computer works best. It also works with a finger on a phone or tablet.</p>
   </section>
 
   <section class="steps" id="example">
@@ -55,18 +52,38 @@
     <p class="hint">For a block, the file gives the insertion point and then the points of the objects inside it, moved, turned and mirrored to their place in the drawing. Those rows carry the block's name in the last column.</p>
   </section>
 
+  <section class="steps" id="review">
+    <h2>Review a drawing and hand it over</h2>
+    <ol>
+      <li><strong>Add a comment.</strong> Open the drawing, press <code>Add comment</code> in the Comments panel (or type <code>CM</code>), click the place the comment is about and type it. A numbered marker is pinned to that point of the drawing and stays on it when you pan and zoom.</li>
+      <li><strong>Work through the list.</strong> The Comments panel lists every comment. Click one to show its place on the drawing. Each comment can be edited, marked as resolved, reopened or deleted, and Undo takes each step back.</li>
+      <li><strong>Send the review.</strong> Press <code>Save as</code> and pick <code>UI-CAD file</code>. Send that one file to your colleague. They press <code>Open file</code> in the editor on this site and get the drawing with every comment, its place and its open or resolved status.</li>
+    </ol>
+    <p class="hint">DWG and DXF files cannot hold review comments. If you save a drawing with comments as DWG or DXF, the editor tells you before it writes the file and offers the UI-CAD file instead.</p>
+    <table class="vals keeps">
+      <tr><th>What is kept in the saved file</th><th>UI-CAD file (.draftline)</th><th>DWG</th><th>DXF</th></tr>
+      <tr><td>Geometry, layers, blocks, text, dimensions</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Layouts (sheets) that came with the drawing</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Review comments, their place and status</td><td>Yes, editable</td><td>No</td><td>No</td></tr>
+      <tr><td>Attached PDFs and images</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>Opens in</td><td>UI-CAD only</td><td>AutoCAD and other CAD programs</td><td>AutoCAD and other CAD programs</td></tr>
+      <tr><td>Versions written</td><td>one</td><td>2000, 2004, 2010, 2013, 2018</td><td>2000, 2004, 2010, 2013, 2018</td></tr>
+    </table>
+  </section>
+
   <section class="grid">
     <div class="card">
-      <h2>What it does</h2>
+      <h2>What the free editor does</h2>
       <ul>
-        <li>Opens and saves DWG and DXF (see the table below)</li>
+        <li>Starts a blank drawing, or opens a DWG or DXF (see the table below)</li>
         <li>Lines, arcs, circles, polylines, text, hatches and blocks</li>
         <li>Dimensions and measuring</li>
         <li>Layers, colours, linetypes, lineweights and object snaps</li>
         <li>Move, copy, rotate, mirror, scale, offset, trim, extend, fillet</li>
-        <li>Layouts with viewports, and vector PDF at true scale</li>
+        <li>Review comments pinned to places on the drawing, with an open or resolved status and a list to find them</li>
+        <li>Saves DWG or DXF in version 2000 to 2018, or a UI-CAD file that also keeps comments, pictures and PDFs</li>
         <li>Attach a PDF or image, scale it to true size and trace over it</li>
-        <li>Export of objects and points to CSV, for Excel</li>
+        <li>Export of objects and points to CSV, for Excel, and of the view to PNG</li>
         <li>Recovery copy saved in the browser every 10 seconds</li>
         <li>Works with a finger on a phone or tablet</li>
       </ul>
@@ -78,7 +95,9 @@
         <li>External references (xrefs), images, OLE objects and wipeouts inside a DWG are not imported.</li>
         <li>Splines and ellipses become polylines. Multi-line text, block attributes, leaders and tables become simple text and lines.</li>
         <li>Dimensions are redrawn in its own style. Angular and ordinate dimensions become lines and text.</li>
-        <li>Layouts are imported. A viewport shows the model from above, unrotated, in a rectangle.</li>
+        <li>Sheets, printing and PDF are not part of UI-CAD Online: you cannot make or edit layouts (sheets), viewports or title blocks, print to scale or export a PDF. These are planned for a later Pro edition.</li>
+        <li>Layouts that come with a DWG or DXF are shown for viewing and are written back when you save. A viewport shows the model from above, unrotated, in a rectangle.</li>
+        <li>Review comments are kept only in the UI-CAD file (.draftline), not in DWG or DXF.</li>
         <li>One screen font, so text widths can differ slightly from AutoCAD.</li>
         <li>Attached PDFs and images are kept only in the UI-CAD file (.draftline), not in DWG or DXF.</li>
       </ul>
@@ -105,6 +124,7 @@
 
   <section class="notes">
     <h2>Before you use it</h2>
+    <p><strong>Free, without an account.</strong> UI-CAD Online asks for no sign-up, no payment details and no licence key.</p>
     <p><strong>Keep your original.</strong> When you save a drawing that was opened from a DWG or DXF, UI-CAD offers a new file name ending in <code>-copy</code>, so the original stays unchanged. A DWG saved by UI-CAD does not contain the object types listed under Known limits.</p>
     <p><strong>Privacy.</strong> Drawings are opened and saved on your own computer. They are not uploaded to this website or to any server. The recovery copy is stored in your browser only.</p>
     <p><strong>Disclaimer.</strong> UI-CAD is provided free of charge and as it is, without warranty of any kind. Check every drawing before you rely on it for design, fabrication or construction.</p>
