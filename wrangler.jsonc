@@ -1,0 +1,37 @@
+{
+  // uiproject.kz: static site + order and licence API for UI-CAD Pro
+  "name": "uicad",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    // only these paths run the Worker; every other page is served as a plain file
+    "run_worker_first": ["/api/*", "/_pro/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "uicad-orders", "database_id": "9e4bd254-a02a-4ff7-a4d4-6625814f09f1" }
+  ],
+  "vars": {
+    // "off": checkout closed. "test": simulated Kaspi and TEST licences. "live": real payments.
+    "PAYMENT_MODE": "off",
+    // addresses that always run in test mode, whatever PAYMENT_MODE says (the preview of the "editions" branch)
+    "TEST_HOSTS": "editions-uicad.zh-toleubek.workers.dev",
+    "PRICE_USD": "10",
+    "PRICE_KZT": "4600",
+    "LICENCE_MONTHS": "12",
+    // name of the service in the Kaspi.kz app (Payments), given by Kaspi when the service is connected
+    "KASPI_SERVICE_NAME": "",
+    // optional link that opens the payment in Kaspi; {order} and {amount} are replaced
+    "KASPI_PAY_URL": "",
+    "KASPI_IPS": "194.187.247.152",
+    "SELLER_NAME": "ТОО \"ROOLLER ENGINEERING\"",
+    "SELLER_BIN": "210140001867",
+    "SELLER_ADDRESS": "Астана, проспект Мангилик Ел, дом 29/2, офис 9",
+    // address customers write to about an order or a refund; shown on the checkout and order pages
+    "SELLER_EMAIL": ""
+  }
+  // Secrets (set in the Cloudflare dashboard, never in this file):
+  //   LICENCE_PRIVATE_JWK   private signing key made with tools/keygen.html
+  //   KASPI_PATH_SECRET     long random text; Kaspi is given the address /api/kaspi/<this text>
+}

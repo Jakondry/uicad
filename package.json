@@ -1,0 +1,14 @@
+{
+  "name": "uicad-site",
+  "private": true,
+  "type": "module",
+  "description": "uiproject.kz: static site, UI-CAD editions, and the order/licence Worker",
+  "scripts": {
+    "build:pro": "python3 tools/build_pro.py",
+    "dev": "wrangler dev --local --port 8787",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

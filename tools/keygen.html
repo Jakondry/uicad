@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UI-CAD Pro: make the licence signing key</title>
+<style>
+body{font:16px/1.5 system-ui,Segoe UI,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#16202b}
+h1{font-size:24px}button{font:inherit;padding:9px 16px;cursor:pointer}
+textarea{width:100%;height:130px;font:13px Consolas,monospace}
+.warn{background:#fff4e0;border-left:4px solid #e08a00;padding:8px 12px}
+ol li{margin:8px 0}[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>UI-CAD Pro: make the licence signing key</h1>
+<p>Open this file from your own computer (double-click it). It works without internet and sends nothing anywhere. It makes one pair of keys:</p>
+<ul>
+  <li>the <strong>private key</strong> signs licences. It goes into Cloudflare as a secret and nowhere else;</li>
+  <li>the <strong>public key</strong> is built into UI-CAD-Pro.html so the application can check a licence offline. It is not secret.</li>
+</ul>
+<p class="warn">Make the pair once. If you make a new pair later, every licence sold before stops working in new copies of the application.</p>
+<p><button id="go">Make the key pair</button></p>
+<div id="out" hidden>
+  <ol>
+    <li><strong>Private key.</strong> Copy the text below. In Cloudflare open Workers &amp; Pages, the project <em>uicad</em>, Settings, Variables and Secrets, add a secret named <code>LICENCE_PRIVATE_JWK</code> and paste the text as its value. Keep one more copy in your password manager. Do not send it by email or chat, and do not put it in GitHub.
+      <textarea id="priv" readonly></textarea>
+      <button id="copy">Copy the private key</button> <span id="copied"></span></li>
+    <li><strong>Public key.</strong> Press the button to save <code>public-key.json</code>. Give this file to the person who builds UI-CAD Pro (it replaces <code>editions/public-key.json</code> in the repository), then run <code>python3 tools/build_pro.py</code>.
+      <br><button id="save">Save public-key.json</button></li>
+    <li>Close this page. The private key is not kept anywhere on this computer except where you pasted it.</li>
+  </ol>
+</div>
+<script>
+const $=id=>document.getElementById(id);let pub=null;
+$('go').onclick=async()=>{
+  if(!window.crypto||!crypto.subtle){alert('This browser cannot make keys. Use a current Chrome, Edge or Firefox.');return;}
+  const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const priv=await crypto.subtle.exportKey('jwk',k.privateKey),p=await crypto.subtle.exportKey('jwk',k.publicKey);
+  pub={test:false,made:new Date().toISOString().slice(0,10),jwk:{kty:p.kty,crv:p.crv,x:p.x,y:p.y}};
+  $('priv').value=JSON.stringify({kty:priv.kty,crv:priv.crv,x:priv.x,y:priv.y,d:priv.d});
+  $('out').hidden=false;$('go').disabled=true;
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('priv').value);$('copied').textContent='Copied.';}catch(e){$('priv').select();$('copied').textContent='Press Ctrl+C.';}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pub,null,2)+'\n'],{type:'application/json'}));a.download='public-key.json';a.click();};
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.proTag{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#1a1206;background:var(--accent);border-radius:3px;padding:1px 5px;vertical-align:1px}
+.licChip{font:11px var(--mono);white-space:nowrap;padding:3px 8px;border-radius:10px;border:1px solid var(--rule);color:var(--muted);cursor:pointer;flex:none}
+.licChip.ok{color:#7fd6a4;border-color:#2f5a44}
+.licChip.soon{color:var(--accent);border-color:var(--accent)}
+.licChip.bad,.licChip.none{color:#ff9d8a;border-color:#8a4038}
+.licChip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#bLic.need{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:600}
+#licDlg{z-index:7}
+#licDlg .props{margin:6px 0}
+.licNote{border-left:3px solid #7fd6a4;padding:4px 8px;background:rgba(127,214,164,.08)}
+.licNote.bad{border-left-color:#ff9d8a;background:rgba(255,157,138,.08)}

@@ -1,0 +1,10 @@
+{
+  "test": true,
+  "note": "TEST key. Replace with the file made by tools/keygen.html before accepting live payments, then run tools/build_pro.py.",
+  "jwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "RVjXAxU858QTr64j1a19HzJUyM8q3mUtt-qmqBMjnHM",
+    "y": "d9hJV3jQZYRgKkZor0Mvxao-uVKGogQbN9T9uxXdEZc"
+  }
+}

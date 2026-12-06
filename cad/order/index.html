@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your UI-CAD Pro order</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<header class="bar">
+  <div class="crumbs"><a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>uiproject.kz</a><span class="sep">/</span><a class="here" href="../">UI-CAD</a></div>
+  <nav><a href="../">UI-CAD</a><a href="../app/">Open online editor</a></nav>
+</header>
+
+<main>
+  <section class="shop" id="page" aria-live="polite">
+    <p class="kicker">UI-CAD Pro</p>
+    <h1 id="title">Your order</h1>
+    <p class="banner test noprint" id="testNote" hidden><strong>Test mode.</strong> No money is taken, and the licence works only in the test build of UI-CAD Pro.</p>
+    <div id="view"><p>Loading the order ...</p></div>
+  </section>
+</main>
+
+<footer>
+  <p>UI-CAD Pro is provided as it is, without warranty of any kind. Check every drawing before you rely on it.</p>
+  <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
+</footer>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=new URLSearchParams(location.search), ID=P.get('id')||'', T=P.get('t')||'';
+const API='../../api/orders/'+encodeURIComponent(ID), Q='?t='+encodeURIComponent(T);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const day=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?(+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]:'';};
+const tenge=n=>Number(n).toLocaleString('en-US')+' tenge';
+let timer=null, last=null, asked=false;
+
+function remember(o){try{
+  if(o.status==='pending')localStorage.setItem('uicad.order',JSON.stringify({id:o.id,token:T,number:o.number}));
+  else{const p=JSON.parse(localStorage.getItem('uicad.order')||'null');if(p&&p.id===o.id)localStorage.removeItem('uicad.order');
+    if(o.status==='paid')localStorage.setItem('uicad.purchase',JSON.stringify({id:o.id,token:T,number:o.number}));}
+}catch(e){}}
+function sellerLine(s){return s&&s.name?esc(s.name)+(s.bin?', BIN '+esc(s.bin):'')+(s.address?', '+esc(s.address):''):'';}
+function contact(s){return s&&s.email?' Write to <a href="mailto:'+esc(s.email)+'">'+esc(s.email)+'</a> and give the order number.':'';}
+
+function show(o){
+  last=o;remember(o);$('testNote').hidden=!o.test;clearTimeout(timer);
+  const v=$('view');
+  if(o.status==='pending'){
+    $('title').textContent='Pay for your order';
+    v.innerHTML=
+     '<p><span class="status">Waiting for payment</span></p>'+
+     '<div class="box"><dl class="kv">'+
+       '<dt>Order number</dt><dd><span class="big" id="num">'+esc(o.number)+'</span></dd>'+
+       '<dt>To pay</dt><dd><strong>'+tenge(o.amount_kzt)+'</strong> (USD '+esc(o.price_usd)+')</dd>'+
+       '<dt>For</dt><dd>UI-CAD Pro, licence for one user, '+o.months+' months'+(o.renew_of?', renewal of '+esc(o.renew_of):'')+'</dd>'+
+       '<dt>Licence holder</dt><dd>'+esc(o.name)+', '+esc(o.email)+'</dd>'+
+     '</dl></div>'+
+     '<h2>How to pay</h2>'+
+     '<ol class="paysteps">'+
+       '<li>Open the <strong>Kaspi.kz</strong> app and go to <strong>Payments</strong>.</li>'+
+       '<li>Find '+(o.pay&&o.pay.service?'<strong>'+esc(o.pay.service)+'</strong>':'the service of this website')+' and enter the order number <strong>'+esc(o.number)+'</strong>.</li>'+
+       '<li>Check that the amount is '+tenge(o.amount_kzt)+' and confirm the payment.</li>'+
+     '</ol>'+
+     (o.pay&&o.pay.url?'<p class="noprint"><a class="btn primary" id="kaspiLink" href="'+esc(o.pay.url)+'" rel="noopener"><span class="btn-title">Pay in Kaspi.kz</span><span class="btn-note">Opens the payment with the order number filled in</span></a></p>':'')+
+     '<p>This page changes by itself when the payment arrives, usually within a minute. Your downloads appear here.</p>'+
+     '<p class="noprint"><button class="btn" id="check" type="button"><span class="btn-title">I have paid: check now</span><span class="btn-note" id="checkNote">Last checked a moment ago</span></button></p>'+
+     (o.mode==='test'?'<p class="noprint"><button class="btn" id="sim" type="button"><span class="btn-title">Test mode: simulate the Kaspi payment</span><span class="btn-note">Plays Kaspi\'s check and pay requests for this order</span></button></p>':'')+
+     '<h2>Not paying now?</h2>'+
+     '<p>You can close this page and come back later: the order stays open for 7 days. Keep the link to this page. <button class="link noprint" id="copy" type="button">Copy the link</button> <span id="copied" role="status"></span></p>'+
+     '<p class="noprint">Changed your mind? <button class="link" id="cancel" type="button">Cancel this order</button>. Nothing is charged for an order that is not paid.</p>'+
+     '<p class="msg" id="msg" role="alert"></p>';
+    $('check').onclick=()=>load(true);
+    $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copied').textContent='Copied.';}catch(e){$('copied').textContent='Copy the address from the address bar of your browser.';}};
+    $('cancel').onclick=()=>{if(!asked){asked=true;$('cancel').textContent='Press again to cancel order '+o.number;return;}act('/cancel');};
+    if($('sim'))$('sim').onclick=simulate;
+    timer=setTimeout(()=>load(false),5000);
+  }else if(o.status==='paid'){
+    $('title').textContent='Payment received. Thank you.';
+    v.innerHTML=
+     '<p><span class="status paid">Paid</span></p>'+
+     '<h2>Your downloads</h2>'+
+     '<div class="dl noprint">'+
+       '<a class="btn primary" id="dlApp" href="'+API+'/app'+Q+'" download="UI-CAD-Pro.html"><span class="btn-title">Download UI-CAD-Pro.html</span><span class="btn-note">The application, one file, about 2.6 MB</span></a>'+
+       '<a class="btn primary" id="dlLic" href="'+API+'/licence'+Q+'" download="UI-CAD-Pro-'+esc(o.licence_id)+'.lic"><span class="btn-title">Download your licence (.lic)</span><span class="btn-note">Personal, valid until '+day(o.expires)+'</span></a>'+
+     '</div>'+
+     '<h2>Open the application and add the licence</h2>'+
+     '<ol class="paysteps">'+
+       '<li>Save both files in one folder on your computer.</li>'+
+       '<li>Double-click <strong>UI-CAD-Pro.html</strong>. It opens in Chrome, Edge or Firefox. No installation and no internet connection are needed.</li>'+
+       '<li>Press <strong>Add licence</strong> in the top bar and choose your <strong>.lic</strong> file. The bar then shows &ldquo;Licence valid until '+day(o.expires)+'&rdquo;.</li>'+
+     '</ol>'+
+     '<p>Keep the .lic file. If you move to another computer or browser, add it again. To renew next year, buy a new licence with your licence number and load the new file into the same application.</p>'+
+     '<h2>Receipt</h2>'+
+     '<div class="box" id="receipt"><dl class="kv">'+
+       '<dt>Order number</dt><dd>'+esc(o.number)+'</dd>'+
+       '<dt>Paid on</dt><dd>'+day(o.paid_at)+'</dd>'+
+       '<dt>Product</dt><dd>UI-CAD Pro, licence for one user, '+o.months+' months'+(o.renew_of?' (renewal of '+esc(o.renew_of)+')':'')+'</dd>'+
+       '<dt>Licence number</dt><dd>'+esc(o.licence_id)+'</dd>'+
+       '<dt>Licence period</dt><dd>'+day(o.issued)+' to '+day(o.expires)+'</dd>'+
+       '<dt>Licence holder</dt><dd>'+esc(o.name)+', '+esc(o.email)+'</dd>'+
+       '<dt>Amount paid</dt><dd><strong>'+tenge(o.amount_kzt)+'</strong> (USD '+esc(o.price_usd)+')</dd>'+
+       '<dt>Paid with</dt><dd>Kaspi.kz, payment number '+esc(o.kaspi_txn_id)+'</dd>'+
+       (sellerLine(o.seller)?'<dt>Seller</dt><dd>'+sellerLine(o.seller)+'</dd>':'')+
+     '</dl></div>'+
+     '<p class="hint">This receipt confirms the purchase on this website. The record of the payment itself is in your Kaspi.kz app.</p>'+
+     '<p class="noprint"><button class="btn" id="print" type="button"><span class="btn-title">Print or save the receipt</span></button></p>'+
+     '<p>Keep the link to this page: you can download both files again from it. <button class="link noprint" id="copy" type="button">Copy the link</button> <span id="copied" role="status"></span>'+contact(o.seller)+'</p>';
+    $('print').onclick=()=>window.print();
+    $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copied').textContent='Copied.';}catch(e){$('copied').textContent='Copy the address from the address bar of your browser.';}};
+  }else{
+    $('title').textContent='This order is closed';
+    v.innerHTML='<p><span class="status cancelled">Cancelled</span></p>'+
+     '<p>Order '+esc(o.number)+' was cancelled or was not paid within 7 days. <strong>Nothing was charged.</strong></p>'+
+     '<p>If you paid and still see this page, do not pay again.'+(contact(o.seller)||' Contact the seller and give the order number.')+'</p>'+
+     '<p><a class="btn primary" href="../buy/"><span class="btn-title">Start a new order</span><span class="btn-note">UI-CAD Pro, USD '+esc(o.price_usd)+' per year</span></a></p>'+
+     '<p>UI-CAD Online stays free: <a href="../app/">open the online editor</a>.</p>';
+  }
+}
+function problem(html){clearTimeout(timer);$('title').textContent='Order not found';$('view').innerHTML=html;}
+async function load(manual){
+  if(!ID||!T)return problem('<p>This link is not complete. Open the link you were given after starting the order, or <a href="../buy/">start a new order</a>.</p>');
+  try{
+    const x=await fetch(API+Q,{cache:'no-store'});
+    if(x.status===404)return problem('<p>No order matches this link. Check that the whole address was copied, or <a href="../buy/">start a new order</a>. Nothing is charged for an order that is not paid.</p>');
+    if(!x.ok)throw 0;
+    const o=await x.json();
+    if(last&&o.status===last.status&&o.status==='pending'){ // nothing changed: keep the page as it is
+      if(manual)$('checkNote').textContent='Checked at '+new Date().toLocaleTimeString()+': the payment has not arrived yet';
+      clearTimeout(timer);timer=setTimeout(()=>load(false),5000);return;
+    }
+    show(o);
+  }catch(e){
+    if(!last)$('view').innerHTML='<p>The order could not be loaded. Check your internet connection. <button class="link" type="button" onclick="load(true)">Try again</button></p><p>If you already paid, your payment is safe: this page will show your downloads as soon as it can load.</p>';
+    else if(manual&&$('checkNote'))$('checkNote').textContent='Could not reach the server. Try again in a moment.';
+    clearTimeout(timer);timer=setTimeout(()=>load(false),8000);
+  }
+}
+async function act(path){
+  try{const x=await fetch(API+path+Q,{method:'POST'});const d=await x.json();if(!x.ok){$('msg').textContent=d.error||'That did not work. Try again.';return;}show(d);}
+  catch(e){$('msg').textContent='The server could not be reached. Try again.';}
+}
+async function simulate(){
+  $('sim').disabled=true;
+  try{const x=await fetch('../../api/test/pay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:ID,t:T})});const d=await x.json();
+    if(!x.ok||!d.pay||d.pay.result!==0){$('msg').textContent='Simulated payment was not accepted: '+esc(d.error||(d.pay&&d.pay.comment)||'unknown');$('sim').disabled=false;return;}
+    load(true);}
+  catch(e){$('msg').textContent='The server could not be reached.';$('sim').disabled=false;}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&last&&last.status==='pending')load(false);});
+load(false);
+</script>
+</body>
+</html>

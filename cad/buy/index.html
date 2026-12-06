@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buy UI-CAD Pro: the offline version</title>
+<meta name="description" content="UI-CAD Pro is the offline version of UI-CAD: one file, no installation, USD 10 per user for 12 months.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<header class="bar">
+  <div class="crumbs"><a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>uiproject.kz</a><span class="sep">/</span><a class="here" href="../">UI-CAD</a></div>
+  <nav><a href="../">UI-CAD</a><a href="../app/">Open online editor</a></nav>
+</header>
+
+<main>
+  <section class="shop">
+    <p class="kicker">UI-CAD Pro</p>
+    <h1>Buy the offline version</h1>
+    <p class="banner test" id="testNote" hidden><strong>Test mode.</strong> No money is taken. The payment is simulated, and the licence works only in the test build of UI-CAD Pro.</p>
+    <p class="banner" id="resume" hidden></p>
+    <p class="banner bad" id="closed" hidden><strong>Checkout is not open yet.</strong> UI-CAD Online is free to use now: <a href="../app/">open the online editor</a>.</p>
+
+    <div class="box">
+      <dl class="kv">
+        <dt>Price</dt><dd><strong>USD 10</strong> per user<span id="kzt"></span></dd>
+        <dt>Licence term</dt><dd>12 months for one user, from the day of payment. A renewal bought before the end continues from the end date.</dd>
+        <dt>What Pro includes</dt><dd>The complete UI-CAD editor working without internet; new sheets in A4 and A3 (and larger sizes), portrait or landscape; printing to scale; PDF export at the scale you set.</dd>
+        <dt>What you download</dt><dd><strong>UI-CAD-Pro.html</strong>, the application (one file, about 2.6&nbsp;MB), and <strong>your .lic file</strong>, a personal, digitally signed licence. Both are downloaded from the order page right after payment.</dd>
+        <dt>How it runs</dt><dd>Double-click UI-CAD-Pro.html. It opens in Chrome, Edge or Firefox on your computer. Nothing is installed, and no internet connection is used, also not on the first launch.</dd>
+        <dt>Payment</dt><dd>In the Kaspi.kz app, in tenge. You need a Kaspi.kz account. You do not enter card details on this website.</dd>
+      </dl>
+    </div>
+    <p>UI-CAD Online stays free: opening and editing drawings, saving your work and CSV export need no payment. This purchase is for the standalone Pro application.</p>
+
+    <h2>Your details</h2>
+    <form class="form" id="f" novalidate>
+      <label for="name">Name of the user</label>
+      <input id="name" name="name" autocomplete="name" maxlength="80" required>
+      <p class="help">The person who will use UI-CAD Pro. The name is written into the licence and shown in the application.</p>
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
+      <p class="help">Written into the licence and the receipt. No password and no account are created.</p>
+      <label for="renew">Licence number to renew <span class="opt">(leave empty for a new licence)</span></label>
+      <input id="renew" name="renew" autocomplete="off" maxlength="13" placeholder="UC-">
+      <p class="help">If you already have UI-CAD Pro, the number is shown under the Licence button. The new 12 months then start when the current licence ends.</p>
+      <p class="msg" id="msg" role="alert"></p>
+      <p style="margin-top:20px"><button class="btn primary" id="go" type="submit"><span class="btn-title">Continue to payment</span><span class="btn-note">Next: your order number and how to pay</span></button></p>
+      <p class="help">By continuing you agree that your name and email address are stored with the order, to issue the licence and the receipt. <span id="seller"></span></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p>UI-CAD Pro is provided as it is, without warranty of any kind. Check every drawing before you rely on it.</p>
+  <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
+</footer>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let pending=null;try{pending=JSON.parse(localStorage.getItem('uicad.order')||'null');}catch(e){}
+if(pending&&pending.id&&pending.token){$('resume').innerHTML='You already started an order (number '+esc(pending.number)+'). <a href="../order/?id='+encodeURIComponent(pending.id)+'&t='+encodeURIComponent(pending.token)+'">Return to that order</a> to finish the payment, or fill in the form below to start a new one.';$('resume').hidden=false;}
+const r=new URLSearchParams(location.search).get('renew');if(r)$('renew').value=r;
+function close(){ $('closed').hidden=false;$('go').disabled=true; }
+fetch('../../api/config').then(x=>x.ok?x.json():Promise.reject()).then(c=>{
+  if(!c.open)return close();
+  if(c.price_kzt)$('kzt').textContent=', charged as '+c.price_kzt.toLocaleString('en-US')+' tenge';
+  if(c.mode==='test')$('testNote').hidden=false;
+  const s=c.seller||{};if(s.name)$('seller').innerHTML='Seller: '+esc(s.name)+(s.bin?', BIN '+esc(s.bin):'')+(s.address?', '+esc(s.address):'')+'.'+(s.email?' Questions about an order: <a href="mailto:'+esc(s.email)+'">'+esc(s.email)+'</a>.':'');
+}).catch(close);
+$('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();const msg=$('msg'),go=$('go');msg.textContent='';
+  const body={name:$('name').value,email:$('email').value,renew:$('renew').value.trim()==='UC-'?'':$('renew').value};
+  go.disabled=true;
+  try{
+    const x=await fetch('../../api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const d=await x.json().catch(()=>({}));
+    if(!x.ok){msg.textContent=d.error||'The order could not be created. Please try again.';go.disabled=false;return;}
+    try{localStorage.setItem('uicad.order',JSON.stringify({id:d.id,token:d.token,number:d.number}));}catch(e){}
+    location.href='../order/?id='+encodeURIComponent(d.id)+'&t='+encodeURIComponent(d.token);
+  }catch(e){msg.textContent='The server could not be reached. Check your connection and try again. Nothing was charged.';go.disabled=false;}
+});
+</script>
+</body>
+</html>
