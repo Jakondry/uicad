@@ -3,56 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>uiproject.kz: a house of free tools for engineers</title>
-<meta name="description" content="uiproject.kz collects free browser tools for engineers. The first tool is UI-CAD Online, a free 2D CAD editor: create, edit and review drawings in your browser, add comments, and save a copy as DWG, DXF or a UI-CAD file.">
+<title>uiproject.kz: engineering tools for your browser</title>
+<meta name="description" content="Browser-based tools for engineers. UI-CAD is a free 2D drawing editor: create, edit and review DWG and DXF drawings, add comments and export coordinates to CSV. Your files stay on your computer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f151c'/%3E%3Cpath d='M6 16 L16 7 L26 16 M9 14 V25 H23 V14' fill='none' stroke='%23f2a33a' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Crect x='14' y='18' width='4' height='7' fill='%233de0c5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.className='js'</script>
 </head>
-<body>
+<body class="home">
 <header class="bar">
   <a class="brand" href="./">
     <svg class="house" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L16 5 L28 16 M8 13.5 V27 H24 V13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="9" class="door"/></svg>
     uiproject.kz
   </a>
-  <nav><a href="#tools">Tools</a><a href="cad/">UI-CAD</a></nav>
+  <nav aria-label="Site"><a href="#tools">Tools</a></nav>
 </header>
 
 <main>
   <section class="hero">
-    <p class="kicker">UI: user interface, and &ldquo;house&rdquo; in Kazakh</p>
-    <h1>A house of free tools for engineers.</h1>
-    <p class="lead">Small, practical tools that run in your browser. No installation, no account, and your files stay on your computer.</p>
-    <div class="feature">
-      <p class="ftitle">UI-CAD Online, a free 2D CAD editor</p>
-      <p class="ftext">Create, edit and review 2D drawings in your browser, add comments, and save a copy in a supported format.</p>
-      <div class="actions">
-        <a class="btn primary" id="homeOpen" href="cad/app/"><span class="btn-title">Open free editor</span><span class="btn-note">No account, payment or licence key</span></a>
-        <a class="btn wide" id="homeExample" href="cad/app/?example"><span class="btn-title">Try an example</span><span class="btn-note">Midship section drawing</span></a>
-      </div>
-    </div>
+    <h1>Engineering tools for your browser.</h1>
+    <p class="lead">Work with drawings directly in your browser. Your files stay on your computer.</p>
   </section>
 
-  <section id="tools" class="tools">
-    <h2>Tools</h2>
-    <table class="tool-table">
-      <thead>
-        <tr><th scope="col">Tool</th><th scope="col">Description</th><th scope="col">Use online, free</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row"><a class="tname" href="cad/">UI-CAD</a></th>
-          <td data-label="Description">Free 2D CAD editor. Draws and edits with layers, blocks, dimensions and text, opens and saves DWG and DXF, and pins review comments to places on a drawing. <a class="more" href="cad/">About UI-CAD, example and limits</a></td>
-          <td data-label="Use online, free"><span class="acts"><a class="act primary" href="cad/app/">Open free editor</a><a class="act" href="cad/app/?example">Try an example</a></span></td>
-        </tr>
-      </tbody>
-    </table>
-    <p class="hint">The tools open in this browser. Nothing is installed, and no account is needed.</p>
+  <section id="tools" class="tools" aria-labelledby="toolsHead">
+    <h2 id="toolsHead">Tools</h2>
+    <div class="tool-list">
+      <!-- One <article class="tool"> per released tool: .tool-body (title, description, actions) and .tool-preview (a light inline picture).
+           List a tool here only when engineers can open it today. -->
+      <article class="tool" aria-labelledby="toolCad">
+        <div class="tool-body">
+          <h3 class="tool-title" id="toolCad"><a href="cad/">UI-CAD &middot; 2D Drawing Editor</a></h3>
+          <p class="tool-desc">Create, edit and review DWG and DXF drawings. Add comments and export coordinates to CSV.</p>
+          <div class="tool-actions">
+            <a class="tool-open" href="cad/app/">Open 2D editor</a>
+            <span class="tool-note">Free &middot; No sign-up</span>
+          </div>
+          <a class="tool-sample" href="cad/app/?example">Try a sample drawing</a>
+        </div>
+        <div class="tool-preview pv" id="cadPreview">
+          <svg class="pv-svg" viewBox="-7650 -5100 8550 7050" role="img" aria-labelledby="pvTitle" preserveAspectRatio="xMinYMid meet">
+            <title id="pvTitle">Midship section of a barge, the UI-CAD sample drawing: hull outline, tank top, girders, stiffeners and a 1200 mm dimension</title>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path class="pv-hull" pathLength="1" stroke="#00ffff" d="M900 -4500L-6000 -4500L-6000 -600A600 600 0 0 0 -5400 0L900 0"/>
+              <g class="pv-in pv-s1"><path class="pv-str" stroke="#ffff00" d="M-6000 -1200L900 -1200M-3000 -1200L-3000 -4500M-3000 0L-3000 -1200"/><path class="pv-hatch" fill="#808080" stroke="none" d="M-60 0L60 0L60 -1200L-60 -1200Z"/><path class="pv-str" stroke="#ffff00" d="M-60 0L60 0L60 -1200L-60 -1200Z"/><path class="pv-cl" stroke="#ff0000" d="M0 800L0 165M0 38L0 -89M0 -216L0 -851M0 -978L0 -1105M0 -1232L0 -1867M0 -1994L0 -2121M0 -2248L0 -2883M0 -3010L0 -3137M0 -3264L0 -3899M0 -4026L0 -4153M0 -4280L0 -4915M0 -5042L0 -5100"/></g>
+              <path class="pv-in pv-s2 pv-stf" stroke="#ff7f00" d="M-5000 0L-5000 -250L-4930 -250M-5000 -1200L-5000 -950L-4930 -950M-5000 -4500L-5000 -4250L-4930 -4250M-4000 0L-4000 -250L-3930 -250M-4000 -1200L-4000 -950L-3930 -950M-4000 -4500L-4000 -4250L-3930 -4250M-2000 0L-2000 -250L-1930 -250M-2000 -1200L-2000 -950L-1930 -950M-2000 -4500L-2000 -4250L-1930 -4250M-1000 0L-1000 -250L-930 -250M-1000 -1200L-1000 -950L-930 -950M-1000 -4500L-1000 -4250L-930 -4250"/>
+              <text class="pv-in pv-s2 pv-txt" x="-6000" y="1500" font-size="350" textLength="4830" fill="#ffffff" stroke="none">MIDSHIP SECTION  FR. 42</text>
+              <g class="pv-hl"><circle cx="-4965" cy="-125" r="330"/><path d="M-5000 0L-5000 -250L-4930 -250"/></g>
+              <g class="pv-dim" stroke="#00ff00"><path d="M-7000 -1200L-7000 0M-6075 -1200L-7125 -1200M-5475 0L-7125 0"/><path fill="#00ff00" stroke="none" d="M-7000 -1200L-6958.3 -950L-7041.7 -950ZM-7000 0L-7041.7 -250L-6958.3 -250Z"/>
+                <text class="pv-txt" transform="translate(-7100,-600) rotate(-90)" text-anchor="middle" font-size="250" textLength="600" fill="#00ff00" stroke="none">1200</text></g>
+            </g>
+          </svg>
+        </div>
+      </article>
+    </div>
   </section>
 </main>
 
 <footer>
+  <p class="story"><span lang="kk">&ldquo;Үй&rdquo;</span> is the Kazakh word for house, and UI also stands for user interface. uiproject.kz is a house for engineering tools.</p>
   <p>The tools on this site are provided free of charge and as they are, without warranty of any kind. Check every result before you rely on it.</p>
   <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
 </footer>
+<script>
+/* play the preview once, when it first comes into view; with reduced motion the finished drawing is shown at once */
+(function(){
+  var pv=document.getElementById('cadPreview');if(!pv)return;
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(still||!('IntersectionObserver' in window)){pv.classList.add('play');return;}
+  var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)if(es[i].isIntersecting){pv.classList.add('play');io.disconnect();break;}},{threshold:.45});
+  io.observe(pv);
+})();
+</script>
 </body>
 </html>
