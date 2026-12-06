@@ -312,9 +312,7 @@ async function cardCheck(env, o) {
 export default {
   async fetch(req, env0) {
     const url = new URL(req.url), path = url.pathname;
-    // a preview address listed in TEST_HOSTS always runs in test mode; the public site follows PAYMENT_MODE
-    const env = Object.create(env0);
-    if (String(env0.TEST_HOSTS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(url.hostname.toLowerCase())) env.PAYMENT_MODE = 'test';
+    const env = env0;
     if (path.startsWith('/_pro/')) return new Response('Not found', { status: 404 }); // the Pro file is only given out through an order
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {

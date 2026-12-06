@@ -15,8 +15,6 @@
   "vars": {
     // "off": checkout closed. "test": simulated Kaspi and TEST licences. "live": real payments.
     "PAYMENT_MODE": "off",
-    // addresses that always run in test mode, whatever PAYMENT_MODE says (the preview of the "editions" branch)
-    "TEST_HOSTS": "editions-uicad.zh-toleubek.workers.dev",
     "PRICE_USD": "10",
     "PRICE_KZT": "4600",
     "LICENCE_MONTHS": "12",
@@ -30,6 +28,27 @@
     "SELLER_ADDRESS": "Астана, проспект Мангилик Ел, дом 29/2, офис 9",
     // address customers write to about an order or a refund; shown on the checkout and order pages
     "SELLER_EMAIL": ""
+  }
+  ,
+  // Preview deployments of branches (npx wrangler preview): always test mode, with their own database.
+  // Nothing here is used by the public site.
+  "previews": {
+    "d1_databases": [
+      { "binding": "DB", "database_name": "uicad-orders-preview", "database_id": "2ae57536-b906-432c-88b3-207ec134afb2" }
+    ],
+    "vars": {
+      "PAYMENT_MODE": "test",
+      "PRICE_USD": "10",
+      "PRICE_KZT": "4600",
+      "LICENCE_MONTHS": "12",
+      "KASPI_SERVICE_NAME": "",
+      "KASPI_PAY_URL": "",
+      "KASPI_IPS": "194.187.247.152",
+      "SELLER_NAME": "ТОО \"ROOLLER ENGINEERING\"",
+      "SELLER_BIN": "210140001867",
+      "SELLER_ADDRESS": "Астана, проспект Мангилик Ел, дом 29/2, офис 9",
+      "SELLER_EMAIL": ""
+    }
   }
   // Bank cards (Halyk ePay): EPAY_CLIENT_ID and EPAY_TERMINAL_ID may be added to "vars" above; the client secret is a secret.
   // In test mode the test merchant from Halyk's documentation is used automatically.
