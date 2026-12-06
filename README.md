@@ -27,3 +27,15 @@ Pro layer hooks into (`start`, `commit`, `load`, `plotSheet`, `addLayout`, `open
 Kaspi calls `GET /api/kaspi/<KASPI_PATH_SECRET>?command=check|pay&txn_id=&account=&sum=&txn_date=` from 194.187.247.152 and gets JSON
 (`txn_id`, `prv_txn_id`, `result`, `sum`, `comment`). `account` is the 8-digit order number. Results: 0 ok, 1 not found, 2 cancelled, 3 already paid, 5 error.
 A repeated `pay` with the same `txn_id` gets the stored first answer.
+
+## Bank cards (Halyk ePay)
+
+The order page has "Pay by card". The Worker gets a payment token from ePay (`POST .../oauth2/token`) with a new 10-digit invoice
+number (order number + attempt) and a secret for that invoice, the page calls `halyk.pay()` from the bank's library, and the bank sends
+`POST /api/epay/postlink`. The notification is accepted only with that secret; the Worker also asks
+`GET .../check-status/payment/transaction/<invoice>` and refuses a payment the bank does not confirm. A lost notification is recovered
+by `POST /api/orders/<id>/card-check`, which the order page calls after the customer returns.
+
+- Test mode uses the test merchant published in Halyk's documentation. Live needs `EPAY_CLIENT_ID`, `EPAY_TERMINAL_ID` and the secret `EPAY_CLIENT_SECRET`.
+- Either payment method alone is enough to open the checkout in live mode.
+- `tests/mock_epay.py` plays the bank in local tests, because the real test servers cannot be reached from the build sandbox.

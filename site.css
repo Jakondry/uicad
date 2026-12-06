@@ -172,3 +172,4 @@ button.link{background:none;border:0;padding:0;color:var(--snap);font:inherit;te
   .printonly{display:block!important}
 }
 .printonly{display:none}
+h3.method{margin:20px 0 6px;font:600 17px var(--sans);color:var(--ink)}

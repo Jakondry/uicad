@@ -34,7 +34,8 @@ const API='../../api/orders/'+encodeURIComponent(ID), Q='?t='+encodeURIComponent
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const day=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?(+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]:'';};
 const tenge=n=>Number(n).toLocaleString('en-US')+' tenge';
-let timer=null, last=null, asked=false;
+let timer=null, last=null, asked=false, cardBack=P.get('card')||'', cardPolls=cardBack==='back'?24:0;
+if(cardBack){P.delete('card');history.replaceState(null,'',location.pathname+'?'+P.toString());}
 
 function remember(o){try{
   if(o.status==='pending')localStorage.setItem('uicad.order',JSON.stringify({id:o.id,token:T,number:o.number}));
@@ -46,7 +47,7 @@ function contact(s){return s&&s.email?' Write to <a href="mailto:'+esc(s.email)+
 
 function show(o){
   last=o;remember(o);$('testNote').hidden=!o.test;clearTimeout(timer);
-  const v=$('view');
+  const v=$('view'), M=o.methods||{kaspi:true,card:false};
   if(o.status==='pending'){
     $('title').textContent='Pay for your order';
     v.innerHTML=
@@ -57,16 +58,24 @@ function show(o){
        '<dt>For</dt><dd>UI-CAD Pro, licence for one user, '+o.months+' months'+(o.renew_of?', renewal of '+esc(o.renew_of):'')+'</dd>'+
        '<dt>Licence holder</dt><dd>'+esc(o.name)+', '+esc(o.email)+'</dd>'+
      '</dl></div>'+
+     (cardBack==='failed'?'<p class="banner bad">The card payment was not completed, so nothing was charged for it. You can try again or pay another way.</p>':'')+
+     (cardBack==='back'?'<p class="banner">Thank you. Waiting for the bank to confirm the card payment. This usually takes a few seconds.</p>':'')+
      '<h2>How to pay</h2>'+
-     '<ol class="paysteps">'+
-       '<li>Open the <strong>Kaspi.kz</strong> app and go to <strong>Payments</strong>.</li>'+
-       '<li>Find '+(o.pay&&o.pay.service?'<strong>'+esc(o.pay.service)+'</strong>':'the service of this website')+' and enter the order number <strong>'+esc(o.number)+'</strong>.</li>'+
-       '<li>Check that the amount is '+tenge(o.amount_kzt)+' and confirm the payment.</li>'+
-     '</ol>'+
-     (o.pay&&o.pay.url?'<p class="noprint"><a class="btn primary" id="kaspiLink" href="'+esc(o.pay.url)+'" rel="noopener"><span class="btn-title">Pay in Kaspi.kz</span><span class="btn-note">Opens the payment with the order number filled in</span></a></p>':'')+
+     (M.card?
+       '<h3 class="method">By bank card</h3>'+
+       '<p>Visa or Mastercard issued in any country. The amount is charged in tenge and your bank converts it. You enter the card on the payment page of Halyk Bank, not on this website.</p>'+
+       '<p class="noprint"><button class="btn primary" id="card" type="button"><span class="btn-title">Pay by card</span><span class="btn-note">'+tenge(o.amount_kzt)+', opens the bank\'s payment page</span></button></p>':'')+
+     (M.kaspi?
+       '<h3 class="method">In the Kaspi.kz app</h3>'+
+       '<ol class="paysteps">'+
+         '<li>Open the <strong>Kaspi.kz</strong> app and go to <strong>Payments</strong>.</li>'+
+         '<li>Find '+(o.pay&&o.pay.service?'<strong>'+esc(o.pay.service)+'</strong>':'the service of this website')+' and enter the order number <strong>'+esc(o.number)+'</strong>.</li>'+
+         '<li>Check that the amount is '+tenge(o.amount_kzt)+' and confirm the payment.</li>'+
+       '</ol>'+
+       (o.pay&&o.pay.url?'<p class="noprint"><a class="btn" id="kaspiLink" href="'+esc(o.pay.url)+'" rel="noopener"><span class="btn-title">Pay in Kaspi.kz</span><span class="btn-note">Opens the payment with the order number filled in</span></a></p>':''):'')+
      '<p>This page changes by itself when the payment arrives, usually within a minute. Your downloads appear here.</p>'+
      '<p class="noprint"><button class="btn" id="check" type="button"><span class="btn-title">I have paid: check now</span><span class="btn-note" id="checkNote">Last checked a moment ago</span></button></p>'+
-     (o.mode==='test'?'<p class="noprint"><button class="btn" id="sim" type="button"><span class="btn-title">Test mode: simulate the Kaspi payment</span><span class="btn-note">Plays Kaspi\'s check and pay requests for this order</span></button></p>':'')+
+     (o.mode==='test'&&M.kaspi?'<p class="noprint"><button class="btn" id="sim" type="button"><span class="btn-title">Test mode: simulate the Kaspi payment</span><span class="btn-note">Plays Kaspi\'s check and pay requests for this order</span></button></p>':'')+
      '<h2>Not paying now?</h2>'+
      '<p>You can close this page and come back later: the order stays open for 7 days. Keep the link to this page. <button class="link noprint" id="copy" type="button">Copy the link</button> <span id="copied" role="status"></span></p>'+
      '<p class="noprint">Changed your mind? <button class="link" id="cancel" type="button">Cancel this order</button>. Nothing is charged for an order that is not paid.</p>'+
@@ -75,6 +84,7 @@ function show(o){
     $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copied').textContent='Copied.';}catch(e){$('copied').textContent='Copy the address from the address bar of your browser.';}};
     $('cancel').onclick=()=>{if(!asked){asked=true;$('cancel').textContent='Press again to cancel order '+o.number;return;}act('/cancel');};
     if($('sim'))$('sim').onclick=simulate;
+    if($('card'))$('card').onclick=payCard;
     timer=setTimeout(()=>load(false),5000);
   }else if(o.status==='paid'){
     $('title').textContent='Payment received. Thank you.';
@@ -101,10 +111,10 @@ function show(o){
        '<dt>Licence period</dt><dd>'+day(o.issued)+' to '+day(o.expires)+'</dd>'+
        '<dt>Licence holder</dt><dd>'+esc(o.name)+', '+esc(o.email)+'</dd>'+
        '<dt>Amount paid</dt><dd><strong>'+tenge(o.amount_kzt)+'</strong> (USD '+esc(o.price_usd)+')</dd>'+
-       '<dt>Paid with</dt><dd>Kaspi.kz, payment number '+esc(o.kaspi_txn_id)+'</dd>'+
+       '<dt>Paid with</dt><dd>'+(o.pay_method==='card'?'Bank card (Halyk Bank ePay), payment number ':'Kaspi.kz, payment number ')+esc(o.pay_ref)+'</dd>'+
        (sellerLine(o.seller)?'<dt>Seller</dt><dd>'+sellerLine(o.seller)+'</dd>':'')+
      '</dl></div>'+
-     '<p class="hint">This receipt confirms the purchase on this website. The record of the payment itself is in your Kaspi.kz app.</p>'+
+     '<p class="hint">This receipt confirms the purchase on this website. The record of the payment itself is '+(o.pay_method==='card'?'in your bank statement':'in your Kaspi.kz app')+'.</p>'+
      '<p class="noprint"><button class="btn" id="print" type="button"><span class="btn-title">Print or save the receipt</span></button></p>'+
      '<p>Keep the link to this page: you can download both files again from it. <button class="link noprint" id="copy" type="button">Copy the link</button> <span id="copied" role="status"></span>'+contact(o.seller)+'</p>';
     $('print').onclick=()=>window.print();
@@ -122,7 +132,8 @@ function problem(html){clearTimeout(timer);$('title').textContent='Order not fou
 async function load(manual){
   if(!ID||!T)return problem('<p>This link is not complete. Open the link you were given after starting the order, or <a href="../buy/">start a new order</a>.</p>');
   try{
-    const x=await fetch(API+Q,{cache:'no-store'});
+    const viaCard=cardPolls>0||(manual&&last&&last.methods&&last.methods.card&&last.status==='pending');if(cardPolls>0)cardPolls--;
+    const x=await fetch(API+(viaCard?'/card-check':'')+Q,viaCard?{method:'POST'}:{cache:'no-store'});
     if(x.status===404)return problem('<p>No order matches this link. Check that the whole address was copied, or <a href="../buy/">start a new order</a>. Nothing is charged for an order that is not paid.</p>');
     if(!x.ok)throw 0;
     const o=await x.json();
@@ -140,6 +151,16 @@ async function load(manual){
 async function act(path){
   try{const x=await fetch(API+path+Q,{method:'POST'});const d=await x.json();if(!x.ok){$('msg').textContent=d.error||'That did not work. Try again.';return;}show(d);}
   catch(e){$('msg').textContent='The server could not be reached. Try again.';}
+}
+function addScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s);});}
+async function payCard(){
+  const b=$('card');b.disabled=true;$('msg').textContent='';
+  try{const x=await fetch(API+'/card'+Q,{method:'POST'});const d=await x.json();
+    if(!x.ok){$('msg').textContent=d.error||'Card payment could not be started. Try again.';b.disabled=false;return;}
+    await addScript(d.lib);
+    if(!window.halyk||typeof halyk.pay!=='function')throw new Error('lib');
+    clearTimeout(timer);halyk.pay(d.pay);}
+  catch(e){$('msg').textContent='The bank\'s payment page could not be opened. Check your connection and try again. Nothing was charged.';b.disabled=false;}
 }
 async function simulate(){
   $('sim').disabled=true;

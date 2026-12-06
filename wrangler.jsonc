@@ -31,7 +31,10 @@
     // address customers write to about an order or a refund; shown on the checkout and order pages
     "SELLER_EMAIL": ""
   }
+  // Bank cards (Halyk ePay): EPAY_CLIENT_ID and EPAY_TERMINAL_ID may be added to "vars" above; the client secret is a secret.
+  // In test mode the test merchant from Halyk's documentation is used automatically.
   // Secrets (set in the Cloudflare dashboard, never in this file):
+  //   EPAY_CLIENT_SECRET    secret key of the ePay terminal, from the Halyk ePay cabinet
   //   LICENCE_PRIVATE_JWK   private signing key made with tools/keygen.html
   //   KASPI_PATH_SECRET     long random text; Kaspi is given the address /api/kaspi/<this text>
 }

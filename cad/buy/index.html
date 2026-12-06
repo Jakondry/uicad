@@ -29,7 +29,7 @@
         <dt>What Pro includes</dt><dd>The complete UI-CAD editor working without internet; new sheets in A4 and A3 (and larger sizes), portrait or landscape; printing to scale; PDF export at the scale you set.</dd>
         <dt>What you download</dt><dd><strong>UI-CAD-Pro.html</strong>, the application (one file, about 2.6&nbsp;MB), and <strong>your .lic file</strong>, a personal, digitally signed licence. Both are downloaded from the order page right after payment.</dd>
         <dt>How it runs</dt><dd>Double-click UI-CAD-Pro.html. It opens in Chrome, Edge or Firefox on your computer. Nothing is installed, and no internet connection is used, also not on the first launch.</dd>
-        <dt>Payment</dt><dd>In the Kaspi.kz app, in tenge. You need a Kaspi.kz account. You do not enter card details on this website.</dd>
+        <dt>Payment</dt><dd id="payHow">In tenge. The ways to pay are shown on the next page.</dd>
       </dl>
     </div>
     <p>UI-CAD Online stays free: opening and editing drawings, saving your work and CSV export need no payment. This purchase is for the standalone Pro application.</p>
@@ -66,6 +66,10 @@ fetch('../../api/config').then(x=>x.ok?x.json():Promise.reject()).then(c=>{
   if(!c.open)return close();
   if(c.price_kzt)$('kzt').textContent=', charged as '+c.price_kzt.toLocaleString('en-US')+' tenge';
   if(c.mode==='test')$('testNote').hidden=false;
+  const m=c.methods||{},how=[];
+  if(m.card)how.push('by bank card (Visa or Mastercard from any country) on the payment page of Halyk Bank');
+  if(m.kaspi)how.push('in the Kaspi.kz app');
+  if(how.length)$('payHow').textContent='In tenge, '+how.join(', or ')+'. You do not enter card details on this website.';
   const s=c.seller||{};if(s.name)$('seller').innerHTML='Seller: '+esc(s.name)+(s.bin?', BIN '+esc(s.bin):'')+(s.address?', '+esc(s.address):'')+'.'+(s.email?' Questions about an order: <a href="mailto:'+esc(s.email)+'">'+esc(s.email)+'</a>.':'');
 }).catch(close);
 $('f').addEventListener('submit',async ev=>{
