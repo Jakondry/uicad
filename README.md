@@ -44,7 +44,7 @@ at any time; it only reads files. A failed check leaves the live site on the pre
   As before: 6 new messages in 10 minutes per network (in memory) and 60 new messages an hour for all visitors.
   People in one office share one network, so the 7th new message from the same office within 10 minutes is asked
   to try again a few minutes later; the typed text stays in the form.
-- Tests: on a freshly started `npx wrangler dev --local --port 8787`, run `python3 tests/hardening_test.py`
+- Tests: on a freshly started `npx wrangler dev --local --port 8787`, run `python3 tests/api_limits_test.py`
   (20 checks, no browser) and, after a restart, `python3 tests/feedback_test.py` (90 checks, Chrome).
 - Rolling back a release: Cloudflare dashboard, Workers & Pages, `uicad`, Deployments, "Rollback" on the previous
   version; or `git revert` the commit on `main` and push.

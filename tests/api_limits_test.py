@@ -2,7 +2,7 @@
 """Checks of the security hardening against a local copy of the site. No browser needed.
 
     npx wrangler dev --local --port 8787          (in the repository root, in another terminal, freshly started)
-    python3 tests/hardening_test.py [http://127.0.0.1:8787]
+    python3 tests/api_limits_test.py [http://127.0.0.1:8787]
 
 Covers: only the allow-listed files are served, response headers, the per-minute limits of the form and of the
 staff addresses, the size cap, and that refused requests change nothing in the table.
@@ -41,7 +41,7 @@ codes = {f: req('/' + f)[0] for f in files}
 check('every allow-listed file is served (%d files)' % len(files), all(c in (200, 307) for c in codes.values()), codes)
 private = ['/_headers', '/.assetsignore', '/.gitignore', '/.git/config', '/.git/HEAD', '/.dev.vars', '/wrangler.jsonc', '/README.md', '/package.json',
            '/worker/index.js', '/worker/feedback.js', '/worker/schema.sql', '/tools/check_publish.mjs', '/tools/publish-allowlist.txt', '/tools/add_feedback.py',
-           '/tests/feedback_test.py', '/tests/hardening_test.py', '/cad/app/index.html.map', '/cad/app/pdf.min.js.map', '/cad/download/ui-cad-offline.html',
+           '/tests/feedback_test.py', '/tests/api_limits_test.py', '/cad/app/index.html.map', '/cad/app/pdf.min.js.map', '/cad/download/ui-cad-offline.html',
            '/_pro/ui-cad-pro.dat', '/editions/public-key.json', '/editions/pro-edition.js', '/worker/test-key.js']
 codes = {p: req(p)[0] for p in private}
 check('configuration, server code, tests, source maps and Pro files are not served (%d addresses)' % len(private), all(c == 404 for c in codes.values()), {k: v for k, v in codes.items() if v != 404})
