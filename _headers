@@ -1,0 +1,14 @@
+# Response headers for the static pages. Cloudflare reads this file; it is not published itself.
+# After changing the script inside admin/feedback/index.html, run `node tools/check_publish.mjs`:
+# it prints the new 'sha256-...' value for the line below.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/admin/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-T44z75ZyMj78U8Qeskw/EKVlKsHtVbJhUpTgATn/EgA='; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

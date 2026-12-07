@@ -12,6 +12,15 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "uicad-orders", "database_id": "9e4bd254-a02a-4ff7-a4d4-6625814f09f1" }
   ],
+  // Limits counted by Cloudflare per network and minute (worker/feedback.js). Nothing is stored in the database.
+  // namespace_id is only a number of our own choosing, unique in the account.
+  "ratelimits": [
+    { "name": "FEEDBACK_BURST", "namespace_id": "4101", "simple": { "limit": 20, "period": 60 } },
+    { "name": "ADMIN_TRIES", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Runs before every deploy and preview upload. The build stops when a file outside tools/publish-allowlist.txt
+  // would be published, or when a published file carries a source map, a private key or Pro-only code.
+  "build": { "command": "node tools/check_publish.mjs" },
   "observability": { "enabled": true },
   // Preview deployments of branches use their own database, so tests never reach the real feedback table.
   "previews": {

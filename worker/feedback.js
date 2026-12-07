@@ -11,8 +11,12 @@ export const CATEGORIES = { problem: 'Report a problem', idea: 'Suggest an impro
 export const SOURCES = { website: 'Website', editor: 'UI-CAD editor' };
 export const STATUSES = ['New', 'In progress', 'Closed'];
 const MAX_MESSAGE = 4000, MAX_EMAIL = 120, MAX_VERSION = 60, MAX_BODY = 16000;
+const MAX_BYTES = MAX_BODY * 4;  // the same cap in bytes (UTF-8), checked on Content-Length before the body is read
 const HOURLY_CAP = 60;          // all visitors together; protects the table from a flood
-const PER_VISITOR = 6, PER_VISITOR_MS = 10 * 60e3;  // counted in memory only, never stored
+const PER_VISITOR = 6, PER_VISITOR_MS = 10 * 60e3;  // new messages per network; counted in memory only, never stored
+// Two more limits come from Cloudflare's rate limiting bindings in wrangler.jsonc (counted by Cloudflare per network
+// and minute, nothing stored in the database): FEEDBACK_BURST for the form, ADMIN_TRIES for the staff addresses.
+// They are checked before the database is touched. Without the bindings (an old configuration) they are skipped.
 const EDIT_WINDOW_MS = 60 * 60e3; // a retry may still correct its own text for this long
 
 const SCHEMA = [
@@ -32,9 +36,25 @@ async function sha256(text) {
 }
 const clean = s => String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
 
-const recent = new Map(); // visitor address -> times of the last submissions, in this Worker instance's memory only
-function tooFast(req) {
-  const who = req.headers.get('cf-connecting-ip') || '', now = Date.now();
+// The sender's network: an IPv4 address, or the first half (/64) of an IPv6 address, because one subscriber
+// usually holds a whole /64 and could otherwise use a new address for every request. Used as a counter key only.
+export function network(req) {
+  const ip = (req.headers.get('cf-connecting-ip') || '').trim().toLowerCase();
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head, tail] = ip.split('::');
+  const a = head ? head.split(':') : [], b = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return groups.slice(0, 4).map(g => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+// true when the binding says this key has used up its minute. A missing binding or a failing call never blocks.
+async function limited(binding, key) {
+  if (!binding || !key) return false;
+  try { return !(await binding.limit({ key })).success; } catch (e) { console.warn('rate limit binding failed', e && e.message || e); return false; }
+}
+
+const recent = new Map(); // network -> times of the last new submissions, in this Worker instance's memory only
+function tooFast(who) {
+  const now = Date.now();
   if (!who) return false;
   const t = (recent.get(who) || []).filter(x => now - x < PER_VISITOR_MS);
   if (t.length >= PER_VISITOR) { recent.set(who, t); return true; }
@@ -47,6 +67,7 @@ async function submit(req, env, url) {
   const origin = req.headers.get('origin');
   if (origin && origin !== url.origin) return err(403, 'This form can only be sent from uiproject.kz.');
   if (!/^application\/json\b/i.test(req.headers.get('content-type') || '')) return err(415, 'The form could not be read.');
+  if (+(req.headers.get('content-length') || 0) > MAX_BYTES) return err(413, 'The message is too long. Please shorten it to ' + MAX_MESSAGE + ' characters.');
   let text; try { text = await req.text(); } catch (e) { return err(400, 'The form could not be read.'); }
   if (text.length > MAX_BODY) return err(413, 'The message is too long. Please shorten it to ' + MAX_MESSAGE + ' characters.');
   let b; try { b = JSON.parse(text); } catch (e) { return err(400, 'The form could not be read.'); }
@@ -65,11 +86,15 @@ async function submit(req, env, url) {
   const version = clean(b.version).replace(/\s+/g, ' ').trim().slice(0, MAX_VERSION);
   if (b.hp) return json({ ok: true }); // a field people cannot see was filled in: an automatic sender. Nothing is saved.
 
+  // A readable form reaches the database from here on: count it first, retries and corrections included.
+  const who = network(req);
+  if (await limited(env.FEEDBACK_BURST, 'form:' + who)) return err(429, 'Too many messages are arriving right now. Please try again in a few minutes.');
+
   await ready(env);
   const now = new Date(), nowIso = now.toISOString();
   const seen = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM feedback WHERE created_at > ?1) AS n, (SELECT COUNT(*) FROM feedback WHERE id = ?2) AS have`)
     .bind(new Date(now - 3600e3).toISOString(), id).first();
-  if (!seen.have && (seen.n >= HOURLY_CAP || tooFast(req))) return err(429, 'Too many messages are arriving right now. Please try again in a few minutes.');
+  if (!seen.have && (seen.n >= HOURLY_CAP || tooFast(who))) return err(429, 'Too many messages are arriving right now. Please try again in a few minutes.');
 
   // One record per form: a retry or a double click with the same id never adds a second row.
   // While the record is still new, a retry may replace its text (the visitor corrected it after a failed attempt).
@@ -123,8 +148,9 @@ export async function handleFeedback(req, env, url) {
   const p = url.pathname.replace(/\/+$/, ''), m = req.method;
   if (p === '/api/feedback') return m === 'POST' ? submit(req, env, url) : err(405, 'Use the feedback form.');
   if (!p.startsWith('/api/feedback/admin/')) return err(404, 'Not found.');
+  if (await limited(env.ADMIN_TRIES, 'staff:' + network(req))) return err(429, 'Too many requests. Wait a minute and try again.');
   const who = await staff(req, env);
-  if (!who) return err(401, 'The access key is not valid.');
+  if (!who) { console.warn('feedback table: request with a missing or wrong access key'); return err(401, 'The access key is not valid.'); }
   if (p === '/api/feedback/admin/items' && m === 'GET') return list(env, url);
   const it = /^\/api\/feedback\/admin\/items\/([0-9a-f-]{36})$/.exec(p);
   if (it && m === 'POST') return setStatus(req, env, it[1]);

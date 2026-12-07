@@ -1,0 +1,16 @@
+# Every file that may be published on uiproject.kz. One path per line; a line ending in /** allows a whole folder.
+# tools/check_publish.mjs stops the build when the site would publish anything that is not listed here,
+# or when a listed file marked "required" is missing. Add a line when a new page or tool is added.
+
+required  index.html
+required  site.css
+required  feedback.js
+required  feedback/index.html
+required  admin/feedback/index.html
+required  cad/index.html
+required  cad/about.html
+required  cad/app/index.html
+required  cad/app/dwgbridge-data.js
+required  cad/app/pdf.min.js
+required  cad/app/pdf.worker.min.js
+allowed   .well-known/security.txt
