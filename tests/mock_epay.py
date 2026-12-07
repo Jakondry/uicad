@@ -9,13 +9,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 9911
 INV = {}     # invoice -> {secret_hash, amount, postLink, status}
 LOG = []
+STATE = {'down': False}   # down: the status address answers 503
 def send(h, code, body, ctype='application/json'):
     b = body.encode() if isinstance(body, str) else body
     h.send_response(code); h.send_header('content-type', ctype); h.send_header('access-control-allow-origin', '*'); h.send_header('content-length', str(len(b))); h.end_headers(); h.wfile.write(b)
-def postlink(inv, ok, amount=None, secret=None):
+def postlink(inv, ok, amount=None, secret=None, currency=None):
     d = INV[inv]
     body = {"accountId": "", "amount": amount if amount is not None else d['amount'], "approvalCode": "178644" if ok else "", "cardMask": "440043...0128" if ok else "", "cardType": "VISA",
-            "code": "ok" if ok else "error", "currency": "KZT", "id": "mock-" + inv, "invoiceId": inv, "reason": "success" if ok else "Authentication failed", "reasonCode": 0 if ok else 473,
+            "code": "ok" if ok else "error", "currency": currency or "KZT", "id": "mock-" + inv, "invoiceId": inv, "reason": "success" if ok else "Authentication failed", "reasonCode": 0 if ok else 473,
             "reference": "5043" + inv[-8:] if ok else "", "secret_hash": secret if secret is not None else d['secret_hash'], "secure": "yes" if ok else "no", "terminal": d.get('terminal', '')}
     req = urllib.request.Request(d['postLink'], data=json.dumps(body).encode(), headers={'content-type': 'application/json'})
     try:
@@ -43,6 +44,15 @@ class H(BaseHTTPRequestHandler):
             s, b = postlink(inv, ok); return send(self, 200, json.dumps({'postlink': s, 'body': b}))
         if u.path == '/mock/forge':    # a notification that does not come from the bank
             inv = q['invoiceId']; s, b = postlink(inv, True, q.get('amount'), q.get('secret', 'WRONGWRONGWRONG1')); return send(self, 200, json.dumps({'postlink': s, 'body': b}))
+        if u.path == '/mock/set':       # test hook: change what the status address reports, or make it fail
+            if 'down' in q: STATE['down'] = bool(q['down'])
+            if q.get('invoiceId'):
+                d = INV[q['invoiceId']]
+                for k in ('status', 'currency'):
+                    if k in q: d[k] = q[k]
+            return send(self, 200, '{}')
+        if u.path == '/mock/notify':    # a genuine notification (right secret) with chosen fields, without changing the bank's state
+            inv = q['invoiceId']; s, b = postlink(inv, True, q.get('amount'), None, q.get('currency')); return send(self, 200, json.dumps({'postlink': s, 'body': b}))
         if u.path == '/mock/repeat':
             s, b = postlink(q['invoiceId'], True); return send(self, 200, json.dumps({'postlink': s, 'body': b}))
         send(self, 404, '{}')
@@ -60,9 +70,10 @@ class H(BaseHTTPRequestHandler):
             return send(self, 200, js, 'text/javascript')
         if u.path.startswith('/check-status/payment/transaction/'):
             inv = u.path.rsplit('/', 1)[1]; d = INV.get(inv)
+            if STATE['down']: return send(self, 503, '{}')
             if not self.headers.get('authorization', '').startswith('Bearer '): return send(self, 401, '{}')
             if not d or d['status'] == 'NEW': return send(self, 200, json.dumps({"resultCode": "102", "resultMessage": "Invoice not found"}))
-            return send(self, 200, json.dumps({"resultCode": "100", "resultMessage": "Success", "transaction": {"id": "mock-" + inv, "invoiceID": inv, "amount": d['amount'], "currency": "KZT", "reference": "5043" + inv[-8:], "statusName": d['status']}}))
+            return send(self, 200, json.dumps({"resultCode": "100", "resultMessage": "Success", "transaction": {"id": "mock-" + inv, "invoiceID": inv, "amount": d['amount'], "currency": d.get('currency', 'KZT'), "reference": "5043" + inv[-8:], "statusName": d['status']}}))
         if u.path == '/mock/state': return send(self, 200, json.dumps({'invoices': INV, 'log': LOG}))
         send(self, 404, '{}')
 ThreadingHTTPServer(('127.0.0.1', PORT), H).serve_forever()

@@ -30,14 +30,16 @@
     "SELLER_EMAIL": ""
   }
   ,
-  // Preview deployments of branches (npx wrangler preview): always test mode, with their own database.
+  // Preview deployments of branches: checkout closed (see PAYMENT_MODE below), with their own database.
   // Nothing here is used by the public site.
   "previews": {
     "d1_databases": [
       { "binding": "DB", "database_name": "uicad-orders-preview", "database_id": "2ae57536-b906-432c-88b3-207ec134afb2" }
     ],
     "vars": {
-      "PAYMENT_MODE": "test",
+      // "off": preview addresses (…workers.dev) are public, and test mode hands out the Pro file after a simulated
+      // payment. Switch to "test" only after the preview addresses are behind Cloudflare Access.
+      "PAYMENT_MODE": "off",
       "PRICE_USD": "10",
       "PRICE_KZT": "4600",
       "LICENCE_MONTHS": "12",

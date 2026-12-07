@@ -259,20 +259,33 @@ async function cardStatus(env, invoice) {
     const j = await r.json().catch(() => null);
     if (!j || !j.transaction) return j && String(j.resultCode) === '102' ? { found: false } : null;
     const tr = j.transaction;
-    return { found: true, status: String(tr.statusName || '').toUpperCase(), amount: Number(tr.amount), id: tr.id || '', reference: tr.reference || '' };
+    return { found: true, status: String(tr.statusName || '').toUpperCase(), amount: Number(tr.amount), currency: String(tr.currency || '').toUpperCase(), id: tr.id || '', reference: tr.reference || '' };
   } catch (e) { console.error('epay status', e && e.message); return null; }
 }
-const CARD_PAID = { CHARGE: 1, AUTH: 1 };
+// Bank statuses that mean the money was taken. AUTH is only a hold on the card: on a two-step terminal it is not money
+// received until the seller charges it, so it counts only when EPAY_PAID_ON_AUTH is "on" (a one-step terminal that
+// reports AUTH; ask Halyk which status the terminal ends in before switching it on).
+const cardPaid = (env, status) => status === 'CHARGE' || (status === 'AUTH' && env.EPAY_PAID_ON_AUTH === 'on');
+// In live mode a card payment is accepted only when the bank's own status check confirms it. The notification alone is
+// not enough (it is believed on the invoice secret only); if the status cannot be read, the order waits and the order
+// page asks again. EPAY_REQUIRE_STATUS: "on" forces this in test mode too, "off" lifts it (tests only).
+const needStatus = env => env.EPAY_REQUIRE_STATUS === 'on' || (mode(env) === 'live' && env.EPAY_REQUIRE_STATUS !== 'off');
+const CURRENCY = 'KZT';
 // mark the order paid by card. The bank's own status decides when it can be read; otherwise the secret of the invoice does.
 async function cardSettle(env, inv, claim) {
   const o = await env.DB.prepare(`SELECT * FROM orders WHERE id=?1`).bind(inv.order_id).first();
   if (!o) return 'no order';
   const now = iso(new Date()), st = await cardStatus(env, inv.invoice);
-  if (st && st.found && (!CARD_PAID[st.status] || Math.round(st.amount * 100) !== o.amount_kzt * 100)) {
+  if (st && st.found && (!cardPaid(env, st.status) || Math.round(st.amount * 100) !== o.amount_kzt * 100 || (st.currency && st.currency !== CURRENCY))) {
     await env.DB.prepare(`UPDATE card_invoices SET bank_status=?2, note='bank status does not confirm the payment', updated_at=?3 WHERE invoice=?1`).bind(inv.invoice, st.status + ' ' + st.amount, now).run();
     return 'not confirmed';
   }
   if (!(st && st.found) && !claim) return 'unknown';                 // no notification and the bank gave no answer: keep waiting
+  if (!(st && st.found) && needStatus(env)) {                         // live: a notification without the bank's confirmation is not paid
+    await env.DB.prepare(`UPDATE card_invoices SET note='notification received, waiting for the bank status', updated_at=?2 WHERE invoice=?1`).bind(inv.invoice, now).run();
+    return 'waiting for bank status';
+  }
+  if (claim && claim.currency && String(claim.currency).toUpperCase() !== CURRENCY) return 'wrong currency';
   if (claim && Math.round(Number(claim.amount) * 100) !== o.amount_kzt * 100) return 'wrong amount';
   const ref = (st && st.reference) || (claim && claim.reference) || '', eid = (st && st.id) || (claim && claim.id) || '', bank = st && st.found ? st.status : 'POSTLINK';
   if (o.status === 'paid') { // paid already: by this invoice (a repeated notification) or by another payment (to be refunded by the seller)
@@ -299,7 +312,7 @@ async function epayPostlink(req, env) {
     await env.DB.prepare(`UPDATE card_invoices SET status=CASE WHEN status='open' THEN 'failed' ELSE status END, note=?2, updated_at=?3 WHERE invoice=?1`).bind(invoice, String(b.reason || '').slice(0, 200) + ' (' + (b.reasonCode ?? '') + ')', iso(new Date())).run();
     return json({ ok: true });
   }
-  const r = await cardSettle(env, inv, { amount: b.amount, reference: b.reference, id: b.id });
+  const r = await cardSettle(env, inv, { amount: b.amount, currency: b.currency, reference: b.reference, id: b.id });
   return json({ ok: true, result: r });
 }
 // the customer is back from the bank's page, or pressed "check now": ask the bank about the invoices that are still open

@@ -39,3 +39,12 @@ by `POST /api/orders/<id>/card-check`, which the order page calls after the cust
 - Test mode uses the test merchant published in Halyk's documentation. Live needs `EPAY_CLIENT_ID`, `EPAY_TERMINAL_ID` and the secret `EPAY_CLIENT_SECRET`.
 - Either payment method alone is enough to open the checkout in live mode.
 - `tests/mock_epay.py` plays the bank in local tests, because the real test servers cannot be reached from the build sandbox.
+- A card payment counts only with the bank status `CHARGE`, in tenge, for the order amount. `AUTH` (an amount held on
+  the card) counts only with `EPAY_PAID_ON_AUTH` = `on`; ask Halyk which status the terminal ends in before using it.
+- In live mode the bank's own status check must confirm the payment; a notification alone (believed on the invoice
+  secret only) leaves the order waiting, and the order page's check settles it when the bank answers.
+  `EPAY_REQUIRE_STATUS` = `on` applies the same rule in test mode (used by `tests/payments_test.py`).
+- Preview deployments run with `PAYMENT_MODE` = `off`: their …workers.dev addresses are public, and test mode would hand
+  out the Pro file after a simulated payment. Put the preview addresses behind Cloudflare Access before switching a
+  preview to `test`.
+- `tests/payments_test.py`: 11 checks of these rules against the mock bank (start line in the file).
