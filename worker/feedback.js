@@ -10,7 +10,8 @@
 export const CATEGORIES = { problem: 'Report a problem', idea: 'Suggest an improvement', other: 'Other' };
 export const SOURCES = { website: 'Website', editor: 'UI-CAD editor' };
 export const STATUSES = ['New', 'In progress', 'Closed'];
-const MAX_MESSAGE = 4000, MAX_EMAIL = 120, MAX_VERSION = 60, MAX_BODY = 16000;
+const MAX_MESSAGE = 4000, MAX_EMAIL = 120, MAX_VERSION = 60;
+const MAX_BODY = 32000;         // bytes of the whole request; 4000 characters of any script plus the other fields fit
 const HOURLY_CAP = 60;          // all visitors together; protects the table from a flood
 const PER_VISITOR = 6, PER_VISITOR_MS = 10 * 60e3;  // counted in memory only, never stored
 const EDIT_WINDOW_MS = 60 * 60e3; // a retry may still correct its own text for this long
@@ -23,7 +24,8 @@ const SCHEMA = [
 let schemaReady = null;
 const ready = env => schemaReady || (schemaReady = env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))).catch(e => { schemaReady = null; throw e; }));
 
-export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex',
+  'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cross-origin-resource-policy': 'same-origin' } });
 const err = (status, message) => json({ error: message }, status);
 const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function sha256(text) {
@@ -32,12 +34,36 @@ async function sha256(text) {
 }
 const clean = s => String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
 
+// Reads a request body, but never more than `max` bytes: null when it is longer. The declared length is checked first,
+// so an oversized upload is refused without being read into memory.
+async function readCapped(req, max) {
+  if (Number(req.headers.get('content-length') || 0) > max) return null;
+  if (!req.body) return '';
+  const reader = req.body.getReader(), parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    n += value.byteLength; if (n > max) { try { await reader.cancel(); } catch (e) {} return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return new TextDecoder().decode(all);
+}
+
+// Cloudflare's rate limiter (bindings in wrangler.jsonc). It counts per visitor address at the edge, across all instances
+// of this Worker; the address is the key of a counter that lives for a minute and is stored nowhere by this site.
+// Without the binding (an old configuration) the answer is "not limited".
+async function overLimit(limiter, key) {
+  if (!limiter || !key) return false;
+  try { return !(await limiter.limit({ key })).success; } catch (e) { return false; }
+}
+
 const recent = new Map(); // visitor address -> times of the last submissions, in this Worker instance's memory only
-function tooFast(req) {
+async function tooFast(req, env) {
   const who = req.headers.get('cf-connecting-ip') || '', now = Date.now();
   if (!who) return false;
   const t = (recent.get(who) || []).filter(x => now - x < PER_VISITOR_MS);
   if (t.length >= PER_VISITOR) { recent.set(who, t); return true; }
+  if (await overLimit(env.FB_RATE, 'fb:' + who)) return true; // another instance of the Worker may hold this visitor's earlier submissions
   t.push(now); recent.set(who, t);
   if (recent.size > 2000) for (const [k, v] of recent) if (!v.some(x => now - x < PER_VISITOR_MS)) recent.delete(k);
   return false;
@@ -47,8 +73,8 @@ async function submit(req, env, url) {
   const origin = req.headers.get('origin');
   if (origin && origin !== url.origin) return err(403, 'This form can only be sent from uiproject.kz.');
   if (!/^application\/json\b/i.test(req.headers.get('content-type') || '')) return err(415, 'The form could not be read.');
-  let text; try { text = await req.text(); } catch (e) { return err(400, 'The form could not be read.'); }
-  if (text.length > MAX_BODY) return err(413, 'The message is too long. Please shorten it to ' + MAX_MESSAGE + ' characters.');
+  let text; try { text = await readCapped(req, MAX_BODY); } catch (e) { return err(400, 'The form could not be read.'); }
+  if (text === null) return err(413, 'The message is too long. Please shorten it to ' + MAX_MESSAGE + ' characters.');
   let b; try { b = JSON.parse(text); } catch (e) { return err(400, 'The form could not be read.'); }
   if (!b || typeof b !== 'object') return err(400, 'The form could not be read.');
 
@@ -69,7 +95,7 @@ async function submit(req, env, url) {
   const now = new Date(), nowIso = now.toISOString();
   const seen = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM feedback WHERE created_at > ?1) AS n, (SELECT COUNT(*) FROM feedback WHERE id = ?2) AS have`)
     .bind(new Date(now - 3600e3).toISOString(), id).first();
-  if (!seen.have && (seen.n >= HOURLY_CAP || tooFast(req))) return err(429, 'Too many messages are arriving right now. Please try again in a few minutes.');
+  if (!seen.have && (seen.n >= HOURLY_CAP || await tooFast(req, env))) return err(429, 'Too many messages are arriving right now. Please try again in a few minutes.');
 
   // One record per form: a retry or a double click with the same id never adds a second row.
   // While the record is still new, a retry may replace its text (the visitor corrected it after a failed attempt).
@@ -105,7 +131,7 @@ async function list(env, url) {
 }
 
 async function setStatus(req, env, id) {
-  let b; try { b = await req.json(); } catch (e) { return err(400, 'The request could not be read.'); }
+  let b; try { const t = await readCapped(req, 1000); b = t === null ? null : JSON.parse(t); } catch (e) { return err(400, 'The request could not be read.'); }
   const status = b && b.status;
   if (!STATUSES.includes(status)) return err(400, 'Unknown status.');
   const r = await env.DB.prepare(`UPDATE feedback SET status = ?1, updated_at = ?2 WHERE id = ?3`).bind(status, new Date().toISOString(), id).run();
@@ -123,6 +149,8 @@ export async function handleFeedback(req, env, url) {
   const p = url.pathname.replace(/\/+$/, ''), m = req.method;
   if (p === '/api/feedback') return m === 'POST' ? submit(req, env, url) : err(405, 'Use the feedback form.');
   if (!p.startsWith('/api/feedback/admin/')) return err(404, 'Not found.');
+  // staff requests, with a right or a wrong key: at most 60 a minute from one address, so key guessing cannot load the database
+  if (await overLimit(env.ADMIN_RATE, 'adm:' + (req.headers.get('cf-connecting-ip') || ''))) return err(429, 'Too many requests. Wait a minute and try again.');
   const who = await staff(req, env);
   if (!who) return err(401, 'The access key is not valid.');
   if (p === '/api/feedback/admin/items' && m === 'GET') return list(env, url);

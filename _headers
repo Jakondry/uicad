@@ -1,0 +1,28 @@
+# Written by tools/make_headers.py - do not edit by hand; run the script again after a page or the editor changes.
+# Cloudflare applies these to static pages. Answers of /api/* get their headers in worker/feedback.js.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), display-capture=(), browsing-topics=()
+  Strict-Transport-Security: max-age=15552000
+  Content-Security-Policy-Report-Only: default-src 'none'; script-src 'self' 'sha256-PtdI6/36DhPdMEgjNWV5ExIEqFovVcjUHPeOyApfBhs=' 'sha256-WJXwlcajIsNpryBoxXbdRYU5iZC/qkOy/9d3Q88mLOg=' 'sha256-T44z75ZyMj78U8Qeskw/EKVlKsHtVbJhUpTgATn/EgA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+
+/cad/app/*
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  ! Content-Security-Policy-Report-Only
+  Content-Security-Policy-Report-Only: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-eYJzF7OhFswai8Tl658dNjsXtDz73hkHiLhezuYLG8Y=' 'sha256-CEsm+5i8p9+Wg4b5mOxvCcfKc/so7Lwcu+YKe9IL+Yw='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+
+/cad/app/
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/admin/*
+  ! Cache-Control
+  Cache-Control: no-store, no-transform
+  X-Robots-Tag: noindex, nofollow
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer

@@ -12,7 +12,14 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "uicad-orders", "database_id": "9e4bd254-a02a-4ff7-a4d4-6625814f09f1" }
   ],
-  "observability": { "enabled": true },
+  // Per-visitor limits for the feedback API, counted by Cloudflare at the edge (worker/feedback.js: overLimit).
+  "ratelimits": [
+    { "name": "FB_RATE", "namespace_id": "2101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "ADMIN_RATE", "namespace_id": "2102", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Errors the Worker logs itself are kept (console.error). The automatic log of every request (address, headers) is off:
+  // the privacy text says no address or browser details are stored with feedback.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   // Preview deployments of branches use their own database, so tests never reach the real feedback table.
   "previews": {
     "d1_databases": [
