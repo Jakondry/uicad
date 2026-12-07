@@ -1,6 +1,10 @@
 {
   // uiproject.kz: static site + the feedback API (/api/feedback). Every other page is served as a plain file.
   "name": "uicad",
+  // The site answers on uiproject.kz and www.uiproject.kz only (custom domains, set in the Cloudflare dashboard).
+  // No workers.dev address and no public preview addresses of branches. See "Preview addresses" in README.md.
+  "workers_dev": false,
+  "preview_urls": false,
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
