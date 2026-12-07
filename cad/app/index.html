@@ -296,7 +296,7 @@ body.touch .tbar:not([data-k=""]){display:flex}
       <table>
         <tr><td>F3 F7 F8 F9</td><td>Object snap, grid, ortho, grid snap</td></tr>
         <tr><td>Del</td><td>Erase selection</td></tr>
-        <tr><td>Ctrl+Z / Y</td><td>Undo, redo</td></tr>
+        <tr><td>Ctrl+Z / Y</td><td>Undo, redo. During a command, undo takes back its last point or step</td></tr>
         <tr><td>F1 or ?</td><td>The full list of keyboard shortcuts</td></tr>
       </table>
       <h4>Editing</h4>
@@ -342,7 +342,7 @@ body.touch .tbar:not([data-k=""]){display:flex}
       </table>
       <h4>Edit</h4>
       <table>
-        <tr><td>Ctrl+Z</td><td>Undo</td></tr>
+        <tr><td>Ctrl+Z</td><td>Undo. During a command it takes back the last point or step of that command; with nothing left to take back it stops the command</td></tr>
         <tr><td>Ctrl+Y</td><td>Redo (also Ctrl+Shift+Z)</td></tr>
         <tr><td>Ctrl+C</td><td>Copy the selection</td></tr>
         <tr><td>Ctrl+X</td><td>Cut the selection</td></tr>
@@ -1624,11 +1624,26 @@ function restore(h){
   if(sp<0){S.ents=S.model;S.gridStep=S.mset.gridStep;S.txtH=S.mset.txtH;}else{const L=S.layouts[sp];S.ents=L.ents;S.gridStep=L.gridStep;S.txtH=L.txtH;}
   applyDoc();if(keep&&sp<0)zoomExtents();}
 function commit(){
-  S.weight=docWeight();S.rev++;hist.splice(hi+1);hist.push(snapNow());const cap=S.weight>50000?12:60;while(hist.length>cap)hist.shift();hi=hist.length-1;
+  S.weight=docWeight();S.rev++;hist.splice(hi+1);hist.push(snapNow());const cap=S.weight>50000?12:60;while(hist.length>cap)hist.shift();hi=hist.length-1;hist[hi].by=T;   /* the running command that made this step, for undoStep */
   renderProps();syncName();
 }
 function undo(){exitVp(true);if(hi>0){hi--;restore(hist[hi]);return true;}log('Nothing to undo.');return false;}
 function redo(){exitVp(true);if(hi<hist.length-1){hi++;restore(hist[hi]);}else log('Nothing to redo.');}
+/* Undo while a command is running takes back the last step of that command and leaves the rest of the drawing alone:
+   the last point of a polyline, the last segment of a line, the last copy, a picked object. With nothing left to take
+   back it stops the command; only the next Undo goes on to the history of the drawing. */
+function undoStep(){
+  const t=T;if(!t||t.name==='pan')return undo();
+  let did=true;
+  if(t.ent)t.ent=null;else if(t.e1)t.e1=null;                               /* an object picked for an offset, a fillet or a radius dimension */
+  else if(!t.selecting&&t.def.opt&&t.def.opt(t,'U')){}                      /* line and polyline: the same as typing U */
+  else if(hi>0&&hist[hi].by===t){const sel=new Set(S.sel);undo();T=t;       /* a finished step of this command: a copy, a point, a trim */
+    for(const e of S.ents)if(sel.has(e.id))S.sel.add(e.id);renderProps();}  /* the objects the command works on stay selected */
+  else if(t.pts.length){t.pts.pop();t.text=false;}                          /* a point given so far */
+  else did=false;
+  if(did){cursor.snap=null;refreshPrompt();recalcPt();req();return true;}
+  endTool();log('Command stopped. Nothing in the drawing was changed. Undo once more takes back the last change.');return false;
+}
 function setDoc(d,msg){load(d);commit();zoomExtents();if(msg)log(msg,'res');}
 /* show the model (-1) or one of the sheets */
 function setSpace(i){
@@ -2452,7 +2467,7 @@ const TOOLS={
   keys:{instant(){togglePop('keys');}},
   pan:{prompt:()=>'Pan: drag the drawing  [Esc to stop]'},
   erase:{instant(){if(!S.sel.size){log('Select the objects first, then press Delete or type E.');return;}const n=S.sel.size;S.ents=S.ents.filter(e=>!S.sel.has(e.id));S.sel.clear();commit();log('Erased '+n+(n===1?' object.':' objects.'));}},
-  zoomext:{instant:zoomExtents},undo:{instant:undo},redo:{instant:redo},save:{instant(){save();}},saveas:{instant(){saveAs();}},
+  zoomext:{instant:zoomExtents},undo:{instant(){undoStep();}},redo:{instant:redo},save:{instant(){save();}},saveas:{instant(){saveAs();}},
 };
 const ALIAS={L:'line',LINE:'line',PL:'pline',PLINE:'pline',REC:'rect',RECTANG:'rect',RECTANGLE:'rect',C:'circle',CIRCLE:'circle',A:'arc',ARC:'arc',PO:'point',POINT:'point',
   T:'text',DT:'text',TEXT:'text',H:'hatch',BH:'hatch',HATCH:'hatch',DLI:'dimlin',DIMLINEAR:'dimlin',DIM:'dimlin',DAL:'dimali',DIMALIGNED:'dimali',DRA:'dimrad',DIMRADIUS:'dimrad',DDI:'dimdia',DIMDIAMETER:'dimdia',
@@ -2691,7 +2706,7 @@ $('tbDone').onclick=()=>{if(T)toolEnter();else exitVp();req();};
 $('tbCancel').onclick=()=>escapeAll();
 $('tbErase').onclick=()=>TOOLS.erase.instant();
 $('tfFit').onclick=()=>zoomExtents();
-$('tfUndo').onclick=()=>undo();
+$('tfUndo').onclick=()=>undoStep();
 {const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
   if(coarse)document.body.classList.add('touch');
   /* the buttons follow the hand: a finger brings them, a mouse takes them away */
@@ -2785,7 +2800,7 @@ window.addEventListener('keydown',ev=>{
     
     if(k==='n'){ev.preventDefault();newDrawing();return;}
     if(field||typing)return;
-    if(k==='z'){ev.preventDefault();ev.shiftKey?redo():undo();}
+    if(k==='z'){ev.preventDefault();ev.shiftKey?redo():undoStep();}
     else if(k==='y'){ev.preventDefault();redo();}
     else if(k==='a'){ev.preventDefault();selectAll();}
     return;                                    /* Ctrl+C, Ctrl+X and Ctrl+V arrive as clipboard events */
@@ -3159,7 +3174,7 @@ function showImp(){
   closePops();$('impDlg').hidden=false;
 }
 $('impMore').onclick=showImp;$('impClose').onclick=()=>{if(S.imp)S.imp.hide=true;renderImp();};$('impDlgClose').onclick=closePops;
-$('bUndo').onclick=undo;$('bRedo').onclick=redo;$('bExt').onclick=zoomExtents;
+$('bUndo').onclick=()=>undoStep();$('bRedo').onclick=redo;$('bExt').onclick=zoomExtents;
 $('bHelp').onclick=()=>togglePop('help');$('bKeys').onclick=()=>togglePop('keys');
 $('helpClose').onclick=$('keysClose').onclick=closePops;
 $('panelBtn').onclick=()=>$('side').classList.toggle('open');
@@ -3300,6 +3315,6 @@ $('tabs').addEventListener('click',ev=>{
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(invalidate);
 })();
 </script>
-<script src="../../feedback.js" data-source="editor" data-version="Online 2026-12-06 (6fc048ca)" data-after="#bHelp" defer></script>
+<script src="../../feedback.js" data-source="editor" data-version="Online 2026-12-07 (ea12b31c)" data-after="#bHelp" defer></script>
 </body>
 </html>
