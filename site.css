@@ -197,3 +197,11 @@ a.tname:hover{color:var(--accent)}
   .pv-svg{width:122%}
   .pv::after{width:5%}
 }
+
+/* ---------- Send feedback: footer link, form page (feedback/), private table (admin/feedback/) ---------- */
+footer .fb-link{margin-top:10px}
+footer .fb-link a{font-weight:500}
+.fb-page{padding-top:24px;padding-bottom:8px}
+.fb-card{max-width:600px;padding:26px;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+.fb-card h1{font-size:24px;max-width:none;margin-bottom:10px}
+@media (max-width:520px){.fb-card{padding:18px}}
