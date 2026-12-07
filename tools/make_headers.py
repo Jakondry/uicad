@@ -39,6 +39,7 @@ def hashes(*pages):
 
 
 site = hashes('index.html', 'cad/index.html', 'cad/about.html', 'feedback/index.html', 'admin/feedback/index.html')
+admin = hashes('admin/feedback/index.html')
 editor = hashes('cad/app/index.html')
 if len(editor) != 2: sys.exit(f'cad/app/index.html: expected 2 inline scripts (core and application), found {len(editor)}')
 
@@ -48,6 +49,12 @@ site_csp = ("default-src 'none'; script-src 'self' " + ' '.join(site) + "; style
 # from its own code (blob:). No other host for anything. Pictures are drawn on the canvas from files the user picked.
 editor_csp = ("default-src 'none'; script-src 'self' 'wasm-unsafe-eval' " + ' '.join(editor) + "; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
               "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
+
+# The private feedback table holds the owner's access key, so its policy is enforced in both modes: only its own
+# script runs, it talks only to this site, and nothing may frame it. A script added by anyone else (an injected
+# analytics beacon included) is blocked there.
+admin_csp = ("default-src 'none'; script-src " + ' '.join(admin) + "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+             "connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
 
 text = f"""# Written by tools/make_headers.py - do not edit by hand; run the script again after a page or the editor changes.
 # Cloudflare applies these to static pages. Answers of /api/* get their headers in worker/feedback.js.
@@ -77,6 +84,9 @@ text = f"""# Written by tools/make_headers.py - do not edit by hand; run the scr
   X-Robots-Tag: noindex, nofollow
   ! Referrer-Policy
   Referrer-Policy: no-referrer
+  ! Content-Security-Policy-Report-Only
+  ! Content-Security-Policy
+  Content-Security-Policy: {admin_csp}
 """
 (root / '_headers').write_text(text, encoding='utf-8', newline='')
 print(f'_headers written ({CSP}): {len(site)} script hash(es) for the site pages, {len(editor)} for the editor')

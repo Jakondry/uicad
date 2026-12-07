@@ -545,8 +545,11 @@ with sync_playwright() as pw:
             for path in ('/', '/cad/', '/cad/app/', '/feedback/', '/admin/feedback/'):
                 h = api.get(W + path).headers
                 need = {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'cross-origin-opener-policy': 'same-origin'}
-                check('%s: nosniff, frame DENY, opener policy, referrer policy, permissions policy, report-only CSP' % path,
-                      all(h.get(k) == v for k, v in need.items()) and 'referrer-policy' in h and 'permissions-policy' in h and "frame-ancestors 'none'" in h.get('content-security-policy-report-only', '') and ', ' not in h.get('content-security-policy-report-only', '').replace("', '", ''), {k: h.get(k) for k in list(need) + ['content-security-policy-report-only']})
+                # the private table's policy is enforced (it holds the access key); the other pages report only
+                which = 'content-security-policy' if path.startswith('/admin/') else 'content-security-policy-report-only'
+                other = 'content-security-policy-report-only' if path.startswith('/admin/') else 'content-security-policy'
+                check('%s: nosniff, frame DENY, opener policy, referrer policy, permissions policy, %s' % (path, 'enforced CSP' if path.startswith('/admin/') else 'report-only CSP'),
+                      all(h.get(k) == v for k, v in need.items()) and 'referrer-policy' in h and 'permissions-policy' in h and "frame-ancestors 'none'" in h.get(which, '') and other not in h and ', ' not in h.get(which, '').replace("', '", ''), {k: h.get(k) for k in list(need) + [which, other]})
             h = api.get(W + '/cad/app/').headers
             check('/cad/app/: the policy allows no other host, names the two inline scripts by hash, and sends no referrer', "default-src 'none'" in h['content-security-policy-report-only'] and h['content-security-policy-report-only'].count("'sha256-") == 2 and 'http' not in h['content-security-policy-report-only'] and h.get('referrer-policy') == 'no-referrer', h.get('content-security-policy-report-only'))
             check('/cad/app/ is sent with no-transform, so Cloudflare does not add its analytics script to the editor page', 'no-transform' in h.get('cache-control', ''), h.get('cache-control'))

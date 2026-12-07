@@ -223,7 +223,7 @@ with sync_playwright() as p:
     ad.select_option('#fCat', 'Suggest an improvement'); ad.wait_for_timeout(500)
     check('filter by category', ad.locator('#rows tr').count() == 1 and 'Idea from the website' in ad.inner_text('#rows'))
     ad.select_option('#fCat', ''); ad.wait_for_timeout(400)
-    row = ad.locator('#rows tr', has_text='Editor test'); row.locator('select').select_option('In progress'); ad.wait_for_function("[...document.querySelectorAll('#rows .saved')].some(s=>s.textContent==='Saved')")
+    row = ad.locator('#rows tr', has_text='Editor test'); row.locator('select').select_option('In progress'); ad.locator('#rows .saved', has_text='Saved').first.wait_for()  # no eval: the private table's policy forbids it
     check('status change saved in the database', [r['status'] for r in rows() if r['source'] == 'UI-CAD editor'] == ['In progress'])
     ad.select_option('#fStatus', 'In progress'); ad.wait_for_timeout(500)
     check('filter by status: In progress', ad.locator('#rows tr').count() == 1 and 'Editor test' in ad.inner_text('#rows'))

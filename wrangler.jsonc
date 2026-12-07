@@ -15,8 +15,13 @@
   // Per-visitor limits for the feedback API, counted by Cloudflare at the edge (worker/feedback.js: overLimit).
   "ratelimits": [
     { "name": "FB_RATE", "namespace_id": "2101", "simple": { "limit": 10, "period": 60 } },
-    { "name": "ADMIN_RATE", "namespace_id": "2102", "simple": { "limit": 60, "period": 60 } }
+    { "name": "ADMIN_RATE", "namespace_id": "2102", "simple": { "limit": 60, "period": 60 } },
+    // every readable form, retries of a saved form included, before the database is touched
+    { "name": "FB_BURST", "namespace_id": "2103", "simple": { "limit": 20, "period": 60 } }
   ],
+  // Runs before every deploy and preview upload. The build stops when a file outside tools/publish-allowlist.txt
+  // would be published, or when a published file carries a source map, a private key or Pro-only code.
+  "build": { "command": "node tools/check_publish.mjs" },
   // Errors the Worker logs itself are kept (console.error). The automatic log of every request (address, headers) is off:
   // the privacy text says no address or browser details are stored with feedback.
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },

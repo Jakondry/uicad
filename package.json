@@ -1,0 +1,8 @@
+{
+  "name": "uiproject-site",
+  "private": true,
+  "description": "uiproject.kz: static site and the feedback Worker. The only dependency is the deploy tool, pinned.",
+  "devDependencies": {
+    "wrangler": "4.171.1"
+  }
+}

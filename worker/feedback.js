@@ -57,9 +57,20 @@ async function overLimit(limiter, key) {
   try { return !(await limiter.limit({ key })).success; } catch (e) { return false; }
 }
 
-const recent = new Map(); // visitor address -> times of the last submissions, in this Worker instance's memory only
+// The sender's network, used only as the key of a counter: an IPv4 address, or the first half (/64) of an IPv6 address,
+// because one subscriber usually holds a whole /64 and could otherwise use a new address for every request.
+export function network(req) {
+  const ip = (req.headers.get('cf-connecting-ip') || '').trim().toLowerCase();
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head, tail] = ip.split('::');
+  const a = head ? head.split(':') : [], b = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return groups.slice(0, 4).map(g => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+const recent = new Map(); // network -> times of the last new submissions, in this Worker instance's memory only
 async function tooFast(req, env) {
-  const who = req.headers.get('cf-connecting-ip') || '', now = Date.now();
+  const who = network(req), now = Date.now();
   if (!who) return false;
   const t = (recent.get(who) || []).filter(x => now - x < PER_VISITOR_MS);
   if (t.length >= PER_VISITOR) { recent.set(who, t); return true; }
@@ -90,6 +101,10 @@ async function submit(req, env, url) {
   if (email && (email.length > MAX_EMAIL || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return err(400, 'The email address looks wrong. Correct it, or leave the field empty.');
   const version = clean(b.version).replace(/\s+/g, ' ').trim().slice(0, MAX_VERSION);
   if (b.hp) return json({ ok: true }); // a field people cannot see was filled in: an automatic sender. Nothing is saved.
+
+  // A readable form reaches the database from here on. Count it first, retries and corrections of a saved form included,
+  // so that rewriting one record over and over cannot use up the database either (FB_BURST: 20 a minute per network).
+  if (await overLimit(env.FB_BURST, 'form:' + network(req))) return err(429, 'Too many messages are arriving right now. Please try again in a few minutes.');
 
   await ready(env);
   const now = new Date(), nowIso = now.toISOString();
@@ -150,9 +165,9 @@ export async function handleFeedback(req, env, url) {
   if (p === '/api/feedback') return m === 'POST' ? submit(req, env, url) : err(405, 'Use the feedback form.');
   if (!p.startsWith('/api/feedback/admin/')) return err(404, 'Not found.');
   // staff requests, with a right or a wrong key: at most 60 a minute from one address, so key guessing cannot load the database
-  if (await overLimit(env.ADMIN_RATE, 'adm:' + (req.headers.get('cf-connecting-ip') || ''))) return err(429, 'Too many requests. Wait a minute and try again.');
+  if (await overLimit(env.ADMIN_RATE, 'adm:' + network(req))) return err(429, 'Too many requests. Wait a minute and try again.');
   const who = await staff(req, env);
-  if (!who) return err(401, 'The access key is not valid.');
+  if (!who) { console.warn('feedback table: request with a missing or wrong access key'); return err(401, 'The access key is not valid.'); }
   if (p === '/api/feedback/admin/items' && m === 'GET') return list(env, url);
   const it = /^\/api\/feedback\/admin\/items\/([0-9a-f-]{36})$/.exec(p);
   if (it && m === 'POST') return setStatus(req, env, it[1]);
