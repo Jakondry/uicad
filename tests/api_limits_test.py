@@ -49,9 +49,9 @@ check('configuration, server code, tests, source maps and Pro files are not serv
 # --- 2. headers
 for path in ['/', '/cad/', '/cad/app/', '/feedback/', '/feedback.js']:
     h = req(path)[1]
-    check('headers on %s' % path, h.get('x-content-type-options') == 'nosniff' and h.get('x-frame-options') == 'SAMEORIGIN' and h.get('referrer-policy') == 'strict-origin-when-cross-origin' and 'camera=()' in h.get('permissions-policy', ''), h)
+    check('headers on %s' % path, h.get('x-content-type-options') == 'nosniff' and h.get('x-frame-options') == 'DENY' and h.get('referrer-policy') == ('no-referrer' if path.startswith('/cad/app/') else 'strict-origin-when-cross-origin') and 'camera=()' in h.get('permissions-policy', ''), h)
 h = req('/admin/feedback/')[1]; csp = h.get('content-security-policy', '')
-check('private table: no-store, noindex, policy without inline or remote scripts', h.get('cache-control') == 'no-store' and 'noindex' in h.get('x-robots-tag', '') and "default-src 'none'" in csp and "frame-ancestors 'none'" in csp and "script-src 'sha256-" in csp and 'unsafe-inline' not in csp.split('style-src')[0], h)
+check('private table: no-store, noindex, policy without inline or remote scripts', 'no-store' in h.get('cache-control', '') and 'noindex' in h.get('x-robots-tag', '') and "default-src 'none'" in csp and "frame-ancestors 'none'" in csp and "script-src 'sha256-" in csp and 'unsafe-inline' not in csp.split('style-src')[0], h)
 check('security.txt is served', req('/.well-known/security.txt')[0] == 200)
 
 # --- 3. the Worker sends nothing out: no outbound request, no mail binding

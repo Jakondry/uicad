@@ -27,12 +27,26 @@ const SCHEMA = [
 let schemaReady = null;
 const ready = env => schemaReady || (schemaReady = env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))).catch(e => { schemaReady = null; throw e; }));
 
-export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex',
+  'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cross-origin-resource-policy': 'same-origin' } });
 const err = (status, message) => json({ error: message }, status);
 const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function sha256(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// Reads a request body, but never more than `max` bytes: null when it is longer. Content-Length is checked by the
+// caller; this also stops a body sent without it (chunked), which would otherwise be read whole into memory.
+async function readCapped(req, max) {
+  if (!req.body) return '';
+  const reader = req.body.getReader(), parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    n += value.byteLength; if (n > max) { try { await reader.cancel(); } catch (e) {} return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return new TextDecoder().decode(all);
 }
 const clean = s => String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
 
@@ -68,8 +82,8 @@ async function submit(req, env, url) {
   if (origin && origin !== url.origin) return err(403, 'This form can only be sent from uiproject.kz.');
   if (!/^application\/json\b/i.test(req.headers.get('content-type') || '')) return err(415, 'The form could not be read.');
   if (+(req.headers.get('content-length') || 0) > MAX_BYTES) return err(413, 'The message is too long. Please shorten it to ' + MAX_MESSAGE + ' characters.');
-  let text; try { text = await req.text(); } catch (e) { return err(400, 'The form could not be read.'); }
-  if (text.length > MAX_BODY) return err(413, 'The message is too long. Please shorten it to ' + MAX_MESSAGE + ' characters.');
+  let text; try { text = await readCapped(req, MAX_BYTES); } catch (e) { return err(400, 'The form could not be read.'); }
+  if (text === null || text.length > MAX_BODY) return err(413, 'The message is too long. Please shorten it to ' + MAX_MESSAGE + ' characters.');
   let b; try { b = JSON.parse(text); } catch (e) { return err(400, 'The form could not be read.'); }
   if (!b || typeof b !== 'object') return err(400, 'The form could not be read.');
 
@@ -130,7 +144,7 @@ async function list(env, url) {
 }
 
 async function setStatus(req, env, id) {
-  let b; try { b = await req.json(); } catch (e) { return err(400, 'The request could not be read.'); }
+  let b; try { const t = await readCapped(req, 1000); b = t === null ? null : JSON.parse(t); } catch (e) { return err(400, 'The request could not be read.'); }
   const status = b && b.status;
   if (!STATUSES.includes(status)) return err(400, 'Unknown status.');
   const r = await env.DB.prepare(`UPDATE feedback SET status = ?1, updated_at = ?2 WHERE id = ?3`).bind(status, new Date().toISOString(), id).run();

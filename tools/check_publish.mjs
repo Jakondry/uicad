@@ -7,7 +7,8 @@
 //   1. a file would be published that tools/publish-allowlist.txt does not name, or a required file is missing;
 //   2. a published file carries a source map, a private key, a licence file or an environment file;
 //   3. the free editor (cad/app/index.html) contains Pro-only code, payment code or licence code;
-//   4. the script of the private feedback table no longer matches the hash in _headers.
+//   4. the script of the private feedback table no longer matches the hash in _headers;
+//   5. any inline script of a published page is not named by its hash in _headers.
 // It reads files only. Nothing is changed and nothing is sent anywhere.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -97,6 +98,19 @@ if (existsSync(join(ROOT, ADMIN))) {
   for (const s of scripts) {
     const h = `'sha256-${createHash('sha256').update(s[1], 'utf8').digest('base64')}'`;
     if (!headers.includes(h)) fail(`The script in ${ADMIN} changed. Put ${h} into script-src on the /admin/* line of _headers.`);
+  }
+}
+
+// --- 5. every inline script of every published page is named by its hash in _headers (tools/make_headers.py writes them);
+// otherwise the page's Content-Security-Policy reports it today and would block it once enforced.
+{
+  const headers = existsSync(join(ROOT, '_headers')) ? readFileSync(join(ROOT, '_headers'), 'utf8') : '';
+  for (const f of published.filter(f => /\.html?$/i.test(f))) {
+    for (const s of readFileSync(join(ROOT, f), 'utf8').matchAll(/<script(?![^>]*\bsrc=)(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
+      if (!s[1].trim()) continue;
+      const h = `'sha256-${createHash('sha256').update(s[1], 'utf8').digest('base64')}'`;
+      if (!headers.includes(h)) fail(`An inline script in ${f} is not named in _headers. Run: python3 tools/make_headers.py`);
+    }
   }
 }
 

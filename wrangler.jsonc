@@ -21,7 +21,9 @@
   // Runs before every deploy and preview upload. The build stops when a file outside tools/publish-allowlist.txt
   // would be published, or when a published file carries a source map, a private key or Pro-only code.
   "build": { "command": "node tools/check_publish.mjs" },
-  "observability": { "enabled": true },
+  // Errors the Worker logs itself are kept (console.error / warn). The automatic log of every request (address,
+  // headers) is off: the privacy text says no address or browser details are stored with feedback.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   // Preview deployments of branches use their own database, so tests never reach the real feedback table.
   "previews": {
     "d1_databases": [
