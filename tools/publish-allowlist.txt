@@ -15,3 +15,9 @@ required  cad/app/pdf.min.js
 required  cad/app/pdf.worker.min.js
 allowed   .well-known/security.txt
 allowed   cad/app/fonts/**
+allowed   robots.txt
+allowed   sitemap.xml
+allowed   favicon.ico
+allowed   favicon.png
+allowed   favicon.svg
+allowed   apple-touch-icon.png

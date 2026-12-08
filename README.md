@@ -82,3 +82,14 @@ merged, first protect the preview addresses with Cloudflare Access in the dashbo
 Cloudflare dashboard, Workers & Pages, `uicad`, Deployments, "Rollback" on the previous version; or `git revert`
 the commit on `main` and push.
 
+
+## Search engines (8 Dec 2026)
+
+- Site name: UI Project. Product: UI-CAD Online (`/cad/`). Titles, descriptions, canonicals and JSON-LD are in the page heads.
+- `worker/routing.js` (the Worker runs first for every request): `www.uiproject.kz` and `http://` go to
+  `https://uiproject.kz` with a 301, path and query kept; old WordPress addresses (`/wp-*`, `*.php`, `/feed/`,
+  `/category/`, `/tag/`, `/author/`, `/page/N/`, `/YYYY/MM/`, `/?p=`, `/?page_id=` …) answer 410; the assets' 307 for
+  `/cad`, `/index.html`, `/cad/about.html` becomes a 301. `/cad/app/` carries `X-Robots-Tag: noindex`.
+- `sitemap.xml` lists the four public pages; `robots.txt` points to it. Add a new tool's page there.
+- Favicon: `/favicon.ico`, `/favicon.png` (512 px), `/favicon.svg`, `/apple-touch-icon.png`.
+- Test: `node tests/seo_test.mjs`.

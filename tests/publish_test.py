@@ -38,7 +38,7 @@ listed = subprocess.run(['node', 'tools/check_publish.mjs'], cwd=ROOT, capture_o
 check('publish check passes', listed.returncode == 0, listed.stderr[:300])
 files = [l.strip() for l in listed.stdout.splitlines()[1:] if l.strip()]
 codes = {f: req('/' + f)[0] for f in files}
-check('every allow-listed file is served (%d files)' % len(files), all(c in (200, 307) for c in codes.values()), codes)
+check('every allow-listed file is served (%d files)' % len(files), all(c in (200, 301, 307) for c in codes.values()), codes)
 private = ['/_headers', '/.assetsignore', '/.gitignore', '/.git/config', '/.git/HEAD', '/.dev.vars', '/wrangler.jsonc', '/README.md', '/package.json',
            '/worker/index.js', '/worker/feedback.js', '/worker/schema.sql', '/tools/check_publish.mjs', '/tools/publish-allowlist.txt', '/tools/add_feedback.py',
            '/tests/feedback_test.py', '/tests/hardening_test.py', '/tests/publish_test.py', '/tools/make_headers.py', '/tools/patch_hardening.py', '/package-lock.json', '/cad/app/index.html.map', '/cad/app/pdf.min.js.map', '/cad/download/ui-cad-offline.html',
@@ -85,7 +85,7 @@ check('an unreadable form is still answered 400 while the limit is reached (it n
 codes = [req('/api/feedback/admin/items', headers={'authorization': 'Bearer ' + 'y' * 30})[0] for i in range(64)]
 n401 = codes.count(401)
 check('staff addresses: wrong keys answered 401 up to the minute limit of 60, then 429', codes == [401] * n401 + [429] * (64 - n401) and 57 <= n401 <= 60, (n401, codes[-6:]))
-check('the form limit and the staff limit are counted separately (site pages still served)', req('/')[0] == 200 and req('/cad/app/')[0] in (200, 307))
+check('the form limit and the staff limit are counted separately (site pages still served)', req('/')[0] == 200 and req('/cad/app/')[0] in (200, 301, 307))
 sql("DELETE FROM feedback")
 
 print('\n%d of %d checks passed' % (sum(results), len(results)))
