@@ -4,8 +4,10 @@ export const CANONICAL_HOST = 'uiproject.kz';
 const OUR_HOSTS = new Set(['uiproject.kz', 'www.uiproject.kz']);
 
 // Paths and query keys that only the old WordPress site ("Проект домов") used.
-const WP_PATH = /^\/(?:wp-[a-z0-9-]+(?:\.php|\.xml)?|xmlrpc\.php|sitemap_index\.xml|[a-z_]+-sitemap\d*\.xml|feed|comments\/feed|category|tag|author|page\/\d+|\d{4}\/\d{2})(?:[/?]|$)/i;
-const WP_QUERY = ['p', 'page_id', 'cat', 'tag', 'author', 'attachment_id', 'm', 'feed', 'preview', 'post_type', 'product', 'replytocom'];
+const WP_PATH = /^\/(?:wp-[a-z0-9-]+(?:\.php|\.xml)?|xmlrpc\.php|sitemap_index\.xml|[a-z_]+-sitemap\d*\.xml|feed|comments\/feed|category|tag|author|page\/\d+|\d{4}\/\d{2}|shop|cart|checkout|my-account|product|product-category|product-tag)(?:[/?]|$)/i;
+const WP_QUERY = ['p', 'page_id', 'cat', 'tag', 'author', 'attachment_id', 'm', 'feed', 'preview', 'post_type', 'product', 'replytocom',
+  // WooCommerce shop of the old site; Google still lists /?product_cat=uncategorized and its add-to-cart links.
+  'product_cat', 'product_tag', 'add-to-cart', 'orderby', 'paged', 's'];
 
 export function route(url) {
   if (OUR_HOSTS.has(url.hostname) && (url.hostname !== CANONICAL_HOST || url.protocol !== 'https:')) {
