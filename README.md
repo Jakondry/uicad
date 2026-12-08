@@ -16,8 +16,69 @@ Static site plus one small Worker. Cloudflare builds and deploys every push to `
 ## Editor fixes made on the built file
 
 The editor source lives outside this repository. Until a fix below is in that source, run its script after copying
-a new build to `cad/app/` and before `tools/add_feedback.py`. A script does nothing when the build already has the fix.
+a new build to `cad/app/`. A script does nothing when the build already has the fix. Order, every time:
 
-- `python3 tools/patch_undo_step.py` (7 Dec 2026): Undo during a running command takes back the last step of that
+    python3 tools/patch_undo_step.py
+    python3 tools/patch_hardening.py
+    python3 tools/add_feedback.py YYYY-MM-DD      (build date)
+    python3 tools/make_headers.py                 (always last: it hashes the page scripts)
+
+- `tools/patch_undo_step.py` (7 Dec 2026): Undo during a running command takes back the last step of that
   command (the last polyline point, line segment, copy or picked object) instead of the last change of the drawing.
-- Tests: `npx wrangler dev --local --port 8787`, then `python3 tests/feedback_test.py`.
+- `tools/patch_hardening.py` (8 Dec 2026): recovery copies are offered, not shown (Restore, Start blank, Delete; a copy of
+  unsaved work is never overwritten by another drawing; "Recovery copy" button to switch them off or delete them);
+  fonts from `cad/app/fonts/` instead of Google Fonts; every drawing from outside is checked before it replaces the one
+  on screen, with size limits; text from files is always written as text; PDF.js is called with `isEvalSupported:false`
+  (CVE-2024-4367); formula-like text in CSV cells gets a leading apostrophe. The script's header lists everything.
+- `tools/make_headers.py`: writes `_headers` (security headers for static pages, Content-Security-Policy in report-only
+  mode). `--enforce` switches the policy from reporting to blocking.
+
+## Tests
+
+    npx wrangler dev --local --port 8787          (repository root, another terminal)
+    python3 tests/feedback_test.py                 the feedback form, API and private table
+    python3 tests/hardening_test.py                recovery copies, outbound requests, file import, CSV, headers
+    python3 tests/publish_test.py                  what is served, the limits of the form and of the staff addresses
+
+Limits are counted per minute and per 10 minutes, so start `wrangler dev` again before each of the three scripts.
+All use synthetic data and local addresses only. `hardening_test.py` also runs the build of commit 3d582c9 (before the
+changes) to show the earlier behaviour and to check that its recovery copies still restore.
+
+## What gets published (checked before every deploy)
+
+The site is published from the repository root, minus what `.assetsignore` hides. `tools/check_publish.mjs` runs
+before every deploy and preview upload (`build` in `wrangler.jsonc`) and stops the build when:
+
+- a file would be published that `tools/publish-allowlist.txt` does not name, or a required file is missing;
+- a published file carries a source map, a private key, a licence file or an environment file;
+- `cad/app/index.html` contains Pro-only, payment or licence code (only the `pub/` build of the editor goes there);
+- the script of the private feedback table is not named in the enforced policy for `/admin/*` in `_headers`
+  (run `python3 tools/make_headers.py`).
+
+Adding a page or a tool: add its files to `tools/publish-allowlist.txt`. Run `node tools/check_publish.mjs` by hand
+at any time; it only reads files. A failed check leaves the live site on the previous release.
+
+The deploy tool is pinned: `package.json` and `package-lock.json` name one wrangler version, so a build never picks
+up a newer one by itself. To update it: change the version in `package.json`, run `npm install --package-lock-only`,
+push to a branch and check that the Cloudflare build is green.
+
+## Limits of the feedback API
+
+Per network (an IPv4 address, or the /64 of an IPv6 address), counted by Cloudflare, nothing stored by the site:
+20 readable forms a minute, retries included (`FB_BURST`, checked before the database), 10 new messages a minute
+(`FB_RATE`), 60 requests a minute to the staff addresses (`ADMIN_RATE`). As before: 6 new messages in 10 minutes
+per network (in memory) and 60 new messages an hour for all visitors together. People in one office share one
+network: the 7th new message from the same office within 10 minutes is asked to try again a few minutes later,
+and the typed text stays in the form.
+
+## Preview addresses
+
+`workers_dev` and `preview_urls` are off in `wrangler.jsonc`: the site answers on uiproject.kz and www only.
+Branch builds still run (and run the publish check), but have no public address. To look at a branch before it is
+merged, first protect the preview addresses with Cloudflare Access in the dashboard, then set `preview_urls` to true.
+
+## Rolling back a release
+
+Cloudflare dashboard, Workers & Pages, `uicad`, Deployments, "Rollback" on the previous version; or `git revert`
+the commit on `main` and push.
+

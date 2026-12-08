@@ -15,6 +15,7 @@ assert re.match(r'^http://(127\.0\.0\.1|localhost)(:\d+)?$', B), 'local addresse
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WR = sys.argv[2] if len(sys.argv) > 2 else 'npx wrangler'
 KEY = 'local-test-key-0123456789abcdefghij'
+VER = re.search(r'data-version="([^"]+)"', (ROOT / 'cad' / 'app' / 'index.html').read_text(encoding='utf-8')).group(1)  # the build the editor reports
 results = []
 
 def check(name, ok, detail=''):
@@ -177,7 +178,7 @@ with sync_playwright() as p:
     rs = rows(); mine = [r for r in rs if r['source'] == 'UI-CAD editor']
     check('editor submission saved once', len(rs) == n0 + 1 and len(mine) == 1, rs)
     m = mine[0] if mine else {}
-    check('editor row: source, version, email, status New', m.get('app_version') == 'Online 2026-12-06 (6fc048ca)' and m.get('email') == 'tester@example.com' and m.get('status') == 'New' and m.get('category') == 'Report a problem', m)
+    check('editor row: source, version, email, status New', m.get('app_version') == VER and m.get('email') == 'tester@example.com' and m.get('status') == 'New' and m.get('category') == 'Report a problem', m)
     last = json.loads(bodies[-1])
     check('editor sends only the form fields and metadata', sorted(last.keys()) == ['category', 'email', 'hp', 'id', 'message', 'source', 'version'], list(last.keys()))
     joined = ' '.join(x or '' for x in bodies)
@@ -217,12 +218,12 @@ with sync_playwright() as p:
     n = ad.locator('#rows tr').count()
     check('table lists every submission once', n == len(rows()) == 3, n)
     txt = ad.inner_text('#rows')
-    check('table shows source, version, category, message, email', all(s in txt for s in ['Website', 'UI-CAD editor', 'version Online 2026-12-06 (6fc048ca)', 'Report a problem', 'Suggest an improvement', 'Editor test: fillet', 'tester@example.com', 'not given']), txt)
+    check('table shows source, version, category, message, email', all(s in txt for s in ['Website', 'UI-CAD editor', 'version ' + VER, 'Report a problem', 'Suggest an improvement', 'Editor test: fillet', 'tester@example.com', 'not given']), txt)
     check('counts: 3 new', 'New 3' in ad.inner_text('#counts').replace('\n', ' '), ad.inner_text('#counts'))
     ad.select_option('#fCat', 'Suggest an improvement'); ad.wait_for_timeout(500)
     check('filter by category', ad.locator('#rows tr').count() == 1 and 'Idea from the website' in ad.inner_text('#rows'))
     ad.select_option('#fCat', ''); ad.wait_for_timeout(400)
-    row = ad.locator('#rows tr', has_text='Editor test'); row.locator('select').select_option('In progress'); ad.wait_for_function("[...document.querySelectorAll('#rows .saved')].some(s=>s.textContent==='Saved')")
+    row = ad.locator('#rows tr', has_text='Editor test'); row.locator('select').select_option('In progress'); ad.locator('#rows .saved', has_text='Saved').first.wait_for()  # no eval: the private table's policy forbids it
     check('status change saved in the database', [r['status'] for r in rows() if r['source'] == 'UI-CAD editor'] == ['In progress'])
     ad.select_option('#fStatus', 'In progress'); ad.wait_for_timeout(500)
     check('filter by status: In progress', ad.locator('#rows tr').count() == 1 and 'Editor test' in ad.inner_text('#rows'))

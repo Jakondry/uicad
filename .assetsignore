@@ -12,3 +12,18 @@ worker
 tools
 tests
 README.md
+SECURITY.md
+# never published, whatever branch they arrive from (tools/check_publish.mjs also refuses them)
+editions
+_pro
+.github
+.env
+*.map
+*.bak
+*.orig
+*.zip
+*.sql
+*.lic
+*.pem
+*.key
+*.dat

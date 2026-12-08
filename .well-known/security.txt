@@ -1,0 +1,5 @@
+# uiproject.kz: how to report a security problem
+Contact: https://uiproject.kz/feedback/
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, ru, kk
+Canonical: https://uiproject.kz/.well-known/security.txt
