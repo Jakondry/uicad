@@ -4,12 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About UI-CAD</title>
+<meta name="theme-color" content="#0f151c">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
-<header class="bar">
-  <div class="crumbs"><a class="brand" href="../"><span class="mark" aria-hidden="true"></span>uiproject.kz</a><span class="sep">/</span><a class="here" href="./">UI-CAD</a></div>
-  <nav><a href="../">All tools</a></nav>
+<body class="site">
+<header class="top">
+  <div class="top-in">
+    <div class="crumbs">
+      <a class="brand" href="../">
+        <svg class="house" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L16 5 L28 16 M8 13.5 V27 H24 V13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="9" class="door"/></svg>
+        uiproject.kz
+      </a>
+      <span class="sep" aria-hidden="true">/</span><a class="here" href="./">UI-CAD</a>
+    </div>
+    <nav class="top-nav" aria-label="Site">
+      <a href="../">All tools</a><a href="./">UI-CAD</a><a class="hdr-cta" href="app/">Open editor</a>
+    </nav>
+  </div>
 </header>
 
 <main>
@@ -36,10 +47,34 @@
   </section>
 </main>
 
-<footer>
-  <p>Autodesk, AutoCAD and DWG are registered trademarks or trademarks of Autodesk, Inc. UI-CAD is an independent tool and is not affiliated with, endorsed by or sponsored by Autodesk.</p>
-  <p class="fb-link"><a href="../feedback/">Send feedback</a></p>
-  <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="foot-about">
+      <a class="brand" href=".././">
+        <svg class="house" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L16 5 L28 16 M8 13.5 V27 H24 V13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="9" class="door"/></svg>
+        uiproject.kz
+      </a>
+      <p class="story"><span lang="kk">&ldquo;Үй&rdquo;</span> is the Kazakh word for house, and UI also stands for user interface. uiproject.kz is a house for engineering tools.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <p class="foot-h">Tools</p>
+      <ul>
+        <li><a href="../cad/">UI-CAD</a></li>
+        <li><a href="../cad/about.html">About, source code and licences</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-links" aria-label="Contact">
+      <p class="foot-h">Contact</p>
+      <ul>
+        <li class="fb-link"><a href="../feedback/">Send feedback</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="foot-base">
+    <p>Autodesk, AutoCAD and DWG are registered trademarks or trademarks of Autodesk, Inc. UI-CAD is an independent tool and is not affiliated with, endorsed by or sponsored by Autodesk.</p>
+    <p>The tools on this site are provided free of charge and as they are, without warranty of any kind. Check every result before you rely on it.</p>
+    <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
+  </div>
 </footer>
 </body>
 </html>
