@@ -20,42 +20,63 @@
 <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f151c">
+<link rel="preload" href="cad/app/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="cad/app/fonts/fonts.css">
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.className='js'</script>
 </head>
-<body class="home">
-<header class="bar">
-  <a class="brand" href="./">
-    <svg class="house" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L16 5 L28 16 M8 13.5 V27 H24 V13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="9" class="door"/></svg>
-    UI Project
-  </a>
-  <nav aria-label="Site"><a href="#tools">Tools</a></nav>
+<body class="site home">
+<a class="skip" href="#tools">Skip to the tools</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./">
+      <svg class="house" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L16 5 L28 16 M8 13.5 V27 H24 V13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="9" class="door"/></svg>
+      UI Project
+    </a>
+    <nav class="top-nav" aria-label="Site"><a href="#tools">Tools</a></nav>
+  </div>
 </header>
 
 <main>
-  <section class="hero">
+  <section class="x-hero">
+    <p class="eyebrow"><span lang="kk">Үй</span> &middot; a house for engineering tools</p>
     <h1>UI Project — Engineering Tools for Your Browser</h1>
-    <p class="lead">Start with <a href="/cad/">UI-CAD Online</a>, a free 2D CAD editor for creating, editing and reviewing DWG and DXF drawings.</p>
-    <p class="lead small">Your files stay on your computer.</p>
+    <p class="x-lead">Start with <a href="/cad/">UI-CAD Online</a>, a free 2D CAD editor for creating, editing and reviewing DWG and DXF drawings.</p>
+    <p class="x-sub">Your files stay on your computer.</p>
+    <ul class="chips" aria-label="How the tools work">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4zM4 7l2-3h12l2 3M9 12h6"/></svg>Nothing to install</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5zM12 15v2"/></svg>Files never uploaded</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/></svg>Computer, tablet or phone</li>
+    </ul>
   </section>
 
-  <section id="tools" class="tools" aria-labelledby="toolsHead">
-    <h2 id="toolsHead">Tools</h2>
+  <section id="tools" class="tools x-tools" aria-labelledby="toolsHead">
+    <div class="sec-head">
+      <h2 id="toolsHead">Tools</h2>
+    </div>
     <div class="tool-list">
-      <!-- One <article class="tool"> per released tool: .tool-body (title, description, actions) and .tool-preview (a light inline picture).
+      <!-- One <article class="tool"> per released tool: .tool-body (title, description, actions) and .tool-preview (a light inline picture in a window frame).
            List a tool here only when engineers can open it today. -->
       <article class="tool" aria-labelledby="toolCad">
         <div class="tool-body">
+          <p class="tool-kind">2D CAD &middot; DWG and DXF</p>
           <h3 class="tool-title" id="toolCad"><a href="cad/">UI-CAD Online &middot; 2D Drawing Editor</a></h3>
           <p class="tool-desc">Create, edit and review DWG and DXF drawings. Add comments and export coordinates to CSV.</p>
+          <ul class="tool-tags" aria-label="Formats and features">
+            <li>DWG</li><li>DXF</li><li>CSV</li><li>Comments</li><li>Layers &amp; snaps</li>
+          </ul>
           <div class="tool-actions">
             <a class="tool-open" href="cad/app/">Open 2D editor</a>
             <span class="tool-note">Free &middot; No sign-up</span>
           </div>
           <a class="tool-sample" href="cad/app/?example">Try a sample drawing</a>
         </div>
-        <div class="tool-preview pv" id="cadPreview">
-          <svg class="pv-svg" viewBox="-7650 -5100 8550 7050" role="img" aria-labelledby="pvTitle" preserveAspectRatio="xMinYMid meet">
+        <div class="tool-preview">
+          <div class="win">
+            <div class="win-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="win-name">midship-section</span><span class="win-app">UI-CAD Online</span></div>
+            <div class="pv" id="cadPreview">
+              <svg class="pv-svg" viewBox="-7650 -5100 8550 7050" role="img" aria-labelledby="pvTitle" preserveAspectRatio="xMinYMid meet">
             <title id="pvTitle">Midship section of a barge, the UI-CAD sample drawing: hull outline, tank top, girders, stiffeners and a 1200 mm dimension</title>
             <g fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path class="pv-hull" pathLength="1" stroke="#00ffff" d="M900 -4500L-6000 -4500L-6000 -600A600 600 0 0 0 -5400 0L900 0"/>
@@ -67,18 +88,65 @@
                 <text class="pv-txt" transform="translate(-7100,-600) rotate(-90)" text-anchor="middle" font-size="250" textLength="600" fill="#00ff00" stroke="none">1200</text></g>
             </g>
           </svg>
+            </div>
+            <div class="win-status" aria-hidden="true"><span class="xy">X -4930&nbsp; Y 250</span><span class="k on">OSNAP</span><span class="k snap">End</span><span class="unit">mm</span></div>
+          </div>
         </div>
       </article>
     </div>
   </section>
+
+  <section class="why" aria-labelledby="whyHead">
+    <h2 id="whyHead" class="sr-only">How every tool on this site works</h2>
+    <div class="why-grid">
+      <div class="why-item">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span>
+        <h3>Opens in seconds</h3>
+        <p>Open the link and start working. No installation, no account, no licence key.</p>
+      </div>
+      <div class="why-item">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z M9 12l2 2 4-4"/></svg></span>
+        <h3>Your files stay with you</h3>
+        <p>Drawings are opened and saved on your own device. They are never uploaded to this site or any server.</p>
+      </div>
+      <div class="why-item">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/></svg></span>
+        <h3>Made for engineering work</h3>
+        <p>Built by an offshore structural engineer for real drafting, checking and review tasks.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-  <p class="story"><span lang="kk">&ldquo;Үй&rdquo;</span> is the Kazakh word for house, and UI also stands for user interface. UI Project (uiproject.kz) is a house for engineering tools.</p>
-  <p>The tools on this site are provided free of charge and as they are, without warranty of any kind. Check every result before you rely on it.</p>
-  <p class="fb-link"><a href="feedback/">Send feedback</a></p>
-  <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="foot-about">
+      <a class="brand" href="./">
+        <svg class="house" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L16 5 L28 16 M8 13.5 V27 H24 V13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="9" class="door"/></svg>
+        UI Project
+      </a>
+      <p class="story"><span lang="kk">&ldquo;Үй&rdquo;</span> is the Kazakh word for house, and UI also stands for user interface. UI Project (uiproject.kz) is a house for engineering tools.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <p class="foot-h">Tools</p>
+      <ul>
+        <li><a href="cad/">UI-CAD Online</a></li>
+        <li><a href="cad/about">About and licences</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-links" aria-label="Contact">
+      <p class="foot-h">Contact</p>
+      <ul>
+        <li class="fb-link"><a href="feedback/">Send feedback</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="foot-base">
+    <p>The tools on this site are provided free of charge and as they are, without warranty of any kind. Check every result before you rely on it.</p>
+    <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
+  </div>
 </footer>
+
 <script>
 /* play the preview once, when it first comes into view; with reduced motion the finished drawing is shown at once */
 (function(){

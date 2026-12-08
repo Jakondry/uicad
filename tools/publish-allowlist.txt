@@ -13,6 +13,8 @@ required  cad/app/index.html
 required  cad/app/dwgbridge-data.js
 required  cad/app/pdf.min.js
 required  cad/app/pdf.worker.min.js
+required  cad/img/editor-desktop.webp
+required  cad/img/editor-phone.webp
 allowed   .well-known/security.txt
 allowed   cad/app/fonts/**
 allowed   robots.txt

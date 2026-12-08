@@ -20,136 +20,290 @@
 <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f151c">
+<link rel="preload" href="../cad/app/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/editor-desktop.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="../cad/app/fonts/fonts.css">
 <link rel="stylesheet" href="../site.css">
 </head>
-<body>
-<header class="bar">
-  <div class="crumbs"><a class="brand" href="../"><span class="mark" aria-hidden="true"></span>UI Project</a><span class="sep">/</span><a class="here" href="./">UI-CAD Online</a></div>
-  <nav><a href="../">All tools</a><a href="about">About and licences</a></nav>
+<body class="site product">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="top-in">
+    <div class="crumbs">
+      <a class="brand" href="../">
+        <svg class="house" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L16 5 L28 16 M8 13.5 V27 H24 V13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="9" class="door"/></svg>
+        UI Project
+      </a>
+      <span class="sep" aria-hidden="true">/</span><a class="here" href="./">UI-CAD Online</a>
+    </div>
+    <nav class="top-nav" aria-label="Site">
+      <a class="opt" href="#features">Features</a><a class="opt" href="#try">Try it</a><a class="opt" href="#files">Formats</a><a class="opt" href="#faq">FAQ</a><a class="hdr-cta" href="app/">Open editor</a>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <section class="hero">
-    <p class="kicker">UI Project &middot; free 2D CAD editor</p>
+
+<main id="main">
+  <section class="x-hero p-hero">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>UI Project &middot; free 2D CAD editor</p>
     <h1>UI-CAD Online: draw, edit and review DWG and DXF drawings in your browser</h1>
-    <p class="lead" id="offer">Create, edit and review 2D drawings in your browser, add comments, and save a copy in a supported format.</p>
-    <p class="lead small">It is free. You need no account, no payment details and no licence key: the editor opens straight away, and your drawings stay on your computer.</p>
-
-    <div class="actions">
-      <a class="btn primary" id="openEditor" href="app/">
-        <span class="btn-title">Open free editor</span>
-        <span class="btn-note">Opens in this browser, no sign-up</span>
-      </a>
-      <a class="btn wide" id="tryExample" href="app/?example">
-        <span class="btn-title">Try an example</span>
-        <span class="btn-note">Midship section drawing</span>
-      </a>
+    <p class="x-lead" id="offer">Create, edit and review 2D drawings in your browser, add comments, and save a copy in a supported format.</p>
+    <p class="x-sub">It is free. You need no account, no payment details and no licence key: the editor opens straight away, and your drawings stay on your computer.</p>
+    <div class="cta-row">
+      <a class="btn-x primary" id="openEditor" href="app/">Open free editor<span class="arr" aria-hidden="true">&rarr;</span></a>
+      <a class="btn-x ghost" id="tryExample" href="app/?example">Try an example<small>Midship section drawing</small></a>
     </div>
-    <p class="hint">Chrome or Edge on a computer works best. It also works with a finger on a phone or tablet.</p>
+    <p class="hint-x">Chrome or Edge on a computer works best. It also works with a finger on a phone or tablet.</p>
   </section>
 
-  <section class="steps" id="example">
-    <h2>Try it: from a drawing to coordinates in Excel</h2>
-    <ol>
-      <li><strong>Open the example.</strong> Press <a href="app/?example">Try an example</a>. The editor opens a midship section of a barge: hull, tank top, girders and 24 stiffeners, each one an insert of the block <code>LONGL</code>. If you were working on a drawing of your own in this browser, Undo brings it back.</li>
-      <li><strong>Check the drawing units.</strong> Click an empty place in the drawing so nothing is selected. The Properties panel on the right shows <code>Objects 39</code>, <code>Blocks 1</code> and <code>Units Millimetres</code>. All coordinates and lengths are in that unit: the hull is 12&nbsp;000&nbsp;mm wide.</li>
-      <li><strong>Export the points.</strong> Press <code>CSV: points</code> in the top bar. The file <code>midship-section-points.csv</code> is saved to your Downloads folder. Open it in Excel: there is one row for each defining point, with its X and Y in millimetres.</li>
+  <figure class="shot">
+    <div class="win big">
+      <div class="win-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="win-name">uiproject.kz/cad/app</span><span class="win-app">UI-CAD Online</span></div>
+      <img src="img/editor-desktop.webp" width="1600" height="1000" alt="The UI-CAD editor with the sample midship section open: drawing tools on the left, the drawing with dimensions in the middle, comments, layers and properties on the right, and the command line and snap switches at the bottom." decoding="async" fetchpriority="high">
+    </div>
+  </figure>
+
+  <ul class="stats" aria-label="Key facts">
+    <li><b>R13&ndash;2018</b><span>DWG versions it opens</span></li>
+    <li><b>230</b><span>save-and-reopen round trips checked</span></li>
+    <li><b>0</b><span>drawings uploaded: files stay on your device</span></li>
+    <li><b>10&nbsp;s</b><span>between recovery copies in your browser</span></li>
+  </ul>
+
+  <section class="sec" id="features" aria-labelledby="featHead">
+    <div class="sec-head">
+      <p class="eyebrow">What the free editor does</p>
+      <h2 id="featHead">Everything for everyday 2D drafting.</h2>
+    </div>
+    <div class="bento">
+      <article class="b-card b-wide">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M8 13h8M8 17h5"/></svg></span>
+        <h3>Opens and saves real DWG and DXF</h3>
+        <p>Start a blank drawing, or open a DWG or DXF. Save DWG or DXF in version 2000 to 2018, or a UI-CAD file that also keeps comments, pictures and PDFs.</p>
+        <ul class="tool-tags"><li>DWG R13&ndash;2018</li><li>DXF R12&ndash;2018</li><li>UI-CAD file</li></ul>
+      </article>
+      <article class="b-card b-tall b-phone">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/></svg></span>
+        <h3>Works on a phone or tablet</h3>
+        <p>Draw and check with a finger. The same editor, the same files.</p>
+        <img src="img/editor-phone.webp" width="520" height="1125" alt="UI-CAD on a phone: the sample drawing with the tool bar on the left and the command line below." loading="lazy" decoding="async">
+      </article>
+      <article class="b-card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20L20 4M4 14a6 6 0 0 1 6 6M14 4h6v6"/></svg></span>
+        <h3>Draw and modify</h3>
+        <p>Lines, arcs, circles, polylines, text, hatches and blocks. Move, copy, rotate, mirror, scale, offset, trim, extend, fillet.</p>
+      </article>
+      <article class="b-card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 8l3-3M3 8l3 3M21 8l-3-3M21 8l-3 3M5 14v6M19 14v6M5 17h14"/></svg></span>
+        <h3>Dimensions and measuring</h3>
+        <p>Linear, aligned, radius and diameter dimensions, distance and area.</p>
+      </article>
+      <article class="b-card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg></span>
+        <h3>Layers and object snaps</h3>
+        <p>Layers, colours, linetypes and lineweights. Snap to end, middle, centre, intersection and nearest.</p>
+      </article>
+      <article class="b-card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg></span>
+        <h3>Review comments</h3>
+        <p>Pin comments to places on the drawing, mark them resolved, and find them in a list.</p>
+      </article>
+      <article class="b-card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg></span>
+        <h3>Export to Excel</h3>
+        <p>Objects and points to CSV, with X and Y in drawing units. The view to PNG.</p>
+      </article>
+      <article class="b-card">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5zM8 15l3-3 2 2 3-4"/></svg></span>
+        <h3>Trace over a PDF or image</h3>
+        <p>Attach a PDF or image, scale it to true size and draw over it.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="try" aria-labelledby="tryHead">
+    <div class="sec-head">
+      <p class="eyebrow">Try it in two minutes</p>
+      <h2 id="tryHead">From a drawing to coordinates in Excel.</h2>
+    </div>
+    <ol class="steps-x">
+      <li>
+        <span class="n" aria-hidden="true">1</span>
+        <h3>Open the example</h3>
+        <p>Press <a href="app/?example">Try an example</a>. The editor opens a midship section of a barge: hull, tank top, girders and 24 stiffeners, each one an insert of the block <code>LONGL</code>. If you were working on a drawing of your own in this browser, Undo brings it back.</p>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">2</span>
+        <h3>Check the drawing units</h3>
+        <p>Click an empty place in the drawing so nothing is selected. The Properties panel on the right shows <code>Objects 39</code>, <code>Blocks 1</code> and <code>Units Millimetres</code>. All coordinates and lengths are in that unit: the hull is 12&nbsp;000&nbsp;mm wide.</p>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">3</span>
+        <h3>Export the points</h3>
+        <p>Press <code>CSV: points</code> in the top bar. The file <code>midship-section-points.csv</code> is saved to your Downloads folder. Open it in Excel: there is one row for each defining point, with its X and Y in millimetres.</p>
+      </li>
     </ol>
-    <p class="hint">Values to check in the file (155 rows):</p>
-    <table class="vals">
-      <tr><th>What</th><th>Type</th><th>Role</th><th>X</th><th>Y</th><th>Block</th></tr>
-      <tr><td>Hull, deck edge at port side</td><td>polyline</td><td>vertex</td><td>-6000</td><td>4500</td><td></td></tr>
-      <tr><td>Hull, start of the bilge radius</td><td>polyline</td><td>vertex</td><td>-6000</td><td>600</td><td></td></tr>
-      <tr><td>Bottom stiffener at X -5000, flange tip</td><td>line</td><td>end</td><td>-4930</td><td>250</td><td>LONGL</td></tr>
-      <tr><td>Deck stiffener at X -5000 (mirrored block), flange tip</td><td>line</td><td>end</td><td>-4930</td><td>4250</td><td>LONGL</td></tr>
-    </table>
-    <p class="hint">For a block, the file gives the insertion point and then the points of the objects inside it, moved, turned and mirrored to their place in the drawing. Those rows carry the block's name in the last column.</p>
+    <details class="more-x">
+      <summary>Values to check in the file (155 rows)</summary>
+      <div class="tbl-wrap">
+        <table class="vals">
+          <tr><th>What</th><th>Type</th><th>Role</th><th>X</th><th>Y</th><th>Block</th></tr>
+          <tr><td>Hull, deck edge at port side</td><td>polyline</td><td>vertex</td><td>-6000</td><td>4500</td><td></td></tr>
+          <tr><td>Hull, start of the bilge radius</td><td>polyline</td><td>vertex</td><td>-6000</td><td>600</td><td></td></tr>
+          <tr><td>Bottom stiffener at X -5000, flange tip</td><td>line</td><td>end</td><td>-4930</td><td>250</td><td>LONGL</td></tr>
+          <tr><td>Deck stiffener at X -5000 (mirrored block), flange tip</td><td>line</td><td>end</td><td>-4930</td><td>4250</td><td>LONGL</td></tr>
+        </table>
+      </div>
+      <p>For a block, the file gives the insertion point and then the points of the objects inside it, moved, turned and mirrored to their place in the drawing. Those rows carry the block's name in the last column.</p>
+    </details>
   </section>
 
-  <section class="steps" id="review">
-    <h2>Review a drawing and hand it over</h2>
-    <ol>
-      <li><strong>Add a comment.</strong> Open the drawing, press <code>Add comment</code> in the Comments panel (or type <code>CM</code>), click the place the comment is about and type it. A numbered marker is pinned to that point of the drawing and stays on it when you pan and zoom.</li>
-      <li><strong>Work through the list.</strong> The Comments panel lists every comment. Click one to show its place on the drawing. Each comment can be edited, marked as resolved, reopened or deleted, and Undo takes each step back.</li>
-      <li><strong>Send the review.</strong> Press <code>Save as</code> and pick <code>UI-CAD file</code>. Send that one file to your colleague. They press <code>Open file</code> in the editor on this site and get the drawing with every comment, its place and its open or resolved status.</li>
+  <section class="sec" id="review" aria-labelledby="revHead">
+    <div class="sec-head">
+      <p class="eyebrow">Review and hand over</p>
+      <h2 id="revHead">Comment on a drawing, send one file.</h2>
+    </div>
+    <ol class="steps-x">
+      <li>
+        <span class="n" aria-hidden="true">1</span>
+        <h3>Add a comment</h3>
+        <p>Open the drawing, press <code>Add comment</code> in the Comments panel (or type <code>CM</code>), click the place the comment is about and type it. A numbered marker is pinned to that point of the drawing and stays on it when you pan and zoom.</p>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">2</span>
+        <h3>Work through the list</h3>
+        <p>The Comments panel lists every comment. Click one to show its place on the drawing. Each comment can be edited, marked as resolved, reopened or deleted, and Undo takes each step back.</p>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">3</span>
+        <h3>Send the review</h3>
+        <p>Press <code>Save as</code> and pick <code>UI-CAD file</code>. Send that one file to your colleague. They press <code>Open file</code> in the editor on this site and get the drawing with every comment, its place and its open or resolved status.</p>
+      </li>
     </ol>
-    <p class="hint">DWG and DXF files cannot hold review comments. If you save a drawing with comments as DWG or DXF, the editor tells you before it writes the file and offers the UI-CAD file instead.</p>
-    <table class="vals keeps">
-      <tr><th>What is kept in the saved file</th><th>UI-CAD file (.draftline)</th><th>DWG</th><th>DXF</th></tr>
-      <tr><td>Geometry, layers, blocks, text, dimensions</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-      <tr><td>Layouts (sheets) that came with the drawing</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-      <tr><td>Review comments, their place and status</td><td>Yes, editable</td><td>No</td><td>No</td></tr>
-      <tr><td>Attached PDFs and images</td><td>Yes</td><td>No</td><td>No</td></tr>
-      <tr><td>Opens in</td><td>UI-CAD only</td><td>AutoCAD and other CAD programs</td><td>AutoCAD and other CAD programs</td></tr>
-      <tr><td>Versions written</td><td>one</td><td>2000, 2004, 2010, 2013, 2018</td><td>2000, 2004, 2010, 2013, 2018</td></tr>
-    </table>
-  </section>
-
-  <section class="grid">
-    <div class="card">
-      <h2>What the free editor does</h2>
-      <ul>
-        <li>Starts a blank drawing, or opens a DWG or DXF (see the table below)</li>
-        <li>Lines, arcs, circles, polylines, text, hatches and blocks</li>
-        <li>Dimensions and measuring</li>
-        <li>Layers, colours, linetypes, lineweights and object snaps</li>
-        <li>Move, copy, rotate, mirror, scale, offset, trim, extend, fillet</li>
-        <li>Review comments pinned to places on the drawing, with an open or resolved status and a list to find them</li>
-        <li>Saves DWG or DXF in version 2000 to 2018, or a UI-CAD file that also keeps comments, pictures and PDFs</li>
-        <li>Attach a PDF or image, scale it to true size and trace over it</li>
-        <li>Export of objects and points to CSV, for Excel, and of the view to PNG</li>
-        <li>Recovery copy saved in the browser every 10 seconds</li>
-        <li>Works with a finger on a phone or tablet</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h2>Known limits</h2>
-      <ul>
-        <li>2D only. 3D solids, surfaces and regions are not imported; heights (Z) are flattened.</li>
-        <li>External references (xrefs), images, OLE objects and wipeouts inside a DWG are not imported.</li>
-        <li>Splines and ellipses become polylines. Multi-line text, block attributes, leaders and tables become simple text and lines.</li>
-        <li>Dimensions are redrawn in its own style. Angular and ordinate dimensions become lines and text.</li>
-        <li>Sheets, printing and PDF are not part of UI-CAD Online: you cannot make or edit layouts (sheets), viewports or title blocks, print to scale or export a PDF. These are planned for a later Pro edition.</li>
-        <li>Layouts that come with a DWG or DXF are shown for viewing and are written back when you save. A viewport shows the model from above, unrotated, in a rectangle.</li>
-        <li>Review comments are kept only in the UI-CAD file (.draftline), not in DWG or DXF.</li>
-        <li>One screen font, so text widths can differ slightly from AutoCAD.</li>
-        <li>Attached PDFs and images are kept only in the UI-CAD file (.draftline), not in DWG or DXF.</li>
-      </ul>
+    <p class="note-x">DWG and DXF files cannot hold review comments. If you save a drawing with comments as DWG or DXF, the editor tells you before it writes the file and offers the UI-CAD file instead.</p>
+    <div class="tbl-wrap">
+      <table class="grid-t keeps">
+        <thead><tr><th scope="col">What is kept in the saved file</th><th scope="col">UI-CAD file (.draftline)</th><th scope="col">DWG</th><th scope="col">DXF</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Geometry, layers, blocks, text, dimensions</th><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+          <tr><th scope="row">Layouts (sheets) that came with the drawing</th><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+          <tr><th scope="row">Review comments, their place and status</th><td class="y">Yes, editable</td><td class="n">No</td><td class="n">No</td></tr>
+          <tr><th scope="row">Attached PDFs and images</th><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+          <tr><th scope="row">Opens in</th><td>UI-CAD only</td><td>AutoCAD and other CAD programs</td><td>AutoCAD and other CAD programs</td></tr>
+          <tr><th scope="row">Versions written</th><td>one</td><td>2000, 2004, 2010, 2013, 2018</td><td>2000, 2004, 2010, 2013, 2018</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <section class="support" id="files">
-    <h2>DWG and DXF: what was checked</h2>
-    <table class="tool-table">
-      <thead><tr><th scope="col">Operation</th><th scope="col">DWG</th><th scope="col">DXF</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Open</th><td>R13, R14, 2000, 2004, 2007, 2010, 2013, 2018</td><td>R12, R14, 2000, 2004, 2007, 2010, 2013, 2018, as text or binary. Files up to 2004 are read in their own code page, Cyrillic included.</td></tr>
-        <tr><th scope="row">Save a copy</th><td>2000, 2004, 2010, 2013, 2018</td><td>2000, 2004, 2010, 2013, 2018 (text)</td></tr>
-        <tr><th scope="row">Reopen the saved copy</th><td colspan="2">Every combination above: 23 source files, each saved in all 10 formats and reopened (230 round trips). Geometry, layers, colours, blocks and their placement, text and units came back the same. In the reference drawings, dimension measurements were preserved. Imported dimensions were redrawn using the UI-CAD dimension style.</td></tr>
-        <tr><th scope="row">Not supported</th><td>DWG older than R13 cannot be opened. Saving in the 2007 format is not offered: pick 2004 or 2010.</td><td>R12 cannot be written.</td></tr>
-      </tbody>
-    </table>
-    <p>The check used a small reference drawing with lines, an arc, a circle, a polyline with arc segments, a point, text, four layers, three dimensions, and a block placed moved, rotated, mirrored, scaled and nested, made in every DXF version by an independent program, plus drawings written by AutoCAD in every DWG version from R13 to 2018. Copies saved by UI-CAD were also read by two other programs (LibreDWG and ezdxf) and matched the reference.</p>
-    <p><strong>Dimensions in a saved copy.</strong> Linear, aligned, radius and diameter dimensions stay dimensions, with the same measured value and text height. Their appearance changes to the UI-CAD dimension style: closed filled arrowheads (ticks and other arrowhead shapes are not kept), a decimal point (a decimal comma is not kept), the number of decimals set in the editor, and a dimension style name of UI-CAD's own. Angular, ordinate and arc-length dimensions become lines and text that show the same numbers; they are no longer dimensions.</p>
-    <p>Other changes in a saved copy: a block or layer whose name starts with <code>*</code> (blocks without a name, AutoCAD system layers) gets <code>_</code> in its place, and a drawing that had no layout gets one empty layout. When a DWG or DXF is opened, UI-CAD shows how many objects were left out or converted, and lists them under <code>Import summary</code>.</p>
-    <p>Save and reopen, checked on 6 December 2026 with a reference DWG 2013 and a reference DXF 2013: after one added line, Save proposed <code>reference-2013-copy.dwg</code> and <code>reference-2013-copy.dxf</code>, the original files were unchanged, and the reopened copies had the added line, the same units, layer names, block positions and rotations, text and dimension measurements.</p>
-    <p>Not tested: opening the saved copies in AutoCAD, BricsCAD or DWG TrueView. Please report a file that does not open there, or that opens with a warning.</p>
+  <section class="sec support" id="files" aria-labelledby="filesHead">
+    <div class="sec-head">
+      <p class="eyebrow">Formats</p>
+      <h2 id="filesHead">DWG and DXF: what was checked.</h2>
+    </div>
+    <div class="tbl-wrap">
+      <table class="grid-t">
+        <thead><tr><th scope="col">Operation</th><th scope="col">DWG</th><th scope="col">DXF</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Open</th><td>R13, R14, 2000, 2004, 2007, 2010, 2013, 2018</td><td>R12, R14, 2000, 2004, 2007, 2010, 2013, 2018, as text or binary. Files up to 2004 are read in their own code page, Cyrillic included.</td></tr>
+          <tr><th scope="row">Save a copy</th><td>2000, 2004, 2010, 2013, 2018</td><td>2000, 2004, 2010, 2013, 2018 (text)</td></tr>
+          <tr><th scope="row">Reopen the saved copy</th><td colspan="2">Every combination above: 23 source files, each saved in all 10 formats and reopened (230 round trips). Geometry, layers, colours, blocks and their placement, text and units came back the same. In the reference drawings, dimension measurements were preserved. Imported dimensions were redrawn using the UI-CAD dimension style.</td></tr>
+          <tr><th scope="row">Not supported</th><td>DWG older than R13 cannot be opened. Saving in the 2007 format is not offered: pick 2004 or 2010.</td><td>R12 cannot be written.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
-  <section class="notes">
-    <h2>Before you use it</h2>
-    <p><strong>Free, without an account.</strong> UI-CAD Online asks for no sign-up, no payment details and no licence key.</p>
-    <p><strong>Keep your original.</strong> When you save a drawing that was opened from a DWG or DXF, UI-CAD offers a new file name ending in <code>-copy</code>, so the original stays unchanged. A DWG saved by UI-CAD does not contain the object types listed under Known limits.</p>
-    <p><strong>Privacy.</strong> Drawings are opened and saved on your own computer. They are not uploaded to this website or to any server. The recovery copy is stored in your browser only.</p>
-    <p><strong>Disclaimer.</strong> UI-CAD is provided free of charge and as it is, without warranty of any kind. Check every drawing before you rely on it for design, fabrication or construction.</p>
+  <section class="sec" id="faq" aria-labelledby="faqHead">
+    <div class="sec-head">
+      <p class="eyebrow">Before you use it</p>
+      <h2 id="faqHead">Questions, limits and details.</h2>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Is it really free? Do I need an account?</summary>
+        <p><strong>Free, without an account.</strong> UI-CAD Online asks for no sign-up, no payment details and no licence key.</p>
+      </details>
+      <details>
+        <summary>Are my drawings uploaded anywhere?</summary>
+        <p><strong>Privacy.</strong> Drawings are opened and saved on your own computer. They are not uploaded to this website or to any server. The recovery copy is stored in your browser only. <a href="about">More about privacy and the recovery copy</a>.</p>
+      </details>
+      <details>
+        <summary>Will my original DWG or DXF be changed?</summary>
+        <p><strong>Keep your original.</strong> When you save a drawing that was opened from a DWG or DXF, UI-CAD offers a new file name ending in <code>-copy</code>, so the original stays unchanged. A DWG saved by UI-CAD does not contain the object types listed under Known limits.</p>
+      </details>
+      <details>
+        <summary>Known limits</summary>
+        <ul>
+          <li>2D only. 3D solids, surfaces and regions are not imported; heights (Z) are flattened.</li>
+          <li>External references (xrefs), images, OLE objects and wipeouts inside a DWG are not imported.</li>
+          <li>Splines and ellipses become polylines. Multi-line text, block attributes, leaders and tables become simple text and lines.</li>
+          <li>Dimensions are redrawn in its own style. Angular and ordinate dimensions become lines and text.</li>
+          <li>Sheets, printing and PDF are not part of UI-CAD Online: you cannot make or edit layouts (sheets), viewports or title blocks, print to scale or export a PDF. These are planned for a later Pro edition.</li>
+          <li>Layouts that come with a DWG or DXF are shown for viewing and are written back when you save. A viewport shows the model from above, unrotated, in a rectangle.</li>
+          <li>Review comments are kept only in the UI-CAD file (.draftline), not in DWG or DXF.</li>
+          <li>One screen font, so text widths can differ slightly from AutoCAD.</li>
+          <li>Attached PDFs and images are kept only in the UI-CAD file (.draftline), not in DWG or DXF.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>How were DWG and DXF tested?</summary>
+        <p>The check used a small reference drawing with lines, an arc, a circle, a polyline with arc segments, a point, text, four layers, three dimensions, and a block placed moved, rotated, mirrored, scaled and nested, made in every DXF version by an independent program, plus drawings written by AutoCAD in every DWG version from R13 to 2018. Copies saved by UI-CAD were also read by two other programs (LibreDWG and ezdxf) and matched the reference.</p>
+        <p>Save and reopen, checked on 6 December 2026 with a reference DWG 2013 and a reference DXF 2013: after one added line, Save proposed <code>reference-2013-copy.dwg</code> and <code>reference-2013-copy.dxf</code>, the original files were unchanged, and the reopened copies had the added line, the same units, layer names, block positions and rotations, text and dimension measurements.</p>
+        <p>Not tested: opening the saved copies in AutoCAD, BricsCAD or DWG TrueView. Please <a href="../feedback/">report a file</a> that does not open there, or that opens with a warning.</p>
+      </details>
+      <details>
+        <summary>What happens to dimensions in a saved copy?</summary>
+        <p>Linear, aligned, radius and diameter dimensions stay dimensions, with the same measured value and text height. Their appearance changes to the UI-CAD dimension style: closed filled arrowheads (ticks and other arrowhead shapes are not kept), a decimal point (a decimal comma is not kept), the number of decimals set in the editor, and a dimension style name of UI-CAD's own. Angular, ordinate and arc-length dimensions become lines and text that show the same numbers; they are no longer dimensions.</p>
+        <p>Other changes in a saved copy: a block or layer whose name starts with <code>*</code> (blocks without a name, AutoCAD system layers) gets <code>_</code> in its place, and a drawing that had no layout gets one empty layout. When a DWG or DXF is opened, UI-CAD shows how many objects were left out or converted, and lists them under <code>Import summary</code>.</p>
+      </details>
+      <details>
+        <summary>Can I rely on the results?</summary>
+        <p><strong>Disclaimer.</strong> UI-CAD is provided free of charge and as it is, without warranty of any kind. Check every drawing before you rely on it for design, fabrication or construction.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="finalHead">
+    <h2 id="finalHead">Open your drawing in seconds.</h2>
+    <p>No installation, no account. Your files stay on your computer.</p>
+    <div class="cta-row">
+      <a class="btn-x primary" href="app/">Open free editor<span class="arr" aria-hidden="true">&rarr;</span></a>
+      <a class="btn-x ghost" href="app/?example">Try an example</a>
+    </div>
   </section>
 </main>
 
-<footer>
-  <p>Autodesk, AutoCAD and DWG are registered trademarks or trademarks of Autodesk, Inc. UI-CAD is an independent tool and is not affiliated with, endorsed by or sponsored by Autodesk.</p>
-  <p><a href="about">About, source code and licences</a></p>
-  <p class="fb-link"><a href="../feedback/">Send feedback</a></p>
-  <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="foot-about">
+      <a class="brand" href=".././">
+        <svg class="house" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L16 5 L28 16 M8 13.5 V27 H24 V13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="9" class="door"/></svg>
+        UI Project
+      </a>
+      <p class="story"><span lang="kk">&ldquo;Үй&rdquo;</span> is the Kazakh word for house, and UI also stands for user interface. UI Project (uiproject.kz) is a house for engineering tools.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <p class="foot-h">Tools</p>
+      <ul>
+        <li><a href="../cad/">UI-CAD Online</a></li>
+        <li><a href="../cad/about">About and licences</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-links" aria-label="Contact">
+      <p class="foot-h">Contact</p>
+      <ul>
+        <li class="fb-link"><a href="../feedback/">Send feedback</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="foot-base">
+    <p>Autodesk, AutoCAD and DWG are registered trademarks or trademarks of Autodesk, Inc. UI-CAD is an independent tool and is not affiliated with, endorsed by or sponsored by Autodesk.</p>
+    <p>The tools on this site are provided free of charge and as they are, without warranty of any kind. Check every result before you rely on it.</p>
+    <p class="by">Built by <a href="https://www.linkedin.com/in/zhannur-toleubek/" rel="author noopener" target="_blank">Zhannur Toleubek</a>, offshore structural engineer.</p>
+  </div>
 </footer>
+
 </body>
 </html>
