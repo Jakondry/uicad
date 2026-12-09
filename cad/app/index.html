@@ -2845,8 +2845,11 @@ $('tfUndo').onclick=()=>undoStep();
   if(coarse)document.body.classList.add('touch');
   /* the buttons follow the hand: a finger brings them, a mouse takes them away */
   window.addEventListener('pointerdown',ev=>{const t=ev.pointerType==='touch';if(t!==document.body.classList.contains('touch')&&(t||!coarse)){document.body.classList.toggle('touch',t);}},true);
-  /* Android greys out drawings whose type it does not know when the file box asks for extensions */
-  if(/Android/i.test(navigator.userAgent))$('fileIn').removeAttribute('accept');}
+  /* Phones and tablets grey out drawings whose type they do not know when the file box asks for extensions:
+     Android does, and iPhone and iPad do too, since they have no file type for .dwg or .dxf. There the box lists
+     every file, and the bytes, not the name, say what the file is. An iPad can call itself a Mac, so touch decides. */
+  const ua=navigator.userAgent;
+  if(/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))$('fileIn').removeAttribute('accept');}
 /* Esc: stop the command, leave an active viewport, clear the selection, close any panel */
 function escapeAll(){drag=null;closeTextEdit(false);closeComment();if(T)endTool();exitVp();if(S.sel.size){S.sel.clear();renderProps();}S.measure=null;cmdIn.value='';closePops();req();}
 const POPS=['help','keys','textOut','saveDlg','impDlg'];
@@ -3086,6 +3089,9 @@ async function openFile(f){
   busy=false;
 }
 $('bOpen').onclick=()=>$('fileIn').click();
+/* DWG (AC10xx), DXF (text or binary), a UI-CAD file (JSON, or packed with gzip): by its first bytes or, failing that, its name */
+function isDrawing(b,name){const h=new TextDecoder('latin1').decode(b.subarray(0,32)).replace(/^\xef\xbb\xbf/,'');
+  return /^AC(1\.|2\.|10)\d\d/.test(h)||/^AutoCAD Binary DXF/.test(h)||/^\s*0\s*\r?\n\s*(SECTION|EOF)/.test(h)||/^\s*999\s*\r?\n/.test(h)||/^\s*\{/.test(h)||(b[0]===0x1f&&b[1]===0x8b)||/\.(dwg|dxf|draftline|json)$/i.test(name||'');}
 const isPic=f=>/\.(pdf|png|jpe?g)$/i.test(f.name)||/^(application\/pdf|image\/(png|jpeg))$/.test(f.type||'');
 const takeFile=f=>isPic(f)?attachFile(f):openFile(f);
 $('fileIn').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(f)takeFile(f);};
@@ -3097,7 +3103,10 @@ async function attachFile(f){
   if(viewOnly()){log(SHEET_NOTE+' Open the Model tab to attach a picture or PDF.','err');return;}
   try{
     if(f.size>Math.max(LIM.pic,LIM.pdf))throw new Error('it is larger than '+mb(Math.max(LIM.pic,LIM.pdf))+' MB');
-    const bytes=new Uint8Array(await f.arrayBuffer()),kind=picKind(bytes),isPdf=kind==='pdf';checkPic(bytes,kind);
+    const bytes=new Uint8Array(await f.arrayBuffer()),kind=picKind(bytes),isPdf=kind==='pdf';
+    /* a drawing picked in the picture box (easy on a phone, where the boxes list every file) is opened as a drawing */
+    if(!kind&&isDrawing(bytes,f.name)){log('"'+f.name+'" is a drawing, not a picture, so it is opened as a drawing.');return openFile(f);}
+    checkPic(bytes,kind);
     const id='a'+Date.now().toString(36)+(assetN++),img={asset:id,name:f.name,page:1,pages:1};
     S.assets[id]={kind:isPdf?'pdf':'img',mime:PIC_MIME[kind],name:f.name,bytes};
     if(isPdf){progress('Reading '+f.name+' ...');const d=await pdfDoc(id);img.pages=d.numPages;const v=(await d.getPage(1)).getViewport({scale:1});img.w=v.width*25.4/72;img.h=v.height*25.4/72;if(progEl)progEl.remove();}
