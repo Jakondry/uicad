@@ -3,7 +3,7 @@
 
 Run it LAST, after every change to an HTML page and after every new editor build:
 
-    python3 tools/patch_undo_step.py && python3 tools/patch_hardening.py && python3 tools/add_feedback.py YYYY-MM-DD && python3 tools/make_headers.py
+    python3 tools/patch_undo_step.py && python3 tools/patch_hardening.py && python3 tools/patch_phone_open.py && python3 tools/add_feedback.py YYYY-MM-DD && python3 tools/make_headers.py
 
 The Content-Security-Policy names each inline script by its SHA-256, so a page whose script changed and whose
 hash was not regenerated would be reported (report-only mode) or blocked (once enforced). The policy is sent as

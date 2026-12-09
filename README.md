@@ -20,6 +20,7 @@ a new build to `cad/app/`. A script does nothing when the build already has the 
 
     python3 tools/patch_undo_step.py
     python3 tools/patch_hardening.py
+    python3 tools/patch_phone_open.py
     python3 tools/add_feedback.py YYYY-MM-DD      (build date)
     python3 tools/make_headers.py                 (always last: it hashes the page scripts)
 
@@ -30,6 +31,9 @@ a new build to `cad/app/`. A script does nothing when the build already has the 
   fonts from `cad/app/fonts/` instead of Google Fonts; every drawing from outside is checked before it replaces the one
   on screen, with size limits; text from files is always written as text; PDF.js is called with `isEvalSupported:false`
   (CVE-2024-4367); formula-like text in CSV cells gets a leading apostrophe. The script's header lists everything.
+- `tools/patch_phone_open.py` (9 Dec 2026): DWG and DXF open from a phone. On Android, iPhone and iPad the Open file
+  box lists every file (iOS greyed out .dwg/.dxf when the box asked for those extensions); a drawing picked in the
+  Attach PDF / image box is opened as a drawing instead of being refused as "not a PDF, PNG or JPG file".
 - `tools/make_headers.py`: writes `_headers` (security headers for static pages, Content-Security-Policy in report-only
   mode). `--enforce` switches the policy from reporting to blocking.
 
@@ -39,6 +43,7 @@ a new build to `cad/app/`. A script does nothing when the build already has the 
     python3 tests/feedback_test.py                 the feedback form, API and private table
     python3 tests/hardening_test.py                recovery copies, outbound requests, file import, CSV, headers
     python3 tests/publish_test.py                  what is served, the limits of the form and of the staff addresses
+    python3 tests/phone_open_test.py               opening DWG/DXF as Android, iPhone, iPad and desktop (own server)
 
 Limits are counted per minute and per 10 minutes, so start `wrangler dev` again before each of the three scripts.
 All use synthetic data and local addresses only. `hardening_test.py` also runs the build of commit 3d582c9 (before the
