@@ -26,7 +26,7 @@ else:
     except Exception: day = ''
     day = day or datetime.date.today().isoformat()
 if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day): sys.exit('date must be YYYY-MM-DD')
-edition = 'Online' if 'constFREE=true' in html.replace(' ', '') else 'UI-CAD'
+edition = 'Online' if 'constFREE=true' in html.replace(' ', '') or '<span class="ed">Online</span>' in html else 'UI-CAD'   # the full build published as UI-CAD Online (tools/patch_online_all_features.py) is still Online
 version = f'{edition} {day} ({digest})'
 line = f'<script src="../../feedback.js" data-source="editor" data-version="{version}" data-after="#bHelp" defer></script>\n'
 page.write_text(html.replace('</body>', line + '</body>'), encoding='utf-8', newline='')

@@ -238,6 +238,7 @@ body.touch .tbar:not([data-k=""]){display:flex}
   <button id="bCsvE" title="One row per object, for Excel">CSV: objects</button>
   <button id="bCsvP" title="One row per point, for Excel">CSV: points</button>
   <button id="bPng" title="Save the current view as an image">PNG</button>
+  <button id="bPlot" title="Print, or save a PDF at true scale (Ctrl+P)">PDF / Print</button>
   <span class="sep"></span>
   <button id="bUndo" title="Undo (Ctrl+Z)">Undo</button>
   <button id="bRedo" title="Redo (Ctrl+Y)">Redo</button>
@@ -326,9 +327,10 @@ body.touch .tbar:not([data-k=""]){display:flex}
       <p>Comment (CM) pins a note to a place on the drawing: click the place, type the comment, press Save comment. The numbered marker stays on that point of the drawing when you pan and zoom. Click a marker to read its comment; from there, or from the Comments list in the side panel, you can edit it, mark it as resolved, reopen it or delete it. Clicking a comment in the list shows its place on the drawing. Undo takes back each of these steps.</p>
       <p>To hand a review to someone else, use Save as and pick UI-CAD file: it holds the drawing and every comment with its place and its open or resolved status. The other person opens that file in UI-CAD. DWG and DXF files cannot hold comments; the Save as box says so before such a file is written.</p>
 
+      <h4>Layouts and printing</h4>
+      <p>The tabs under the drawing switch between the Model and Layouts. A layout is a sheet of paper (A4 to A0, ANSI A to E, or a custom size). On it you place viewports (MV): windows onto the model, each with its own scale. Double-click inside a viewport to pan and zoom the model through it. Title block (TB) adds a frame and a title block made of ordinary lines and text.</p>
+      <p>PDF / Print (Ctrl+P) saves the sheet as a vector PDF at true scale with lineweights, or opens the browser's print dialog. Lineweights are set per layer (the small box beside the linetype) or per object.</p>
 
-      <h4>Layouts (sheets)</h4>
-      <p>When a DWG or DXF has layouts, they appear as tabs under the drawing. UI-CAD Online shows them for viewing and writes them back when you save. Making and editing sheets, viewports and title blocks, printing to scale and PDF export are not part of UI-CAD Online. PNG saves the view on screen as a picture.</p>
 
       <h4>Saving</h4>
       <p>Save (Ctrl+S) writes the drawing to its file. Save as picks a name and a format: a UI-CAD file, or DWG or DXF in version 2000, 2004, 2010, 2013 or 2018. Only a UI-CAD file keeps review comments and attached pictures and PDFs. A copy for recovery is also kept in this browser every 10 seconds. When you open UI-CAD again it asks whether to restore that copy or start blank; nothing stored is shown before you choose. The Recovery copy button in the status bar switches the copies off, restores one or deletes them.</p>
@@ -351,6 +353,7 @@ body.touch .tbar:not([data-k=""]){display:flex}
         <tr><td>Ctrl+N</td><td>New drawing (in a browser tab Chrome keeps this key for itself: type NEW instead)</td></tr>
         <tr><td>Ctrl+O</td><td>Open a file</td></tr>
         <tr><td>Ctrl+S</td><td>Save. Ctrl+Shift+S: Save as</td></tr>
+        <tr><td>Ctrl+P</td><td>PDF / Print</td></tr>
       </table>
       <h4>Edit</h4>
       <table>
@@ -384,12 +387,29 @@ body.touch .tbar:not([data-k=""]){display:flex}
         <tr><td>B I</td><td>Make a block, insert a block</td></tr>
         <tr><td>Z or ZE</td><td>Zoom extents. P: pan</td></tr>
         <tr><td>CM</td><td>Comment: pin a review note to a place on the drawing</td></tr>
+        <tr><td>MV TB PLOT</td><td>Viewport and title block on a layout, PDF / Print</td></tr>
         <tr><td>U REDO ALL</td><td>Undo, redo, select all</td></tr>
         <tr><td>NEW OPEN SAVE</td><td>New, open, save. SAVEAS: save as</td></tr>
       </table>
       <div class="row"><button id="keysClose">Close</button></div>
     </div>
 
+
+    <div class="pop" id="plotDlg" hidden>
+      <h3>PDF / Print</h3>
+      <div class="props" id="plModel">
+        <label for="plSize">Sheet size</label><select id="plSize"><option>A4</option><option selected>A3</option><option>A2</option><option>A1</option><option>A0</option><option>ANSI A</option><option>ANSI B</option><option>ANSI C</option><option>ANSI D</option><option>ANSI E</option></select>
+        <label for="plLand">Orientation</label><select id="plLand"><option value="1" selected>Landscape</option><option value="0">Portrait</option></select>
+        <label for="plArea">What to print</label><select id="plArea"><option value="ext" selected>The whole drawing</option><option value="view">What is on screen now</option></select>
+        <label for="plScale">Scale</label><select id="plScale"><option value="fit" selected>Fit to the sheet</option><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="500">1:500</option><option value="1000">1:1000</option></select>
+      </div>
+      <div class="props" style="margin-top:4px">
+        <label for="plMono">Lines</label><select id="plMono"><option value="1" selected>Black</option><option value="0">In colour</option></select>
+        <span class="k" id="plFramesRow"><label for="plFrames">Viewport frames</label></span><span id="plFramesRow2"><label><input type="checkbox" id="plFrames"> print them</label></span>
+      </div>
+      <p class="hint" id="plInfo"></p>
+      <div class="row"><button id="plPdf">Save PDF</button><button id="plPrint">Print ...</button><button id="plCancel">Cancel</button></div>
+    </div>
 
 
     <div class="pop" id="impDlg" hidden>
@@ -466,6 +486,9 @@ body.touch .tbar:not([data-k=""]){display:flex}
   <div class="row" id="recBtns"></div>
 </dialog>
 
+
+<div id="printBox"><img id="printImg" alt="The sheet to print"></div>
+<style id="printCss"></style>
 
 <script id="coreJs">
 'use strict';
@@ -1596,7 +1619,7 @@ const TS={pts:new Map(),mode:null,id:-1,sx:0,sy:0,timer:0,aim:false,pinch:null,t
 const cursor={w:P(0,0),s:P(-99,-99),pt:P(0,0),snap:null,inside:false};
 const hist=[];let hi=-1;
 /* FREE is true in UI-CAD Online: sheets are shown but not made or edited, and there is no printing or PDF. The full edition has it false. */
-const FREE=true;
+const FREE=false;
 const viewOnly=()=>FREE&&S.space>=0;
 const VIEW_TOOLS=new Set(['pan','zoomext','dist','area','undo','redo','save','saveas','keys','newdoc','opendoc','proonly']);
 let cmEd=null,cmBy='',cmHold=-1e9;   /* the comment being typed, and the reviewer's name */
@@ -1922,12 +1945,26 @@ function sheetInfo(L){
     <p class="hint">${SHEET_NOTE} The sheet is written back when you save as DWG, DXF or a UI-CAD file.</p>`;
 }
 
+function sheetHtml(L){
+  const u=L.u||1,pp=paperOf(L.pw*u,L.ph*u),mgs=L.mg.every(v=>Math.abs(v-L.mg[0])<1e-9),n=L.ents.filter(e=>e.type==='viewport').length;
+  return `<div class="props" id="sheetBox"><label for="shSize">Sheet size</label><select id="shSize">${Object.keys(PAPER).concat(['Custom']).map(k=>`<option${k===pp.name?' selected':''}>${k}</option>`).join('')}</select>
+    <label for="shLand">Orientation</label><select id="shLand"><option value="1"${pp.land?' selected':''}>Landscape</option><option value="0"${pp.land?'':' selected'}>Portrait</option></select>
+    <label for="shW">Width mm</label><input type="number" step="any" min="10" id="shW" value="${+(L.pw*u).toFixed(2)}">
+    <label for="shH">Height mm</label><input type="number" step="any" min="10" id="shH" value="${+(L.ph*u).toFixed(2)}">
+    <label for="shMg">Margin mm</label><input type="number" step="any" min="0" id="shMg" value="${mgs?+(L.mg[0]*u).toFixed(2):''}"${mgs?'':' placeholder="varies"'}>
+    <label for="shMono">Printed lines</label><select id="shMono"><option value="1"${L.mono?' selected':''}>Black</option><option value="0"${L.mono?'':' selected'}>In colour</option></select>
+    <label for="shFr">Viewport frames</label><span><label><input type="checkbox" id="shFr"${L.frames?' checked':''}> print them</label></span>
+    <span class="k">Viewports</span><span class="v">${n}</span><span class="k">Objects</span><span class="v">${S.ents.length-n}</span></div>
+    <div class="btnrow"><button data-act="mview">Add viewport</button><button data-act="titleblk">Add title block</button><button data-act="plot">PDF / Print</button></div>
+    <p class="hint">The dashed line is the printable margin. Double-click inside a viewport to pan and zoom the model through it; double-click outside, or press Esc, to finish. Select a viewport by its frame to set its scale or lock it.</p>`;
+}
+
 function renderProps(){
   invalidate();
   const el=$('props'),sel=S.sel.size?S.ents.filter(e=>S.sel.has(e.id)):[];
   const laySel=cur=>`<label for="pLayer">Layer</label><select id="pLayer">${cur==null?'<option value="" selected>(mixed)</option>':''}${S.layers.map(l=>`<option${l.name===cur?' selected':''}>${esc(l.name)}</option>`).join('')}</select>`;
   if(!sel.length){
-    const L=curLayout();if(L){el.innerHTML=FREE?sheetInfo(L):('');return;}
+    const L=curLayout();if(L){el.innerHTML=FREE?sheetInfo(L):(sheetHtml(L)+'');return;}
     const x=docExtents(S.ents),nb=Object.keys(S.blocks).length;
     el.innerHTML=`<div class="props"><span class="k">Objects</span><span class="v">${S.ents.length}</span>${x?`<span class="k">Extents</span><span class="v">${fmt(x.x1-x.x0)} × ${fmt(x.y1-x.y0)}</span>`:''}${nb?`<span class="k">Blocks</span><span class="v">${nb}</span>`:''}
       <label for="pUnits" title="The unit of one drawing unit. Lengths, coordinates and the CSV exports are in this unit">Units</label><select id="pUnits">${S.units==null?'<option value="" selected>Not set</option>':''}${Object.keys(UNITS).concat(S.units!=null&&!UNITS[S.units]?[S.units]:[]).map(k=>`<option value="${esc(k)}"${String(S.units)===String(k)?' selected':''}>${esc(unitName(+k))}</option>`).join('')}</select></div>
@@ -1956,8 +1993,21 @@ function renderProps(){
 /* change every selected object in one pass (each is swapped for a private copy) and record one undo step */
 function mutSel(fn){let n=0;S.ents=S.ents.map(e=>{if(!S.sel.has(e.id))return e;const k=clone(e);if(fn(k)===false)return e;n++;return touch(k);});if(n)commit();else renderProps();return n;}
 
+function sheetChange(t){
+  const L=curLayout();if(!L)return;const u=L.u||1,pp=paperOf(L.pw*u,L.ph*u);
+  const size=(name,land)=>{const d=PAPER[name];if(!d)return;L.pw=(land?d[1]:d[0])/u;L.ph=(land?d[0]:d[1])/u;};
+  if(t.id==='shSize'){if(t.value==='Custom'){L.pw+=1/u;}else size(t.value,pp.land);}
+  else if(t.id==='shLand'){const land=t.value==='1';if(land!==(L.pw>=L.ph)){const w=L.pw;L.pw=L.ph;L.ph=w;}}
+  else if(t.id==='shW'||t.id==='shH'){const v=parseFloat(t.value);if(v>=10&&v<=5000){if(t.id==='shW')L.pw=v/u;else L.ph=v/u;}}
+  else if(t.id==='shMg'){const v=parseFloat(t.value);if(v>=0&&v<Math.min(L.pw,L.ph)*u/2)L.mg=[v/u,v/u,v/u,v/u];}
+  else if(t.id==='shMono')L.mono=t.value==='1';
+  else if(t.id==='shFr')L.frames=t.checked;
+  else return;
+  commit();
+}
+
 $('props').addEventListener('change',ev=>{
-  const t=ev.target;
+  const t=ev.target;if(t.closest('#sheetBox')){sheetChange(t);return;}
   if(t.id==='pUnits'){if(t.value!==''){S.units=+t.value;commit();log('Drawing units set to '+unitName(S.units)+'. The drawing itself is not resized.');}return;}
   if(!S.sel.size)return;
   if(t.id==='pLayer'){if(t.value)mutSel(e=>{e.layer=t.value;});return;}
@@ -2585,8 +2635,23 @@ const TOOLS={
     point(t,p){if(t.text)return;add(mk('insert',S.cur,{name:t.bname,m:mTrans(p.x,p.y)}));},
     preview:(t,c)=>t.text?[]:[{type:'insert',layer:S.cur,name:t.bname,m:mTrans(c.x,c.y)}]},
   
+  mview:{prompt:t=>t.pts.length?'Viewport: opposite corner':'Viewport: first corner of the window onto the model',free:()=>true,readout:false,
+    init(){if(!inLayout()){log('Viewports belong on a sheet. Open a Layout tab below the drawing first (the + adds one).','err');return false;}},
+    make(a,c){const e={type:'viewport',layer:S.cur,x:Math.min(a.x,c.x),y:Math.min(a.y,c.y),w:Math.abs(c.x-a.x),h:Math.abs(c.y-a.y),cx:0,cy:0,sc:vpScaleOf(100,layU()),locked:false};
+      vpFit(e,docExtents(visibleOf(modelEnts())),layU());return e;},
+    point(t,p){if(!t.pts.length){t.pts.push(p);return;}const a=t.pts[0];if(a.x===p.x||a.y===p.y){log('Pick a corner away from the first one.','err');return;}
+      const e=this.make(a,p);delete e.type;const k=mk('viewport',S.cur,e);S.ents.push(k);S.sel.clear();S.sel.add(k.id);commit();endTool();
+      log('Viewport added at '+vpScaleLabel(k,layU())+'. Set its scale in Properties, or double-click inside it to pan and zoom the model.','res');},
+    preview(t,c){return t.pts.length&&t.pts[0].x!==c.x&&t.pts[0].y!==c.y?[{type:'pline',closed:true,pts:[P(t.pts[0].x,t.pts[0].y),P(c.x,t.pts[0].y),P(c.x,c.y),P(t.pts[0].x,c.y)]}]:[];}},
+  titleblk:{instant(){
+    const L=curLayout();if(!L){log('A title block belongs on a sheet. Open a Layout tab below the drawing first (the + adds one).','err');return;}
+    if(!LM.has('TITLE')){S.layers.push({name:'TITLE',color:'#ffffff',visible:true,locked:false});renderLayers();}
+    const vp=S.ents.find(e=>e.type==='viewport'),u=L.u||1,pp=paperOf(L.pw*u,L.ph*u),d=new Date(),z=n=>String(n).padStart(2,'0');
+    const list=titleBlockEnts(L,{title:S.name&&S.name!=='drawing'?S.name:'',scale:vp?vpScaleLabel(vp,u):'-',size:pp.name==='Custom'?fmtNum(L.pw*u,0)+'x'+fmtNum(L.ph*u,0):pp.name,date:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())});
+    for(const e of list){const t=e.type;delete e.type;S.ents.push(mk(t,'TITLE',e));}
+    commit();log('Added a drawing frame and a title block on layer TITLE. Double-click any of its texts to change it.','res');}},
+  plot:{instant(){openPlot();}},
   
-  proonly:{instant(){log('Sheets, viewports, title blocks, printing to scale and PDF export are not part of UI-CAD Online. They are planned for the later Pro release. PNG saves the current view as a picture.');}},
   
   comment:{prompt:()=>'Comment: click the place on the drawing that the comment is about',readout:false,
     init(){if(inLayout()){log('Comments are pinned to the model. Open the Model tab first.','err');return false;}closeComment();},
@@ -2608,8 +2673,8 @@ const ALIAS={L:'line',LINE:'line',PL:'pline',PLINE:'pline',REC:'rect',RECTANG:'r
   DI:'dist',DIST:'dist',AA:'area',AREA:'area',M:'move',MOVE:'move',CO:'copy',CP:'copy',COPY:'copy',RO:'rotate',ROTATE:'rotate',MI:'mirror',MIRROR:'mirror',SC:'scale',SCALE:'scale',SR:'scaleref',ATTACH:'pickpic',IMAGEATTACH:'pickpic',PDFATTACH:'pickpic',SAVE:'save',QSAVE:'save',SAVEAS:'saveas',
   O:'offset',OFFSET:'offset',TR:'trim',TRIM:'trim',EX:'extend',EXTEND:'extend',F:'fillet',FILLET:'fillet',X:'explode',EXPLODE:'explode',B:'block',BLOCK:'block',I:'insert',INSERT:'insert',
   E:'erase',ERASE:'erase',DEL:'erase',P:'pan',PAN:'pan',Z:'zoomext',ZE:'zoomext',ZOOM:'zoomext',U:'undo',UNDO:'undo',REDO:'redo',
+  MV:'mview',MVIEW:'mview',TB:'titleblk',TITLEBLOCK:'titleblk',PLOT:'plot',PRINT:'plot',PDF:'plot',
   
-  MV:'proonly',MVIEW:'proonly',TB:'proonly',TITLEBLOCK:'proonly',PLOT:'proonly',PRINT:'proonly',PDF:'proonly',
   CM:'comment',COMMENT:'comment',NOTE:'comment',PASTECLIP:'paste',PASTE:'paste',ALL:'selall',NEW:'newdoc',OPEN:'opendoc',KEYS:'keys'};
 function refreshPrompt(){$('prompt').textContent=!T?'Command:':T.selecting?'Select objects, then press Enter:':T.def.prompt(T)+':';
   document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===(T?T.name:'select'))));
@@ -2852,7 +2917,7 @@ $('tfUndo').onclick=()=>undoStep();
   if(/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))$('fileIn').removeAttribute('accept');}
 /* Esc: stop the command, leave an active viewport, clear the selection, close any panel */
 function escapeAll(){drag=null;closeTextEdit(false);closeComment();if(T)endTool();exitVp();if(S.sel.size){S.sel.clear();renderProps();}S.measure=null;cmdIn.value='';closePops();req();}
-const POPS=['help','keys','textOut','saveDlg','impDlg'];
+const POPS=['help','keys','textOut','saveDlg','plotDlg','impDlg'];
 function closePops(){for(const id of POPS)$(id).hidden=true;$('bHelp').setAttribute('aria-expanded','false');}
 function togglePop(id){const was=$(id).hidden;closePops();$(id).hidden=!was;if(id==='help')$('bHelp').setAttribute('aria-expanded',String(was));}
 function selectAll(){if(viewOnly()){log(SHEET_NOTE);return;}S.sel.clear();for(const e of S.ents){const l=LM.get(e.layer);if(l&&l.visible&&!l.locked)S.sel.add(e.id);}S.measure=null;renderProps();req();log('Selected '+S.sel.size+(S.sel.size===1?' object.':' objects.'));}
@@ -2934,7 +2999,7 @@ window.addEventListener('keydown',ev=>{
   if((ev.ctrlKey||ev.metaKey)&&!ev.altKey){
     if(k==='s'){ev.preventDefault();ev.shiftKey?saveAs():save();return;}
     if(k==='o'){ev.preventDefault();$('fileIn').click();return;}
-    
+    if(k==='p'){ev.preventDefault();openPlot();return;}
     if(k==='n'){ev.preventDefault();newDrawing();return;}
     if(field||typing)return;
     if(k==='z'){ev.preventDefault();ev.shiftKey?redo():undoStep();}
@@ -2967,7 +3032,7 @@ const RAIL=[['Draw',[['select','Select','Esc','M3 2l9 5-4 1.5L6.5 13z'],['line',
     ['fillet','Fillet','F','M3 3v5a5 5 0 0 0 5 5h5'],['explode','Explode','X','M8 2v3M8 11v3M2 8h3M11 8h3M4 4l2 2M10 10l2 2M12 4l-2 2M6 10l-2 2'],['erase','Erase','E','M4 4l8 8M12 4l-8 8']]],
   ['Pictures',[['pickpic','Attach PDF / image','','M2.5 3.5h11v9h-11zM2.5 10.5l3.5-3.5 3 3 2-2 2.5 2.5M10.5 6.2a.7.7 0 1 0 .01 0']]],
   ['Blocks',[['block','Make block','B','M3 5l5-2.5L13 5v6l-5 2.5L3 11zM3 5l5 2.5L13 5M8 7.5v6'],['insert','Insert block','I','M3 9v4h10V9M8 2v8M5.5 7.5L8 10l2.5-2.5']]],
-  
+  ['Sheet',[['mview','Viewport','MV','M2.5 3.5h11v9h-11zM5 6h6v4H5z'],['titleblk','Title block','TB','M2.5 3.5h11v9h-11zM8 9.5h5.5M8 9.5v3M8 11h5.5'],['plot','PDF / Print','Ctrl+P','M4.5 6V2.5h7V6M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7v4h-7z']]],
   ['View',[['pan','Pan','P',MOVE_ICON],['zoomext','Zoom extents','Z','M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4']]]];
 $('rail').innerHTML=RAIL.map(([h,ts])=>`<h2>${h}</h2>`+ts.map(([t,n,k,d])=>`<button class="tool" data-t="${t}" aria-pressed="false" title="${n}${k?' ('+k+')':''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg><span>${n}</span><kbd>${k}</kbd></button>`).join('')).join('');
 $('rail').addEventListener('click',ev=>{const b=ev.target.closest('.tool');if(!b)return;b.blur();if(b.dataset.t==='select')escapeAll();else start(b.dataset.t);});
@@ -3507,7 +3572,7 @@ function showImp(){
 }
 $('impMore').onclick=showImp;$('impClose').onclick=()=>{if(S.imp)S.imp.hide=true;renderImp();};$('impDlgClose').onclick=closePops;
 $('bUndo').onclick=()=>undoStep();$('bRedo').onclick=redo;$('bExt').onclick=zoomExtents;
-$('bHelp').onclick=()=>togglePop('help');$('bKeys').onclick=()=>togglePop('keys');
+$('bHelp').onclick=()=>togglePop('help');$('bKeys').onclick=()=>togglePop('keys');$('bPlot').onclick=()=>openPlot();
 $('helpClose').onclick=$('keysClose').onclick=closePops;
 $('panelBtn').onclick=()=>$('side').classList.toggle('open');
 
@@ -3621,14 +3686,187 @@ $('cmBub').addEventListener('pointerdown',ev=>ev.stopPropagation());
 function renderTabs(){
   const el=$('tabs');if(!el)return;
   el.innerHTML=`<button class="tab${S.space<0?' on':''}" data-i="-1" role="tab" aria-selected="${S.space<0}">Model</button>`+
-    S.layouts.map((l,i)=>`<span class="tabw${i===S.space?' on':''}"><button class="tab${i===S.space?' on':''}" data-i="${i}" role="tab" aria-selected="${i===S.space}" title="${FREE?'A sheet from the file, shown for viewing':'Double-click to rename'}">${esc(l.name)}</button>${''}</span>`).join('')+
-    '';
+    S.layouts.map((l,i)=>`<span class="tabw${i===S.space?' on':''}"><button class="tab${i===S.space?' on':''}" data-i="${i}" role="tab" aria-selected="${i===S.space}" title="${FREE?'A sheet from the file, shown for viewing':'Double-click to rename'}">${esc(l.name)}</button>${i===S.space?`<button class="tabx" data-del="${i}" title="Delete this layout" aria-label="Delete layout ${esc(l.name)}">${ICON.del}</button>`:''}</span>`).join('')+
+    `<button class="tab add" id="tabAdd" title="Add a layout: a sheet of paper with viewports onto the model" aria-label="Add a layout">+ Layout</button>`+'';
   el.hidden=FREE&&!S.layouts.length;
 }
 
+function addLayout(){
+  stash();let n=1;while(S.layouts.some(l=>l.name==='Layout'+n))n++;
+  const L=newLayout('Layout'+n,'A3',true),x=docExtents(visibleOf(modelEnts()));
+  if(x){const g=5,e={x:L.mg[0]+g,y:L.mg[1]+g,w:L.pw-L.mg[0]-L.mg[2]-2*g,h:L.ph-L.mg[1]-L.mg[3]-2*g,cx:0,cy:0,sc:1,locked:false};vpFit(e,x,1);L.ents.push(mk('viewport',S.cur,e));}
+  S.layouts.push(L);setSpace(S.layouts.length-1);commit();
+  log('Added '+L.name+': an A3 sheet'+(x?' with one viewport at '+vpScaleLabel(L.ents[0],1):'')+'. Sheet size, margin and title block are in the Properties panel.','res');
+}
+function deleteLayout(i){const L=S.layouts[i];if(!L)return;setSpace(-1);S.layouts.splice(i,1);renderTabs();commit();log('Deleted the layout "'+L.name+'". Undo brings it back.');}
+
 $('tabs').addEventListener('click',ev=>{
-  
-  const b=ev.target.closest('.tab');if(!b)return;b.blur();setSpace(+b.dataset.i);});
+  const d=ev.target.closest('[data-del]');if(d){deleteLayout(+d.dataset.del);return;}
+  const b=ev.target.closest('.tab');if(!b)return;b.blur();if(b.id==='tabAdd'){addLayout();return;}setSpace(+b.dataset.i);});
+
+$('tabs').addEventListener('dblclick',ev=>{
+  const b=ev.target.closest('.tab');if(!b||b.id==='tabAdd'||+b.dataset.i<0)return;const L=S.layouts[+b.dataset.i];
+  const inp=document.createElement('input');inp.type='text';inp.className='ren';inp.id='tabRen';inp.value=L.name;inp.setAttribute('aria-label','Layout name');b.replaceWith(inp);inp.focus();inp.select();
+  let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim().replace(/[<>\/\\":;?*|=`,]/g,'_');
+    if(ok&&v&&v!==L.name){if(v.toLowerCase()==='model'||S.layouts.some(l=>l!==L&&l.name.toLowerCase()===v.toLowerCase()))log('That layout name is already in use.','err');else{L.name=v;commit();}}
+    renderTabs();};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false);});
+  inp.addEventListener('blur',()=>fin(true));
+});
+
+/* ---------- PDF: the calls the drawing code makes on a canvas, written out as vector page content ---------- */
+const WIN1252={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+function pdfString(s){let o='';for(const ch of String(s)){let c=ch.codePointAt(0);if(c>255||(c>=128&&c<160))c=WIN1252[c]||0;if(!c||c<32)return null;
+  o+=c===40||c===41||c===92?'\\'+ch:c<127?ch:'\\'+c.toString(8).padStart(3,'0');}return o;}
+/* wmm by hmm page; the drawing code works in dots, `dots` of them to a millimetre, with y pointing down as on a canvas */
+function PdfPage(wmm,hmm,dots){
+  const k=72/25.4/dots,Hpt=hmm*72/25.4,out=[],st=[],gs={},xo=[],masks=new Map(),jpgs=new Map();let buf='',M=[1,0,0,1,0,0],path=[],last=null;
+  const em={sc:null,fc:null,lw:null,dash:null,al:null};
+  const f=v=>{const r=Math.round(v*100)/100;return r===0?'0':String(r);};
+  const put=t=>{buf+=t+'\n';if(buf.length>262144){out.push(buf);buf='';}};
+  const X=(x,y)=>(M[0]*x+M[2]*y+M[4])*k,Y=(x,y)=>Hpt-(M[1]*x+M[3]*y+M[5])*k,pt=(x,y)=>f(X(x,y))+' '+f(Y(x,y));
+  const rgb=h=>{const c=typeof h==='string'&&h[0]==='#'&&h.length>=7?h:'#000000';return [1,3,5].map(i=>f(parseInt(c.slice(i,i+2),16)/255)).join(' ');};
+  const scaleOf=()=>Math.sqrt(Math.abs(M[0]*M[3]-M[1]*M[2]))*k;
+  const mul=(a,b,c,d,e,g)=>{M=[M[0]*a+M[2]*b,M[1]*a+M[3]*b,M[0]*c+M[2]*d,M[1]*c+M[3]*d,M[0]*e+M[2]*g+M[4],M[1]*e+M[3]*g+M[5]];};
+  /* a matrix A in drawing coordinates, as a PDF matrix */
+  const cm=A=>{const a=M[0]*A[0]+M[2]*A[1],b=M[1]*A[0]+M[3]*A[1],c=M[0]*A[2]+M[2]*A[3],d=M[1]*A[2]+M[3]*A[3],e=M[0]*A[4]+M[2]*A[5]+M[4],g=M[1]*A[4]+M[3]*A[5]+M[5];
+    return [a*k,-b*k,c*k,-d*k,e*k,Hpt-g*k].map(v=>String(Math.round(v*1e5)/1e5)).join(' ');};
+  const alpha=()=>{const a=Math.max(0,Math.min(1,Math.round(c.globalAlpha*100)/100));if(em.al!==a){const n='G'+Math.round(a*100);gs[n]=a;put('/'+n+' gs');em.al=a;}};
+  const strokeState=()=>{alpha();const col=rgb(c.strokeStyle);if(em.sc!==col){put(col+' RG');em.sc=col;}
+    const s=scaleOf(),w=f(Math.max(0.05,c.lineWidth*s));if(em.lw!==w){put(w+' w');em.lw=w;}
+    const d=dash.length?'['+dash.map(v=>f(Math.max(0.05,v*s))).join(' ')+'] 0 d':'[] 0 d';if(em.dash!==d){put(d);em.dash=d;}};
+  const fillState=()=>{alpha();const col=rgb(c.fillStyle);if(em.fc!==col){put(col+' rg');em.fc=col;}};
+  let dash=[];
+  const c={lineWidth:1,strokeStyle:'#000000',fillStyle:'#000000',globalAlpha:1,font:'100px monospace',textAlign:'left',textBaseline:'alphabetic',lineJoin:'round',lineCap:'butt',filter:'none',imageSmoothingQuality:'high',
+    setTransform(a,b,cc,d,e,g){M=[a,b,cc,d,e,g];},transform:mul,translate(x,y){mul(1,0,0,1,x,y);},scale(x,y){mul(x,0,0,y,0,0);},rotate(a){const co=Math.cos(a),si=Math.sin(a);mul(co,si,-si,co,0,0);},
+    save(){st.push({M:M.slice(),lw:c.lineWidth,ss:c.strokeStyle,fs:c.fillStyle,al:c.globalAlpha,dash:dash.slice(),ta:c.textAlign,em:Object.assign({},em)});put('q');},
+    restore(){const q=st.pop();if(!q)return;M=q.M;c.lineWidth=q.lw;c.strokeStyle=q.ss;c.fillStyle=q.fs;c.globalAlpha=q.al;dash=q.dash;c.textAlign=q.ta;Object.assign(em,q.em);put('Q');},
+    setLineDash(d){dash=d?d.slice():[];},
+    beginPath(){path=[];last=null;},
+    moveTo(x,y){path.push(pt(x,y)+' m');last=[x,y];},
+    lineTo(x,y){path.push(pt(x,y)+(last?' l':' m'));last=[x,y];},
+    closePath(){if(path.length)path.push('h');},
+    rect(x,y,w,h){path.push(pt(x,y)+' m',pt(x+w,y)+' l',pt(x+w,y+h)+' l',pt(x,y+h)+' l','h');last=[x,y];},
+    arc(cx,cy,r,a0,a1,ccw){
+      let sw=a1-a0;if(ccw){if(sw<=-TAU)sw=-TAU;else{while(sw>0)sw-=TAU;}}else{if(sw>=TAU)sw=TAU;else{while(sw<0)sw+=TAU;}}
+      const sx=cx+r*Math.cos(a0),sy=cy+r*Math.sin(a0);
+      if(!last)path.push(pt(sx,sy)+' m');else if(Math.abs(last[0]-sx)>1e-9*(Math.abs(sx)+1)||Math.abs(last[1]-sy)>1e-9*(Math.abs(sy)+1))path.push(pt(sx,sy)+' l');
+      const n=Math.max(1,Math.ceil(Math.abs(sw)/(Math.PI/2)-1e-9)),da=sw/n,t=4/3*Math.tan(da/4);
+      for(let i=0;i<n;i++){const u0=a0+i*da,u1=u0+da,c0=Math.cos(u0),s0=Math.sin(u0),c1=Math.cos(u1),s1=Math.sin(u1);
+        path.push(pt(cx+r*(c0-t*s0),cy+r*(s0+t*c0))+' '+pt(cx+r*(c1+t*s1),cy+r*(s1-t*c1))+' '+pt(cx+r*c1,cy+r*s1)+' c');}
+      last=[cx+r*Math.cos(a0+sw),cy+r*Math.sin(a0+sw)];},
+    stroke(){if(!path.length)return;strokeState();put(path.join('\n')+'\nS');},
+    fill(rule){if(!path.length)return;fillState();put(path.join('\n')+(rule==='evenodd'?'\nf*':'\nf'));},
+    clip(rule){if(!path.length)return;put(path.join('\n')+(rule==='evenodd'?'\nW* n':'\nW n'));},
+    fillRect(x,y,w,h){fillState();put(pt(x,y)+' m '+pt(x+w,y)+' l '+pt(x+w,y+h)+' l '+pt(x,y+h)+' l f');},
+    strokeRect(x,y,w,h){const p=path,l=last;c.beginPath();c.rect(x,y,w,h);c.stroke();path=p;last=l;},
+    fillText(s,x,y){
+      s=String(s);if(!s.trim())return;const size=parseFloat(c.font)||100,enc=pdfString(s);fillState();
+      if(enc!=null){const w=s.length*0.6*size,dx=c.textAlign==='center'?-w/2:c.textAlign==='right'?-w:0;
+        put('BT /F1 '+f(size)+' Tf '+cm([1,0,0,-1,x+dx,y])+' Tm ('+enc+') Tj ET');return;}
+      /* letters the built-in PDF font does not have (Cyrillic and others): placed as a sharp one-colour picture of the text */
+      const key=size+'|'+s;let m=masks.get(key);
+      if(!m){const P0=150,cvs=document.createElement('canvas'),g0=cvs.getContext('2d');g0.font=P0+'px '+FONT;const tw=g0.measureText(s).width;
+        cvs.width=Math.ceil(tw)+12;cvs.height=Math.ceil(P0*1.5);const g=cvs.getContext('2d');g.font=P0+'px '+FONT;g.textBaseline='alphabetic';g.fillStyle='#000';g.fillText(s,6,P0*1.1);
+        const d=g.getImageData(0,0,cvs.width,cvs.height).data,rb=Math.ceil(cvs.width/8),bits=new Uint8Array(rb*cvs.height);
+        for(let yy=0;yy<cvs.height;yy++)for(let xx=0;xx<cvs.width;xx++)if(d[(yy*cvs.width+xx)*4+3]>110)bits[yy*rb+(xx>>3)]|=128>>(xx&7);
+        m={name:'T'+xo.length,w:cvs.width,h:cvs.height,q:size/P0,tw,base:P0*1.1};xo.push({name:m.name,dict:'/Type /XObject /Subtype /Image /Width '+m.w+' /Height '+m.h+' /ImageMask true /BitsPerComponent 1 /Decode [1 0]',data:bits,flate:true});masks.set(key,m);}
+      const dx=c.textAlign==='center'?-m.tw*m.q/2:c.textAlign==='right'?-m.tw*m.q:0;
+      put('q '+cm([m.w*m.q,0,0,-m.h*m.q,x+dx-6*m.q,y+(m.h-m.base)*m.q])+' cm /'+m.name+' Do Q');},
+    drawImage(bmp,x,y){
+      let j=jpgs.get(bmp);
+      if(!j){const cvs=document.createElement('canvas');cvs.width=bmp.width;cvs.height=bmp.height;const g=cvs.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cvs.width,cvs.height);g.drawImage(bmp,0,0);
+        j={name:'P'+xo.length,w:cvs.width,h:cvs.height};xo.push({name:j.name,dict:'/Type /XObject /Subtype /Image /Width '+j.w+' /Height '+j.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',data:unb64(cvs.toDataURL('image/jpeg',0.9).split(',')[1])});jpgs.set(bmp,j);}
+      alpha();put('q '+cm([j.w,0,0,-j.h,x||0,(y||0)+j.h])+' cm /'+j.name+' Do Q');},
+  };
+  put('1 j 0 J');
+  async function deflate(u8){if(typeof CompressionStream==='undefined')return null;try{return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());}catch(e){return null;}}
+  async function finish(title){
+    while(st.length)c.restore();out.push(buf);buf='';
+    const enc=new TextEncoder(),chunks=[],offs=[];let pos=0;
+    const w=d=>{const u=typeof d==='string'?enc.encode(d):d;chunks.push(u);pos+=u.length;};
+    const obj=(n,body,stream)=>{offs[n]=pos;w(n+' 0 obj\n<< '+body+(stream?' /Length '+stream.length:'')+' >>\n');if(stream){w('stream\n');w(stream);w('\nendstream\n');}w('endobj\n');};
+    w('%PDF-1.4\n%âãÏÓ\n');
+    let content=enc.encode(out.join(''));const z=await deflate(content);
+    const xn=xo.map((o,i)=>6+i);
+    obj(1,'/Type /Catalog /Pages 2 0 R');
+    obj(2,'/Type /Pages /Kids [3 0 R] /Count 1');
+    obj(3,'/Type /Page /Parent 2 0 R /MediaBox [0 0 '+f(wmm*72/25.4)+' '+f(Hpt)+'] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << '+
+      Object.keys(gs).map(n=>'/'+n+' << /CA '+gs[n]+' /ca '+gs[n]+' >>').join(' ')+' >> /XObject << '+xo.map((o,i)=>'/'+o.name+' '+xn[i]+' 0 R').join(' ')+' >> >>');
+    obj(4,z?'/Filter /FlateDecode':'',z||content);
+    obj(5,'/Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding');
+    for(let i=0;i<xo.length;i++){const o=xo[i];let d=o.data,extra='';if(o.flate){const zz=await deflate(d);if(zz){d=zz;extra=' /Filter /FlateDecode';}}obj(xn[i],o.dict+extra,d);}
+    const n=6+xo.length;offs[n]=pos;w(n+' 0 obj\n<< /Title ('+(pdfString(title||'')||'drawing')+') /Producer (UI-CAD) >>\nendobj\n');
+    const xref=pos;w('xref\n0 '+(n+1)+'\n0000000000 65535 f \n');for(let i=1;i<=n;i++)w(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+    w('trailer\n<< /Size '+(n+1)+' /Root 1 0 R /Info '+n+' 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+    const all=new Uint8Array(pos);let o=0;for(const ch of chunks){all.set(ch,o);o+=ch.length;}return all;
+  }
+  return {ctx:c,finish,ops:()=>out.length};
+}
+/* ---------- printing a sheet: vector PDF, or a picture handed to the browser's print dialog ---------- */
+/* draw one sheet with the ordinary drawing code onto any canvas-like target; z is dots for one sheet unit */
+async function plotInto(c,L,z,note){
+  const R=mkR(c,40);prepCtx(c);paperPass(R,L,z/(L.u||1),true);
+  const it=walk(R,L.ents,{a:z,b:0,c:0,d:-z,e:0,f:L.ph*z},{x0:0,y0:0,x1:L.pw,y1:L.ph},z,null,null,0,true);let n=0;
+  for(;;){R.t0=performance.now();if(it.next().done)break;if(note&&(++n&7)===0)progress(note+' '+R.n+' objects ...');await breathe();}
+  flush(R);
+}
+/* the sheet to print: the layout on screen, or for the model a sheet with one window fitted to the drawing or to the view */
+function plotSheet(){
+  const L=curLayout();if(L){stash();return Object.assign({},L,{mono:$('plMono').value==='1',frames:$('plFrames').checked});}
+  const size=$('plSize').value,land=$('plLand').value==='1',T0=newLayout(S.name,size,land),area=$('plArea').value;
+  const x=area==='view'?viewOf(S.cam):docExtents(visible());if(!x)return null;
+  const e={x:T0.mg[0],y:T0.mg[1],w:T0.pw-T0.mg[0]-T0.mg[2],h:T0.ph-T0.mg[1]-T0.mg[3],cx:(x.x0+x.x1)/2,cy:(x.y0+x.y1)/2,sc:1,locked:false};
+  const fit=$('plScale').value;
+  if(fit==='fit')e.sc=Math.min(e.w/Math.max(x.x1-x.x0,1e-9),e.h/Math.max(x.y1-x.y0,1e-9));else e.sc=vpScaleOf(parseFloat(fit),1);
+  T0.ents=[mk('viewport',S.cur,e)];T0.mono=$('plMono').value==='1';T0.frames=false;T0._scale=vpScaleLabel(e,1);return T0;
+}
+function plNote(){
+  const L=curLayout();$('plModel').hidden=!!L;$('plFramesRow').hidden=$('plFramesRow2').hidden=!L;
+  if(L){const u=L.u||1,pp=paperOf(L.pw*u,L.ph*u);$('plInfo').textContent='Layout "'+L.name+'": '+(pp.name==='Custom'?'':pp.name+' ')+(L.pw>=L.ph?'landscape':'portrait')+', '+fmtNum(L.pw*u,1)+' × '+fmtNum(L.ph*u,1)+' mm, at the scale of each viewport.';return;}
+  const d=PAPER[$('plSize').value],land=$('plLand').value==='1',fit=$('plScale').value,x=$('plArea').value==='view'?viewOf(S.cam):docExtents(visible());let t='The model on one sheet. ';
+  if(x){const w=(land?d[1]:d[0])-20,h=(land?d[0]:d[1])-20,n=Math.max((x.x1-x.x0)/w,(x.y1-x.y0)/h);t+=fit==='fit'?'Fitted to the sheet, about 1:'+fmtNum(n,1)+'.':parseFloat(fit)<n*0.999?'At 1:'+fit+' the drawing is larger than the sheet and will be cut off (it needs about 1:'+fmtNum(n,1)+').':'True scale 1:'+fit+'.';}
+  $('plInfo').textContent=t+' For several views or a title block, add a Layout (tab below the drawing).';
+}
+function openPlot(){
+  if(!curLayout()&&!S.ents.length){log('The drawing is empty, there is nothing to print.','err');return;}
+  const L=curLayout();if(L){$('plMono').value=L.mono?'1':'0';$('plFrames').checked=!!L.frames;}
+  closePops();plNote();$('plotDlg').hidden=false;$('plPdf').focus();
+}
+['plSize','plLand','plArea','plScale'].forEach(id=>$(id).onchange=plNote);
+$('plCancel').onclick=closePops;
+async function plotPdf(){
+  if(busy){log('Another file is still being processed.','err');return;}
+  const L=plotSheet();if(!L){log('There is nothing to print.','err');return;}
+  busy=true;closePops();const t0=performance.now(),u=L.u||1,dots=600/25.4;
+  try{progress('Writing the PDF ...');
+    const pg=PdfPage(L.pw*u,L.ph*u,dots);await plotInto(pg.ctx,L,dots*u,'Writing the PDF:');
+    const bytes=await pg.finish(S.name+' '+L.name),name=baseName()+(curLayout()?'-'+L.name.replace(/[^\w.-]+/g,'_'):'')+'.pdf';
+    if(progEl)progEl.remove();S.lastPdf=bytes;
+    if(await saveOut(name,bytes,{pdf:true}))log('PDF: '+fmtNum(L.pw*u,1)+' × '+fmtNum(L.ph*u,1)+' mm, vector, '+(bytes.length/1024).toFixed(0)+' KB, in '+((performance.now()-t0)/1000).toFixed(1)+' s. Print it at 100% ("actual size") to keep the scale.','res');
+  }catch(e){if(progEl)progEl.remove();log('Could not write the PDF: '+(e&&e.message||e),'err');}
+  busy=false;
+}
+async function plotPrint(){
+  if(busy){log('Another file is still being processed.','err');return;}
+  const L=plotSheet();if(!L){log('There is nothing to print.','err');return;}
+  busy=true;closePops();
+  try{progress('Preparing the page for printing ...');
+    const u=L.u||1,wi=L.pw*u/25.4,hi=L.ph*u/25.4,dpi=Math.max(72,Math.min(300,Math.floor(15000/Math.max(wi,hi)),Math.floor(Math.sqrt(64e6/(wi*hi))))),z=dpi/25.4*u;
+    const k=document.createElement('canvas');k.width=Math.round(L.pw*z);k.height=Math.round(L.ph*z);const g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,k.width,k.height);
+    await plotInto(g,L,z,'Preparing the page:');
+    const blob=await new Promise(r=>k.toBlob(r,'image/png'));if(!blob)throw new Error('the page is too large for this browser');
+    const img=$('printImg'),url=URL.createObjectURL(blob);img.src=url;try{await img.decode();}catch(e){}
+    $('printCss').textContent='@page{size:'+(L.pw*u).toFixed(2)+'mm '+(L.ph*u).toFixed(2)+'mm;margin:0}@media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important;display:block!important}body>*{display:none!important}#printBox{display:block!important}#printImg{display:block;width:'+(L.pw*u).toFixed(2)+'mm;height:'+(L.ph*u).toFixed(2)+'mm}}';
+    if(progEl)progEl.remove();S.printInfo={w:k.width,h:k.height,dpi};
+    log('Print dialog: choose the paper '+fmtNum(L.pw*u,0)+' × '+fmtNum(L.ph*u,0)+' mm, margins "None" and scale 100% to keep the drawing scale. The page is a '+dpi+' dpi picture; the PDF button gives sharper vector lines.','res');
+    await breathe();
+    try{window.print();}catch(e){log('This view does not allow the print dialog. Use the PDF button and print the PDF.','err');}
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){if(progEl)progEl.remove();log('Could not prepare the page: '+(e&&e.message||e),'err');}
+  busy=false;
+}
+$('plPdf').onclick=plotPdf;$('plPrint').onclick=plotPrint;
 
 
 /* ---------- start ---------- */
@@ -3657,6 +3895,6 @@ $('tabs').addEventListener('click',ev=>{
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(invalidate);
 })();
 </script>
-<script src="../../feedback.js" data-source="editor" data-version="Online 2026-12-08 (fc377483)" data-after="#bHelp" defer></script>
+<script src="../../feedback.js" data-source="editor" data-version="Online 2026-12-10 (5d447051)" data-after="#bHelp" defer></script>
 </body>
 </html>

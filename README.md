@@ -15,12 +15,16 @@ Static site plus one small Worker. Cloudflare builds and deploys every push to `
 
 ## Editor fixes made on the built file
 
-The editor source lives outside this repository. Until a fix below is in that source, run its script after copying
-a new build to `cad/app/`. A script does nothing when the build already has the fix. Order, every time:
+The editor source lives outside this repository. Since 10 Dec 2026 the site publishes the FULL edition of the editor
+for free (the `full/` folder of the editor's `build.py`: sheets, viewports, title blocks, PDF / Print), not `pub/`.
+Copy the four files of `full/` to `cad/app/`; never the offline single file `UI-CAD-offline.html` or the Pro file.
+Until a fix below is in that source, run its script after copying a new build to `cad/app/`. A script does nothing
+when the build already has the fix. Order, every time:
 
     python3 tools/patch_undo_step.py
     python3 tools/patch_hardening.py
     python3 tools/patch_phone_open.py
+    python3 tools/patch_online_all_features.py
     python3 tools/add_feedback.py YYYY-MM-DD      (build date)
     python3 tools/make_headers.py                 (always last: it hashes the page scripts)
 
@@ -34,6 +38,10 @@ a new build to `cad/app/`. A script does nothing when the build already has the 
 - `tools/patch_phone_open.py` (9 Dec 2026): DWG and DXF open from a phone. On Android, iPhone and iPad the Open file
   box lists every file (iOS greyed out .dwg/.dxf when the box asked for those extensions); a drawing picked in the
   Attach PDF / image box is opened as a drawing instead of being refused as "not a PDF, PNG or JPG file".
+- `tools/patch_online_all_features.py` (10 Dec 2026): checks that the build is the full edition and puts the
+  "Online" tag back beside the UI-CAD name (the full build leaves it out), so the editor looks as before with every
+  feature free. No payment, subscription, licence key or account. The offline file and the Pro licence layer (branch
+  `editions`) stay unpublished for a later paid release; `tools/check_publish.mjs` refuses them.
 - `tools/make_headers.py`: writes `_headers` (security headers for static pages, Content-Security-Policy in report-only
   mode). `--enforce` switches the policy from reporting to blocking.
 
@@ -44,6 +52,9 @@ a new build to `cad/app/`. A script does nothing when the build already has the 
     python3 tests/hardening_test.py                recovery copies, outbound requests, file import, CSV, headers
     python3 tests/publish_test.py                  what is served, the limits of the form and of the staff addresses
     python3 tests/phone_open_test.py               opening DWG/DXF as Android, iPhone, iPad and desktop (own server)
+    python3 tests/free_all_features_test.py        a new visitor online: DWG/DXF, edit, save, sheets, PDF, print,
+                                                   no payment or licence prompt; no offline use (own server; ezdxf,
+                                                   pdfplumber)
 
 Limits are counted per minute and per 10 minutes, so start `wrangler dev` again before each of the three scripts.
 All use synthetic data and local addresses only. `hardening_test.py` also runs the build of commit 3d582c9 (before the
@@ -56,7 +67,10 @@ before every deploy and preview upload (`build` in `wrangler.jsonc`) and stops t
 
 - a file would be published that `tools/publish-allowlist.txt` does not name, or a required file is missing;
 - a published file carries a source map, a private key, a licence file or an environment file;
-- `cad/app/index.html` contains Pro-only, payment or licence code (only the `pub/` build of the editor goes there);
+- `cad/app/index.html` contains payment or licence code, is the offline single file, is the reduced `pub/` build,
+  lacks sheets or printing, or has lost the "Online" tag (only the `full/` build, patched as above, goes there);
+- a published file is named like, links to, or switches on an offline copy of the editor (download, service worker,
+  web app manifest);
 - the script of the private feedback table is not named in the enforced policy for `/admin/*` in `_headers`
   (run `python3 tools/make_headers.py`).
 
