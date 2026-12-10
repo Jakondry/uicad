@@ -6,7 +6,9 @@
 // that list itself and stops the build (exit code 1) when:
 //   1. a file would be published that tools/publish-allowlist.txt does not name, or a required file is missing;
 //   2. a published file carries a source map, a private key, a licence file or an environment file;
-//   3. the free editor (cad/app/index.html) contains Pro-only code, payment code or licence code;
+//   3. the editor (cad/app/index.html) contains payment or licence code, is the offline single file, or is the reduced
+//      pub/ build (since 10 Dec 2026 the site publishes the full edition for free: tools/patch_online_all_features.py);
+//   3b. a published file is, links to, or switches on an offline copy of the editor (download or service worker);
 //   4. the script of the private feedback table no longer matches the hash in _headers.
 // It reads files only. Nothing is changed and nothing is sent anywhere.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -77,15 +79,27 @@ for (const f of published) {
   for (const [re, what] of BAD_TEXT) if (re.test(text)) fail(`"${f}" contains ${what}.`);
 }
 
-// --- 3. the free editor must not carry Pro, payment or licence code
-const FREE = 'cad/app/index.html';
-if (existsSync(join(ROOT, FREE))) {
-  const t = readFileSync(join(ROOT, FREE), 'latin1');
-  const PRO = ['PdfPage', 'plotPdf', 'plotPrint', 'openPlot', 'addLayout', 'deleteLayout', 'sheetChange', 'window.print', 'plotDlg', 'bPlot', 'tabAdd', "'mview'", "'titleblk'",
-    'UI-CAD-LICENCE', 'uicad.pro.', 'pro-edition', '/api/orders', '/_pro/', 'epayment.kz', 'homebank.kz', 'kaspi'];
-  const found = PRO.filter(k => t.includes(k));
-  if (found.length) fail(`${FREE} contains Pro-only, payment or licence code (${found.join(', ')}). Only the "pub/" build of the editor may be copied to cad/app/.`);
-  if (!/const FREE\s*=\s*true\s*;/.test(t)) fail(`${FREE} is not the free edition (the line "const FREE=true;" is missing).`);
+// --- 3. the editor is free: every feature (sheets, printing, PDF), no payment or licence code, not the offline file
+// Since 10 Dec 2026 the full/ build is published as UI-CAD Online (README, tools/patch_online_all_features.py).
+const EDITOR = 'cad/app/index.html';
+if (existsSync(join(ROOT, EDITOR))) {
+  const t = readFileSync(join(ROOT, EDITOR), 'latin1');
+  const PAID = ['UI-CAD-LICENCE', 'uicad.pro.', 'pro-edition', '/api/orders', '/_pro/', 'epayment.kz', 'homebank.kz', 'kaspi'];
+  const found = PAID.filter(k => t.includes(k));
+  if (found.length) fail(`${EDITOR} contains payment or licence code (${found.join(', ')}). Copy the plain full/ build of the editor, never the Pro file.`);
+  if (/window\.DWGBRIDGE_GZ_B64\s*=\s*"|window\.PDFJS_GZ\s*=\s*\{/.test(t)) fail(`${EDITOR} is the offline single file (it carries the DWG converter and PDF.js inside). Copy the full/ folder instead.`);
+  if (/const FREE\s*=\s*true\s*;/.test(t)) fail(`${EDITOR} is the reduced pub/ build without sheets and printing. Copy the full/ build and run tools/patch_online_all_features.py.`);
+  if (!['plotPdf', 'plotPrint', 'addLayout'].every(k => t.includes(k))) fail(`${EDITOR} is missing sheets or printing (plotPdf, plotPrint, addLayout). Copy the full/ build.`);
+  if (!t.includes('<span class="ed">Online</span>')) fail(`${EDITOR} has lost the "Online" tag. Run python3 tools/patch_online_all_features.py.`);
+}
+
+// --- 3b. no offline copy of the editor: not served, not linked, no service worker (kept for a later paid release)
+for (const f of published) {
+  if (/offline/i.test(f)) fail(`"${f}": the offline editor is not published (it is kept for a later paid release).`);
+  if (!TEXT_FILE.test(f)) continue;
+  const text = readFileSync(join(ROOT, f), 'latin1');
+  if (/ui-cad-offline|UI-CAD-offline|cad\/download\//i.test(text)) fail(`"${f}" links to the offline editor, which is not published.`);
+  if (/serviceWorker\s*\.\s*register|\.webmanifest|rel=["']?manifest/.test(text)) fail(`"${f}" sets up an offline mode (service worker or web app manifest), which is not published.`);
 }
 
 // --- 4. the private table's script and its hash in _headers (written by tools/make_headers.py)

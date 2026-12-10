@@ -14,7 +14,7 @@
   ! Referrer-Policy
   Referrer-Policy: no-referrer
   ! Content-Security-Policy-Report-Only
-  Content-Security-Policy-Report-Only: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-eYJzF7OhFswai8Tl658dNjsXtDz73hkHiLhezuYLG8Y=' 'sha256-cDJ76OculEgpsJdhkQCpb37e+izgPGiShABhY2NK3xI='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy-Report-Only: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-eYJzF7OhFswai8Tl658dNjsXtDz73hkHiLhezuYLG8Y=' 'sha256-wrKDfPvz6oCV1trfg0CwA6I6m2ZegCz0lXwEUU+nDfM='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
 
 /cad/app/
   ! Cache-Control
