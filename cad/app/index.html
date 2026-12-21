@@ -2695,12 +2695,22 @@ function start(name){
   const def=TOOLS[name];if(name==='select'||!def){endTool();return;}
   if(viewOnly()&&!VIEW_TOOLS.has(name)){log(SHEET_NOTE+' Open the Model tab to draw and edit.','err');return;}
   if(def.instant){def.instant();return;}
-  T=null;S.measure=null;lastCmd=name;
+  if(T)stopTool();T=null;S.measure=null;lastCmd=name;
   const t={name,def,pts:[],selecting:!!def.needsSel&&S.sel.size===0};
   if(def.init&&def.init(t)===false){refreshPrompt();return;}
   T=t;refreshPrompt();req();
 }
 function endTool(){T=null;cursor.snap=null;refreshPrompt();req();}
+/* Stops the running command from outside (Esc, Cancel, the Select tool, another command) and keeps what was drawn:
+   a polyline with 2 or more points is added as an open polyline, as Enter would. Line segments are already in. */
+function stopTool(){
+  const t=T;
+  if(t&&t.name==='pline'&&!t.selecting&&t.pts.length>1){
+    add(mk('pline',S.cur,{pts:t.pts.map(p=>P(p.x,p.y)),closed:false}));
+    log('Polyline kept ('+t.pts.length+' points). Undo takes it back.');
+  }
+  endTool();
+}
 function toolPoint(p){if(!T||T.selecting||!T.def.point)return;if(T.text&&T.name!=='text')return;T.def.point(T,p);refreshPrompt();req();}
 function toolEnter(){
   if(T.selecting){if(S.sel.size){T.selecting=false;refreshPrompt();req();}else endTool();return;}
@@ -2928,7 +2938,7 @@ $('tfUndo').onclick=()=>undoStep();
   const ua=navigator.userAgent;
   if(/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))$('fileIn').removeAttribute('accept');}
 /* Esc: stop the command, leave an active viewport, clear the selection, close any panel */
-function escapeAll(){drag=null;closeTextEdit(false);closeComment();if(T)endTool();exitVp();if(S.sel.size){S.sel.clear();renderProps();}S.measure=null;cmdIn.value='';closePops();req();}
+function escapeAll(){drag=null;closeTextEdit(false);closeComment();if(T)stopTool();exitVp();if(S.sel.size){S.sel.clear();renderProps();}S.measure=null;cmdIn.value='';closePops();req();}
 const POPS=['help','keys','textOut','saveDlg','plotDlg','impDlg'];
 function closePops(){for(const id of POPS)$(id).hidden=true;$('bHelp').setAttribute('aria-expanded','false');}
 function togglePop(id){const was=$(id).hidden;closePops();$(id).hidden=!was;if(id==='help')$('bHelp').setAttribute('aria-expanded',String(was));}

@@ -26,6 +26,7 @@ when the build already has the fix. Order, every time:
     python3 tools/patch_phone_open.py
     python3 tools/patch_online_all_features.py
     python3 tools/patch_polyline_area.py
+    python3 tools/patch_esc_keeps_drawing.py
     python3 tools/add_feedback.py YYYY-MM-DD      (build date)
     python3 tools/make_headers.py                 (always last: it hashes the page scripts)
 
@@ -47,6 +48,9 @@ when the build already has the fix. Order, every time:
   not only of closed ones. An open polyline shows "Area (if closed)" (closed by a straight segment back to its first
   point, as the Area command and AutoCAD give it); one that ends on its first point shows "Area". Several selected
   objects show "Total area" beside "Total length". The CSV export is unchanged.
+- `tools/patch_esc_keeps_drawing.py` (21 Dec 2026): Esc during the Polyline command ends it and keeps the polyline
+  drawn so far (2 or more points) instead of throwing it away; the same for the Cancel button, the Select tool and
+  starting another command. Undo takes it back in one step. Line segments were already kept.
 - `tools/make_headers.py`: writes `_headers` (security headers for static pages, Content-Security-Policy in report-only
   mode). `--enforce` switches the policy from reporting to blocking.
 
@@ -62,6 +66,8 @@ when the build already has the fix. Order, every time:
                                                    pdfplumber)
     python3 tests/polyline_area_test.py            polyline Area in Properties: open, ending on the first point,
                                                    closed, several selected (own server)
+    python3 tests/esc_keeps_drawing_test.py        Esc, Cancel or another command keep the lines and polylines
+                                                   drawn so far (own server)
 
 Limits are counted per minute and per 10 minutes, so start `wrangler dev` again before each of the three scripts.
 All use synthetic data and local addresses only. `hardening_test.py` also runs the build of commit 3d582c9 (before the
