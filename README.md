@@ -25,6 +25,7 @@ when the build already has the fix. Order, every time:
     python3 tools/patch_hardening.py
     python3 tools/patch_phone_open.py
     python3 tools/patch_online_all_features.py
+    python3 tools/patch_polyline_area.py
     python3 tools/add_feedback.py YYYY-MM-DD      (build date)
     python3 tools/make_headers.py                 (always last: it hashes the page scripts)
 
@@ -42,6 +43,10 @@ when the build already has the fix. Order, every time:
   "Online" tag back beside the UI-CAD name (the full build leaves it out), so the editor looks as before with every
   feature free. No payment, subscription, licence key or account. The offline file and the Pro licence layer (branch
   `editions`) stay unpublished for a later paid release; `tools/check_publish.mjs` refuses them.
+- `tools/patch_polyline_area.py` (21 Dec 2026): Properties shows the Area of every polyline with 3 or more vertices,
+  not only of closed ones. An open polyline shows "Area (if closed)" (closed by a straight segment back to its first
+  point, as the Area command and AutoCAD give it); one that ends on its first point shows "Area". Several selected
+  objects show "Total area" beside "Total length". The CSV export is unchanged.
 - `tools/make_headers.py`: writes `_headers` (security headers for static pages, Content-Security-Policy in report-only
   mode). `--enforce` switches the policy from reporting to blocking.
 
@@ -55,6 +60,8 @@ when the build already has the fix. Order, every time:
     python3 tests/free_all_features_test.py        a new visitor online: DWG/DXF, edit, save, sheets, PDF, print,
                                                    no payment or licence prompt; no offline use (own server; ezdxf,
                                                    pdfplumber)
+    python3 tests/polyline_area_test.py            polyline Area in Properties: open, ending on the first point,
+                                                   closed, several selected (own server)
 
 Limits are counted per minute and per 10 minutes, so start `wrangler dev` again before each of the three scripts.
 All use synthetic data and local addresses only. `hardening_test.py` also runs the build of commit 3d582c9 (before the

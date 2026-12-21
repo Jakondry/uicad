@@ -1872,6 +1872,17 @@ $('bLayer').onclick=()=>{let n=1;while(LM.has('Layer'+n))n++;const pal=['#00ffff
   S.layers.push({name:'Layer'+n,color:pal[(S.layers.length-1)%pal.length],visible:true,locked:false});S.cur='Layer'+n;renderLayers();commit();};
 
 /* ---------- properties ---------- */
+/* the area a polyline encloses, open or closed: an open one is closed by a straight segment from its last point back
+   to its first (the bulge stored on its last point belongs to no segment). null below 3 vertices.
+   ends: the open polyline's last point lies on its first one, so the shape is closed in fact */
+function plineArea(e){
+  if(e.type!=='pline'||e.pts.length<3)return null;
+  if(e.closed)return {a:entArea(e),open:false};
+  const n=e.pts.length,a=e.pts[0],z=e.pts[n-1],pts=e.pts.slice(0,n-1).concat([P(z.x,z.y)]),x=bbox(e),tol=1e-9*Math.max(1,x.x1-x.x0,x.y1-x.y0);
+  return {a:Math.abs(polyArea(pts)),open:dist(a,z)>tol};
+}
+/* the area shown in Properties for a selected object, or null */
+const propArea=e=>{if(e.type==='pline'){const r=plineArea(e);return r?r.a:null;}return e.type==='circle'||e.type==='hatch'?entArea(e):null;};
 const TYPE_NAME={line:'Line',pline:'Polyline',circle:'Circle',arc:'Arc',text:'Text',dim:'Dimension',point:'Point',hatch:'Hatch',insert:'Block',image:'Picture',viewport:'Viewport'};
 const DIM_NAME={h:'Horizontal',v:'Vertical',rot:'Rotated',aligned:'Aligned',rad:'Radius',dia:'Diameter'};
 const layU=()=>{const L=curLayout();return L?L.u||1:1;};
@@ -1883,7 +1894,7 @@ function propRows(e){
     case 'point':ed('X','x');ed('Y','y');break;
     case 'circle':ed('Centre X','cx');ed('Centre Y','cy');ed('Radius','r');ro('Circumference',fmt(entLength(e)));ro('Area',fmt(entArea(e)));break;
     case 'arc':ed('Centre X','cx');ed('Centre Y','cy');ed('Radius','r');ed('Start angle','a1','deg');ed('End angle','a2','deg');ro('Length',fmt(entLength(e)));break;
-    case 'pline':ro('Vertices',e.pts.length);ed('Closed','closed','bool');ro('Length',fmt(entLength(e)));if(e.closed)ro('Area',fmt(entArea(e)));break;
+    case 'pline':ro('Vertices',e.pts.length);ed('Closed','closed','bool');ro('Length',fmt(entLength(e)));{const A=plineArea(e);if(A)ro(A.open?'Area (if closed)':'Area',fmt(A.a));}break;
     case 'text':ed('Text','s','str');ed('Height','h');ed('Rotation','rot','deg');ed('Align','ha','opt',[[0,'Left'],[1,'Centre'],[2,'Right']]);ed('X','x');ed('Y','y');break;
     case 'dim':ro('Kind',DIM_NAME[e.mode]||e.mode);ro('Measured',fmt(dimGeom(e).val*(e.lf||1)));ed('Text','txt','ostr');ed('Text height','h');break;
     case 'hatch':ed('Pattern','pat','opt',[['ANSI31','Lines (ANSI31)'],['SOLID','Solid fill']].concat(e.solid||e.pat==='ANSI31'?[]:[[e.pat,e.pat]]));
@@ -1979,8 +1990,9 @@ function renderProps(){
   const list=one?sel:rows.length&&rows[0].k==='th'?sel.filter(k=>k.type==='text'||k.type==='dim'):sel;
   let head;
   if(one)head=`<span class="k">Type</span><span class="v">${esc(TYPE_NAME[e.type])} #${esc(e.id)}</span>`;
-  else{const kinds={};sel.forEach(k=>kinds[TYPE_NAME[k.type]]=(kinds[TYPE_NAME[k.type]]||0)+1);const tot=sel.reduce((a,k)=>a+(k.type==='dim'?0:entLength(k)),0);
-    head=`<span class="k">Selected</span><span class="v">${sel.length} objects: ${esc(Object.entries(kinds).map(([k,v])=>v+' '+k).join(', '))}</span><span class="k">Total length</span><span class="v">${fmt(tot)}</span>`;}
+  else{const kinds={};sel.forEach(k=>kinds[TYPE_NAME[k.type]]=(kinds[TYPE_NAME[k.type]]||0)+1);const tot=sel.reduce((a,k)=>a+(k.type==='dim'?0:entLength(k)),0),ar=sel.map(propArea).filter(v=>v!=null);
+    head=`<span class="k">Selected</span><span class="v">${sel.length} objects: ${esc(Object.entries(kinds).map(([k,v])=>v+' '+k).join(', '))}</span><span class="k">Total length</span><span class="v">${fmt(tot)}</span>`+
+      (ar.length?`<span class="k">Total area</span><span class="v">${fmt(ar.reduce((s,v)=>s+v,0))}</span>`:'');}
   el.innerHTML=`<div class="props">${head}${laySel(lay)}
     <label for="pColBy">Colour</label><span class="colrow"><input type="color" id="pCol" value="${esc(own(e)?e.color:L0.color)}" aria-label="Object colour"><label><input type="checkbox" id="pColBy"${!colMixed&&!own(e)?' checked':''}${colMixed?' data-mixed="1"':''}> by layer</label></span>
     <label for="pLt">Linetype</label><select id="pLt">${ltMixed?'<option value="*" selected>(varies)</option>':''}<option value=""${!ltMixed&&!lt?' selected':''}>By layer</option>${ltNames().map(n=>`<option${!ltMixed&&lt===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
