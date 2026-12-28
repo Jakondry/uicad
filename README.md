@@ -1,6 +1,22 @@
-# uiproject.kz
+# tulbar.com
+
+The site is Tulbar, the 2D editor is TulCAD. Until 28 December 2026 they were UI Project (uiproject.kz) and UI-CAD; notes
+below that are older than that use the old names. The Worker, the database and this repository keep the name `uicad`.
 
 Static site plus one small Worker. Cloudflare builds and deploys every push to `main` (`wrangler.jsonc`).
+
+## The move to tulbar.com
+
+`OLD_SITE` in `wrangler.jsonc` decides what uiproject.kz does:
+
+- `"keep"` (now): uiproject.kz shows the same site as tulbar.com. The pages name tulbar.com as their canonical address.
+- `"redirect"`: uiproject.kz sends every page to the same page on tulbar.com with a 301. Set it after https://tulbar.com/ has
+  been checked, and keep it for at least 180 days, better as long as the domain is paid for (Google's change-of-address rules).
+
+Recovery copies are stored by the browser per address, so tulbar.com cannot see one made on uiproject.kz. After the switch
+the editor therefore still opens at uiproject.kz/cad/app/: `cad/app/moved.js` sends a visitor without a copy on to tulbar.com,
+and tells one with a copy to restore it, save it to a file and open that file at the new address. The Worker sends an empty
+`moved.js` everywhere else. Do not remove tulbar.com, uiproject.kz or their www names from the Worker's custom domains.
 
 ## Send feedback
 
@@ -27,6 +43,7 @@ when the build already has the fix. Order, every time:
     python3 tools/patch_online_all_features.py
     python3 tools/patch_polyline_area.py
     python3 tools/patch_esc_keeps_drawing.py
+    python3 tools/patch_tulcad_name.py
     python3 tools/add_feedback.py YYYY-MM-DD      (build date)
     python3 tools/make_headers.py                 (always last: it hashes the page scripts)
 
@@ -51,6 +68,8 @@ when the build already has the fix. Order, every time:
 - `tools/patch_esc_keeps_drawing.py` (21 Dec 2026): Esc during the Polyline command ends it and keeps the polyline
   drawn so far (2 or more points) instead of throwing it away; the same for the Cancel button, the Select tool and
   starting another command. Undo takes it back in one step. Line segments were already kept.
+- `tools/patch_tulcad_name.py` (28 Dec 2026): UI-CAD becomes TulCAD everywhere a user can read it, new tab icon, and the
+  page loads `moved.js`. The file extension `.draftline` and the browser storage names stay, so old files and copies open.
 - `tools/make_headers.py`: writes `_headers` (security headers for static pages, Content-Security-Policy in report-only
   mode). `--enforce` switches the policy from reporting to blocking.
 
@@ -68,6 +87,7 @@ when the build already has the fix. Order, every time:
                                                    closed, several selected (own server)
     python3 tests/esc_keeps_drawing_test.py        Esc, Cancel or another command keep the lines and polylines
                                                    drawn so far (own server)
+    python3 tests/moved_test.py                    the move: redirects, recovery copies at the old address (own servers)
 
 Limits are counted per minute and per 10 minutes, so start `wrangler dev` again before each of the three scripts.
 All use synthetic data and local addresses only. `hardening_test.py` also runs the build of commit 3d582c9 (before the
@@ -105,7 +125,8 @@ and the typed text stays in the form.
 
 ## Preview addresses
 
-`workers_dev` and `preview_urls` are off in `wrangler.jsonc`: the site answers on uiproject.kz and www only.
+`workers_dev` and `preview_urls` are off in `wrangler.jsonc`: the site answers on tulbar.com, uiproject.kz and
+their www names only.
 Branch builds still run (and run the publish check), but have no public address. To look at a branch before it is
 merged, first protect the preview addresses with Cloudflare Access in the dashboard, then set `preview_urls` to true.
 
@@ -117,11 +138,12 @@ the commit on `main` and push.
 
 ## Search engines (8 Dec 2026)
 
-- Site name: UI Project. Product: UI-CAD Online (`/cad/`). Titles, descriptions, canonicals and JSON-LD are in the page heads.
-- `worker/routing.js` (the Worker runs first for every request): `www.uiproject.kz` and `http://` go to
-  `https://uiproject.kz` with a 301, path and query kept; old WordPress addresses (`/wp-*`, `*.php`, `/feed/`,
+- Site name: Tulbar. Product: TulCAD (`/cad/`). Titles, descriptions, canonicals and JSON-LD are in the page heads.
+- `worker/routing.js` (the Worker runs first for every request): `www.tulbar.com` and `http://` go to
+  `https://tulbar.com` with a 301, path and query kept; old WordPress addresses (`/wp-*`, `*.php`, `/feed/`,
   `/category/`, `/tag/`, `/author/`, `/page/N/`, `/YYYY/MM/`, `/?p=`, `/?page_id=` …) answer 410; the assets' 307 for
   `/cad`, `/index.html`, `/cad/about.html` becomes a 301. `/cad/app/` carries `X-Robots-Tag: noindex`.
 - `sitemap.xml` lists the four public pages; `robots.txt` points to it. Add a new tool's page there.
+- Link preview (LinkedIn and others): `/og-image.png`, 1200 x 630.
 - Favicon: `/favicon.ico`, `/favicon.png` (512 px), `/favicon.svg`, `/apple-touch-icon.png`.
 - Test: `node tests/seo_test.mjs`.

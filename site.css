@@ -64,8 +64,8 @@ footer p{margin:0 0 8px;max-width:80ch}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}}
 
 /* hub and sub-page header */
-.house{width:22px;height:22px;color:var(--accent)}
-.house .door{fill:var(--snap)}
+.logo{width:22px;height:22px;color:var(--accent)}
+.logo .dot{fill:var(--snap)}
 .crumbs{display:flex;align-items:center;gap:10px;font:500 15px var(--mono)}
 .crumbs .sep{color:var(--rule)}
 .crumbs .here{color:var(--muted);text-decoration:none}

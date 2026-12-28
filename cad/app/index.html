@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>UI-CAD</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f151c'/%3E%3Cpath d='M7 24 L16 8 L25 24 Z' fill='none' stroke='%23f2a33a' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>TulCAD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f151c'/%3E%3Cpath d='M8 10 H24 M16 10 V19' fill='none' stroke='%23f2a33a' stroke-width='3.6' stroke-linecap='round'/%3E%3Crect x='14.2' y='22' width='3.6' height='3.6' fill='%233de0c5'/%3E%3C/svg%3E">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{
@@ -225,11 +225,11 @@ body.touch .tbar:not([data-k=""]){display:flex}
 <body>
 
 <header class="top">
-  <span class="brand">UI-<i>CAD</i><span class="ed">Online</span></span>
+  <span class="brand">Tul<i>CAD</i><span class="ed">Online</span></span>
   <button id="bNew" title="Start an empty drawing">New</button>
-  <button id="bOpen" title="Open a DWG, DXF or UI-CAD file from your computer (Ctrl+O)">Open file</button>
+  <button id="bOpen" title="Open a DWG, DXF or TulCAD file from your computer (Ctrl+O)">Open file</button>
 <button id="bSave" title="Save the drawing (Ctrl+S)">Save</button>
-  <button id="bSaveAs" title="Save under a new name, or as DWG, DXF or a UI-CAD file; the version is picked there (Ctrl+Shift+S)">Save as</button>
+  <button id="bSaveAs" title="Save under a new name, or as DWG, DXF or a TulCAD file; the version is picked there (Ctrl+Shift+S)">Save as</button>
   <select id="cadVer" hidden aria-hidden="true" tabindex="-1">
     <option value="2018">2018</option><option value="2013" selected>2013</option><option value="2010">2010</option><option value="2004">2004</option><option value="2000">2000</option>
   </select>
@@ -274,10 +274,10 @@ body.touch .tbar:not([data-k=""]){display:flex}
       <div id="cmForm" hidden><textarea id="cmArea" aria-label="Comment text" placeholder="Type the comment" maxlength="4000"></textarea>
         <div class="row"><button id="cmSave">Save comment</button><button id="cmCancel">Cancel</button></div><p class="hint">Ctrl+Enter saves, Esc cancels.</p></div>
     </div>
-    <div class="drop">Drop a DWG, DXF or UI-CAD file to open it, or a PDF, JPG or PNG to attach it</div>
+    <div class="drop">Drop a DWG, DXF or TulCAD file to open it, or a PDF, JPG or PNG to attach it</div>
 
     <div class="pop" id="help" hidden>
-      <h3>Working in UI-CAD</h3>
+      <h3>Working in TulCAD</h3>
       <p>Click a tool or type its alias and press Enter or Space. Right-click or Enter finishes a command, Esc cancels it.</p>
       <h4>Typing points</h4>
       <table>
@@ -325,7 +325,7 @@ body.touch .tbar:not([data-k=""]){display:flex}
       <p>Select one or several texts to change their height, words, rotation, alignment, layer and colour in the Properties panel. Double-click a text to retype it on the drawing. The Text height box in the status bar only sets the height of text you add next.</p>
       <h4>Review comments</h4>
       <p>Comment (CM) pins a note to a place on the drawing: click the place, type the comment, press Save comment. The numbered marker stays on that point of the drawing when you pan and zoom. Click a marker to read its comment; from there, or from the Comments list in the side panel, you can edit it, mark it as resolved, reopen it or delete it. Clicking a comment in the list shows its place on the drawing. Undo takes back each of these steps.</p>
-      <p>To hand a review to someone else, use Save as and pick UI-CAD file: it holds the drawing and every comment with its place and its open or resolved status. The other person opens that file in UI-CAD. DWG and DXF files cannot hold comments; the Save as box says so before such a file is written.</p>
+      <p>To hand a review to someone else, use Save as and pick TulCAD file: it holds the drawing and every comment with its place and its open or resolved status. The other person opens that file in TulCAD. DWG and DXF files cannot hold comments; the Save as box says so before such a file is written.</p>
 
       <h4>Layouts and printing</h4>
       <p>The tabs under the drawing switch between the Model and Layouts. A layout is a sheet of paper (A4 to A0, ANSI A to E, or a custom size). On it you place viewports (MV): windows onto the model, each with its own scale. Double-click inside a viewport to pan and zoom the model through it. Title block (TB) adds a frame and a title block made of ordinary lines and text.</p>
@@ -333,14 +333,14 @@ body.touch .tbar:not([data-k=""]){display:flex}
 
 
       <h4>Saving</h4>
-      <p>Save (Ctrl+S) writes the drawing to its file. Save as picks a name and a format: a UI-CAD file, or DWG or DXF in version 2000, 2004, 2010, 2013 or 2018. Only a UI-CAD file keeps review comments and attached pictures and PDFs. A copy for recovery is also kept in this browser every 10 seconds. When you open UI-CAD again it asks whether to restore that copy or start blank; nothing stored is shown before you choose. The Recovery copy button in the status bar switches the copies off, restores one or deletes them.</p>
+      <p>Save (Ctrl+S) writes the drawing to its file. Save as picks a name and a format: a TulCAD file, or DWG or DXF in version 2000, 2004, 2010, 2013 or 2018. Only a TulCAD file keeps review comments and attached pictures and PDFs. A copy for recovery is also kept in this browser every 10 seconds. When you open TulCAD again it asks whether to restore that copy or start blank; nothing stored is shown before you choose. The Recovery copy button in the status bar switches the copies off, restores one or deletes them.</p>
       <h4>Pictures and PDFs</h4>
       <p>Attach PDF / image places a PDF page, JPG or PNG under the drawing. Click its edge to select it. To bring it to true size use Scale to size (SR): click two points of a known length on it, then type the real length.</p>
       <h4>Units and CSV</h4>
       <p>With nothing selected, the Properties panel shows the drawing's Units (read from the file, millimetres in the example). All coordinates and lengths are in that unit. CSV: objects writes one row per object. CSV: points writes one row per defining point; for a block it writes the insertion point and then the points of the objects inside, placed in drawing coordinates, with the block's name in the last column.</p>
       <h4>DWG and DXF files</h4>
       <p>Open reads DWG and DXF from R13 to 2018. Save writes DWG or DXF in version 2000, 2004, 2010, 2013 or 2018, picked in the Save as box. Lines, arcs, circles, polylines, text, hatches, blocks, layers, colours, linetypes, lineweights, layouts and viewports are kept and written back.</p>
-      <p>After a DWG or DXF is opened, a strip over the drawing says how many objects were left out or converted; Import summary lists them. Converted: splines and ellipses become polylines, multi-line text becomes single lines without wrapping, block attributes become text, leaders and tables become lines and text, and dimensions are redrawn in the UI-CAD style. Left out: 3D solids, surfaces, regions, pictures, OLE objects, wipeouts and external references (xrefs). A viewport shows the model from above, unrotated, inside a rectangle; layers frozen in one viewport only are shown in all of them.</p>
+      <p>After a DWG or DXF is opened, a strip over the drawing says how many objects were left out or converted; Import summary lists them. Converted: splines and ellipses become polylines, multi-line text becomes single lines without wrapping, block attributes become text, leaders and tables become lines and text, and dimensions are redrawn in the TulCAD style. Left out: 3D solids, surfaces, regions, pictures, OLE objects, wipeouts and external references (xrefs). A viewport shows the model from above, unrotated, inside a rectangle; layers frozen in one viewport only are shown in all of them.</p>
       <p>Save offers a new name ending in -copy for an imported drawing, so the original file stays as it was.</p>
       <div class="row"><button id="helpClose">Close</button></div>
     </div>
@@ -423,12 +423,12 @@ body.touch .tbar:not([data-k=""]){display:flex}
       <div class="props">
         <label for="svName">File name</label><input type="text" id="svName" autocomplete="off" spellcheck="false">
         <label for="svKind">Format</label><select id="svKind">
-          <optgroup label="UI-CAD file: keeps review comments"><option value="draftline">UI-CAD file (.draftline), with comments, pictures and PDFs</option></optgroup>
+          <optgroup label="TulCAD file: keeps review comments"><option value="draftline">TulCAD file (.draftline), with comments, pictures and PDFs</option></optgroup>
           <optgroup label="DWG: comments are left out"><option value="dwg:2018">DWG 2018 (AutoCAD 2018 and later)</option><option value="dwg:2013">DWG 2013 (AutoCAD 2013 to 2017)</option><option value="dwg:2010">DWG 2010 (AutoCAD 2010 to 2012)</option><option value="dwg:2004">DWG 2004 (AutoCAD 2004 to 2006)</option><option value="dwg:2000">DWG 2000 (AutoCAD 2000 to 2002)</option></optgroup>
           <optgroup label="DXF: comments are left out"><option value="dxf:2018">DXF 2018 (AutoCAD 2018 and later)</option><option value="dxf:2013">DXF 2013 (AutoCAD 2013 to 2017)</option><option value="dxf:2010">DXF 2010 (AutoCAD 2010 to 2012)</option><option value="dxf:2004">DXF 2004 (AutoCAD 2004 to 2006)</option><option value="dxf:2000">DXF 2000 (AutoCAD 2000 to 2002)</option></optgroup></select>
       </div>
       <p class="hint" id="svNote"></p>
-      <div class="warn" id="svWarn" role="alert" hidden><span id="svWarnText"></span><br><button id="svNative">Save a UI-CAD file instead</button></div>
+      <div class="warn" id="svWarn" role="alert" hidden><span id="svWarnText"></span><br><button id="svNative">Save a TulCAD file instead</button></div>
       <div class="row"><button id="svOk">Save</button><button id="svCancel">Cancel</button></div>
     </div>
 
@@ -492,7 +492,7 @@ body.touch .tbar:not([data-k=""]){display:flex}
 
 <script id="coreJs">
 'use strict';
-/* ================= UI-CAD core: geometry, DXF/DWG interchange (no DOM) ================= */
+/* ================= TulCAD core: geometry, DXF/DWG interchange (no DOM) ================= */
 const TAU=Math.PI*2, RAD=Math.PI/180;
 const norm=a=>{a%=TAU;return a<0?a+TAU:a;};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -1618,12 +1618,12 @@ let W=300,H=200,dpr=1,dirty=true,T=null,lastCmd='line',drag=null,LM=new Map(),sh
 const TS={pts:new Map(),mode:null,id:-1,sx:0,sy:0,timer:0,aim:false,pinch:null,tapT:0,tapX:0,tapY:0,dblT:0,last:0,told:false};   /* fingers on the drawing */
 const cursor={w:P(0,0),s:P(-99,-99),pt:P(0,0),snap:null,inside:false};
 const hist=[];let hi=-1;
-/* FREE is true in UI-CAD Online: sheets are shown but not made or edited, and there is no printing or PDF. The full edition has it false. */
+/* FREE is true in TulCAD Online: sheets are shown but not made or edited, and there is no printing or PDF. The full edition has it false. */
 const FREE=false;
 const viewOnly=()=>FREE&&S.space>=0;
 const VIEW_TOOLS=new Set(['pan','zoomext','dist','area','undo','redo','save','saveas','keys','newdoc','opendoc','proonly']);
 let cmEd=null,cmBy='',cmHold=-1e9;   /* the comment being typed, and the reviewer's name */
-const SHEET_NOTE='This sheet came with the file and is shown for viewing only. Making and editing sheets, printing to scale and PDF export are not part of UI-CAD Online.';
+const SHEET_NOTE='This sheet came with the file and is shown for viewing only. Making and editing sheets, printing to scale and PDF export are not part of TulCAD Online.';
 const fmt=v=>fmtNum(v,S.prec);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const req=()=>{if(!dirty){dirty=true;requestAnimationFrame(draw);}};
@@ -1648,7 +1648,7 @@ const ser=()=>JSON.stringify({comments:S.comments,ents:modelEnts(),layouts:saveL
 function docWeight(){let w=modelEnts().length;for(const l of S.layouts)w+=l.ents.length;for(const k in S.blocks)w+=S.blocks[k].ents.length;return w;}
 function applyDoc(){setBlocks(S.blocks);setPrec(S.prec);S.sel.clear();S.vpAct=null;S.weight=docWeight();S.rev++;S.brev++;renderLayers();renderTabs();renderProps();syncStatus();renderImp();renderComments();}
 /* ---------- checking a drawing before it replaces the one on screen ----------
-   Every drawing that comes from outside the running page passes here first: a UI-CAD file, a DWG or DXF after conversion, a recovery copy,
+   Every drawing that comes from outside the running page passes here first: a TulCAD file, a DWG or DXF after conversion, a recovery copy,
    objects pasted from the clipboard. checkDoc throws when the data is not a drawing or is over a limit; nothing on screen has changed then.
    What would break the editor is repaired or left out and counted (docNote tells the user). */
 const DOC_OK=new WeakMap(),ENT_TYPES=new Set(['line','pline','circle','arc','text','dim','point','hatch','insert','image','viewport']);
@@ -1811,7 +1811,7 @@ function setSpace(i){
   if(i<0){S.ents=S.model;S.cam=S.camModel||{x:0,y:0,z:.05};S.gridStep=S.mset.gridStep;S.txtH=S.mset.txtH;}
   else{const L=S.layouts[i];S.ents=L.ents;S.gridStep=L.gridStep;S.txtH=L.txtH;if(L.cam)S.cam=L.cam;else fitPaper();}
   renderTabs();renderProps();syncStatus();refreshPrompt();scn.camT=0;invalidate();
-  if(viewOnly()&&!S.toldSheet){S.toldSheet=true;log(SHEET_NOTE+' The sheets are written back when you save as DWG, DXF or a UI-CAD file.');}
+  if(viewOnly()&&!S.toldSheet){S.toldSheet=true;log(SHEET_NOTE+' The sheets are written back when you save as DWG, DXF or a TulCAD file.');}
 }
 /* swap a committed entity for a private copy that may be edited */
 function mut(e){const i=S.ents.indexOf(e);if(i<0)return e;const k=clone(e);S.ents[i]=k;return k;}
@@ -1953,7 +1953,7 @@ function sheetInfo(L){
   const u=L.u||1,pp=paperOf(L.pw*u,L.ph*u),n=L.ents.filter(e=>e.type==='viewport').length;
   return `<div class="props"><span class="k">Sheet</span><span class="v">${esc(L.name)}</span><span class="k">Size</span><span class="v">${pp.name==='Custom'?'':pp.name+' '}${L.pw>=L.ph?'landscape':'portrait'}, ${fmtNum(L.pw*u,1)} × ${fmtNum(L.ph*u,1)} mm</span>
     <span class="k">Viewports</span><span class="v">${n}</span><span class="k">Objects</span><span class="v">${S.ents.length-n}</span></div>
-    <p class="hint">${SHEET_NOTE} The sheet is written back when you save as DWG, DXF or a UI-CAD file.</p>`;
+    <p class="hint">${SHEET_NOTE} The sheet is written back when you save as DWG, DXF or a TulCAD file.</p>`;
 }
 
 function sheetHtml(L){
@@ -2992,7 +2992,7 @@ function pasteAt(clip,p){
 const nativeText=t=>{if(!t||!t.matches)return false;if(t===cmdIn)return cmdIn.selectionStart!==cmdIn.selectionEnd;return t.matches('input,textarea,select,[contenteditable]');};
 function onCopy(ev,cut){
   if(nativeText(ev.target)||!S.sel.size)return;const c=copySel(cut);if(!c)return;ev.preventDefault();
-  try{ev.clipboardData.setData('text/plain','UI-CAD: '+c.ents.length+' objects (#'+c.id+')');
+  try{ev.clipboardData.setData('text/plain','TulCAD: '+c.ents.length+' objects (#'+c.id+')');
     let w=c.ents.length;for(const n in c.blocks)w+=c.blocks[n].ents.length;
     if(w<=20000&&!c.ents.some(e=>e.type==='image'))ev.clipboardData.setData('application/x-draftline',JSON.stringify({id:c.id,base:c.base,ents:c.ents,blocks:c.blocks,layers:c.layers},strip));}catch(e){}
 }
@@ -3001,7 +3001,7 @@ document.addEventListener('cut',ev=>onCopy(ev,true));
 document.addEventListener('paste',ev=>{
   const t=ev.target;if(t&&t!==cmdIn&&t.matches&&t.matches('input,textarea,select,[contenteditable]'))return;
   let own=null,txt='';try{txt=ev.clipboardData.getData('text/plain')||'';const j=ev.clipboardData.getData('application/x-draftline');if(j)own=checkClip(JSON.parse(j));}catch(e){own=null;}
-  const m=/^UI-CAD: \d+ objects \(#(\w+)\)$/.exec(txt.trim());
+  const m=/^(?:TulCAD|UI-\u0043AD): \d+ objects \(#(\w+)\)$/.exec(txt.trim());
   if(m&&CLIP.ents&&CLIP.id===m[1])own=null;                                  /* copied in this window: use it as it is */
   else if(own&&own.ents){CLIP.ents=own.ents;CLIP.base=own.base;CLIP.blocks=own.blocks||{};CLIP.layers=own.layers||[];CLIP.id=own.id;}
   else if(!m){if(t!==cmdIn&&txt&&!T){ev.preventDefault();cmdIn.focus();cmdIn.value+=txt.replace(/[\r\n]+/g,' ');}return;}   /* ordinary text goes to the command line */
@@ -3121,9 +3121,9 @@ function checkPic(b,kind){
   const s=picSize(b,kind);if(!s||!(s.w>0&&s.h>0))throw new Error('the size of the picture could not be read');
   if(s.w>LIM.imgSide||s.h>LIM.imgSide||s.w*s.h>LIM.imgPx)throw new Error('the picture is '+s.w+' x '+s.h+' pixels; the largest this editor shows is '+LIM.imgSide+' pixels on a side and '+Math.round(LIM.imgPx/1e6)+' megapixels in all');
 }
-/* the pictures and PDFs inside a UI-CAD file */
+/* the pictures and PDFs inside a TulCAD file */
 function fileAssets(src){
-  const out={};if(src==null)return out;if(!isRec(src))throw new Error('this is not a UI-CAD file');
+  const out={};if(src==null)return out;if(!isRec(src))throw new Error('this is not a TulCAD file');
   for(const id of Object.keys(src)){const a=src[id];if(id==='__proto__'||!isRec(a)||typeof a.b64!=='string')continue;
     let bytes;try{bytes=unb64(a.b64);}catch(e){continue;}
     const kind=picKind(bytes);try{checkPic(bytes,kind);}catch(e){throw new Error('a picture or PDF inside it cannot be used: '+e.message);}
@@ -3144,12 +3144,12 @@ async function openFile(f){
   try{
     if(f.size>LIM.file)throw new Error('it is '+mb(f.size)+' MB; the largest file this editor opens is '+mb(LIM.file)+' MB');
     let buf=new Uint8Array(await f.arrayBuffer());
-    if(buf[0]===0x1f&&buf[1]===0x8b){   /* a packed UI-CAD file */
-      if(typeof DecompressionStream==='undefined')throw new Error('this browser cannot unpack a packed UI-CAD file');
+    if(buf[0]===0x1f&&buf[1]===0x8b){   /* a packed TulCAD file */
+      if(typeof DecompressionStream==='undefined')throw new Error('this browser cannot unpack a packed TulCAD file');
       progress('Opening '+f.name+' ...');buf=await gunzipCapped(buf,LIM.unpacked);if(progEl)progEl.remove();}
     const head=new TextDecoder('latin1').decode(buf.subarray(0,22));
     if(head.replace(/^\uFEFF|^\xef\xbb\xbf/,'').trimStart()[0]==='{'){
-      const d=JSON.parse(new TextDecoder('utf-8').decode(buf));if(!isRec(d)||!d.draftline||!Array.isArray(d.ents))throw new Error('this is not a UI-CAD file');
+      const d=JSON.parse(new TextDecoder('utf-8').decode(buf));if(!isRec(d)||!d.draftline||!Array.isArray(d.ents))throw new Error('this is not a TulCAD file');
       /* checked as a whole first; only then does it take the place of the drawing on screen */
       const doc=checkDoc({comments:d.comments||[],ents:d.ents,layouts:d.layouts||[],layers:d.layers,blocks:d.blocks||{},ltypes:d.ltypes||{},assets:fileAssets(d.assets),cur:d.cur,name:f.name.replace(/(\.draftline)?(\.json)?$/i,''),set:d.set});
       await keepCopy();
@@ -3176,7 +3176,7 @@ async function openFile(f){
   busy=false;
 }
 $('bOpen').onclick=()=>$('fileIn').click();
-/* DWG (AC10xx), DXF (text or binary), a UI-CAD file (JSON, or packed with gzip): by its first bytes or, failing that, its name */
+/* DWG (AC10xx), DXF (text or binary), a TulCAD file (JSON, or packed with gzip): by its first bytes or, failing that, its name */
 function isDrawing(b,name){const h=new TextDecoder('latin1').decode(b.subarray(0,32)).replace(/^\xef\xbb\xbf/,'');
   return /^AC(1\.|2\.|10)\d\d/.test(h)||/^AutoCAD Binary DXF/.test(h)||/^\s*0\s*\r?\n\s*(SECTION|EOF)/.test(h)||/^\s*999\s*\r?\n/.test(h)||/^\s*\{/.test(h)||(b[0]===0x1f&&b[1]===0x8b)||/\.(dwg|dxf|draftline|json)$/i.test(name||'');}
 const isPic=f=>/\.(pdf|png|jpe?g)$/i.test(f.name)||/^(application\/pdf|image\/(png|jpeg))$/.test(f.type||'');
@@ -3244,7 +3244,7 @@ function b64(bytes){let t='';for(let i=0;i<bytes.length;i+=32768)t+=String.fromC
 function unb64(t){const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
 const usedAssets=()=>{const u=new Set();for(const l of allLists())for(const e of l)if(e.type==='image')u.add(e.asset);return [...u];};
 const hasPics=()=>usedAssets().length>0;
-/* the UI-CAD file: the whole drawing as JSON, with review comments and attached pictures and PDFs inside.
+/* the TulCAD file: the whole drawing as JSON, with review comments and attached pictures and PDFs inside.
    It is written piece by piece so a large drawing does not freeze the page. A drawing of more than 20 000 objects is gzip-packed
    as it is written (Open unpacks it); smaller ones stay plain text. */
 async function nativeBytes(){
@@ -3255,7 +3255,7 @@ async function nativeBytes(){
   const flush=async()=>{if(!pend.length)return;const u=enc.encode(pend.join(''));pend=[];plen=0;if(w)await w.write(u);else out.push(u);if(big)await breathe();};
   const put=async t=>{pend.push(t);plen+=t.length;if(plen>1e6)await flush();};
   const list=async arr=>{await put('[');for(let k=0;k<arr.length;k+=2000)await put((k?',':'')+JSON.stringify(arr.slice(k,k+2000),strip).slice(1,-1));await put(']');};
-  if(big)progress('Writing the UI-CAD file ...');
+  if(big)progress('Writing the TulCAD file ...');
   try{
     await put(JSON.stringify({draftline:1,comments:S.comments,name:S.name,layers:S.layers,ltypes:S.ltypes,cur:S.cur,set:modelSet(),layouts:saveLayouts(),assets},strip).slice(0,-1));
     await put(',"ents":');await list(modelEnts());
@@ -3271,7 +3271,7 @@ async function buildFile(kind){
   const ver=parseInt($('cadVer').value,10);progress('Writing '+kind.toUpperCase()+' '+ver+' ...');
   try{return (await runJob({job:'export',kind,ver,doc:exportDoc(),wasm:await bridgeData()})).out;}finally{if(progEl)progEl.remove();}
 }
-/* what a DWG or DXF cannot hold: the user is told before the file is written, and offered the UI-CAD file */
+/* what a DWG or DXF cannot hold: the user is told before the file is written, and offered the TulCAD file */
 function saveLosses(kind){
   if(kind==='draftline')return [];const out=[],n=S.comments.length,K=kind.toUpperCase();
   if(n)out.push('Review comments are not stored in '+K+' files: the '+(n===1?'comment':n+' comments')+' in this drawing will be left out of the file.');
@@ -3285,7 +3285,7 @@ const lossSig=kind=>kind==='draftline'?'':(S.comments.length?'c':'')+(hasPics()?
 function markSaved(name,kind,handle,dl){
   const lost=saveLosses(kind);
   S.file={name,kind,handle:handle||null,dl:!!dl,ack:lossSig(kind)};S.orig=null;S.name=name.replace(/\.(dwg|dxf|draftline)$/i,'');S.savedRev=S.rev;syncName();
-  if(lost.length)log(name+' was written without '+[S.comments.length?'the review comments':'',hasPics()?'the attached pictures and PDFs':''].filter(Boolean).join(' and ')+'. They are still in this drawing: use Save as and pick UI-CAD file to keep them in a file.','err');
+  if(lost.length)log(name+' was written without '+[S.comments.length?'the review comments':'',hasPics()?'the attached pictures and PDFs':''].filter(Boolean).join(' and ')+'. They are still in this drawing: use Save as and pick TulCAD file to keep them in a file.','err');
 }
 async function writeHandle(h,kind){const data=await buildFile(kind),w=await h.createWritable();await w.write(data);await w.close();markSaved(h.name,kind,h);log('Saved '+h.name+'.','res');}
 async function downloadSave(name,kind){
@@ -3297,8 +3297,8 @@ async function downloadSave(name,kind){
 const svSel=()=>{const v=$('svKind').value.split(':');return {kind:v[0],ver:v[1]||''};};
 function svNote(){
   const {kind,ver}=svSel(),lost=saveLosses(kind),nl=S.layouts.length,K=kind.toUpperCase();
-  $('svNote').textContent=copyNote()+(kind==='draftline'?'Keeps the whole drawing: objects, layers, blocks'+(nl?', layouts':'')+', review comments with their place and status, and attached pictures and PDFs. It opens in UI-CAD only. This is the file to send to a colleague when you hand over a review.':
-    K+' version '+ver+', for AutoCAD and other CAD programs.'+(nl?' The '+(nl===1?'layout is':nl+' layouts are')+' written back.':'')+' Review comments are kept only in the UI-CAD file.');
+  $('svNote').textContent=copyNote()+(kind==='draftline'?'Keeps the whole drawing: objects, layers, blocks'+(nl?', layouts':'')+', review comments with their place and status, and attached pictures and PDFs. It opens in TulCAD only. This is the file to send to a colleague when you hand over a review.':
+    K+' version '+ver+', for AutoCAD and other CAD programs.'+(nl?' The '+(nl===1?'layout is':nl+' layouts are')+' written back.':'')+' Review comments are kept only in the TulCAD file.');
   const sn=sheetNote();$('svWarn').hidden=!lost.length&&!sn;$('svWarnText').textContent=lost.concat(sn?[sn]:[]).join(' ');$('svNative').hidden=!lost.length;
 }
 function openSaveDlg(){
@@ -3312,7 +3312,7 @@ async function saveAs(){
   if(busy){log('Another file is still being processed.','err');return;}
   openSaveDlg();
 }
-const SAVE_TYPES={dwg:{description:'DWG drawing',accept:{'application/acad':['.dwg']}},dxf:{description:'DXF drawing',accept:{'application/dxf':['.dxf']}},draftline:{description:'UI-CAD file',accept:{'application/json':['.draftline']}}};
+const SAVE_TYPES={dwg:{description:'DWG drawing',accept:{'application/acad':['.dwg']}},dxf:{description:'DXF drawing',accept:{'application/dxf':['.dxf']}},draftline:{description:'TulCAD file',accept:{'application/json':['.draftline']}}};
 async function saveFromDlg(){
   const {kind,ver}=svSel(),n=($('svName').value.trim()||'drawing').replace(/[\\/:*?"<>|]+/g,'_').replace(/\.(dwg|dxf|draftline)$/i,''),name=n+'.'+kind;
   if(ver)$('cadVer').value=ver;$('saveDlg').hidden=true;
@@ -3568,7 +3568,7 @@ $('bEx').onclick=loadExample;
 /* ---------- import summary: what a DWG or DXF lost or had changed on the way in ---------- */
 const CONV_TEXT={MTEXT:['multi-line texts','split into single lines, not wrapped to their box'],SPLINE:['splines','turned into polylines'],ELLIPSE:['ellipses','turned into polylines'],
   LEADER:['leaders','turned into polylines and text'],MLINE:['multilines','turned into single polylines'],SOLID:['2D solids, traces and 3D faces','kept as outlines without fill'],
-  ATTRIB:['block attributes','turned into plain text'],TABLE:['tables','turned into lines and text'],DIM:['dimensions','measured value kept; redrawn in the UI-CAD dimension style (still editable; special arrowheads, a decimal comma, tolerances and moved text are not kept)'],
+  ATTRIB:['block attributes','turned into plain text'],TABLE:['tables','turned into lines and text'],DIM:['dimensions','measured value kept; redrawn in the TulCAD dimension style (still editable; special arrowheads, a decimal comma, tolerances and moved text are not kept)'],
   DIMGEO:['angular, ordinate and other dimensions','turned into lines and text that show the same numbers; no longer dimensions'],Z:['objects with a height (Z)','flattened onto the drawing plane'],
   VPTWIST:['viewports with a rotated view','shown unrotated'],VP3D:['viewports with a 3D view','shown from above'],VPCLIP:['clipped viewports','shown as plain rectangles'],
   VPFROZEN:['viewports with layers frozen in them','those layers are shown in every viewport']};
@@ -3600,7 +3600,7 @@ $('panelBtn').onclick=()=>$('side').classList.toggle('open');
 
 /* ---------- review comments ----------
    A comment is a note pinned to a point of the model: {id,n,x,y,text,done,by,at,mod}. The list is never changed in place, so an undo
-   step keeps a reference to it. Comments live in the UI-CAD file, the undo history and the recovery copy; DWG and DXF have no place for them. */
+   step keeps a reference to it. Comments live in the TulCAD file, the undo history and the recovery copy; DWG and DXF have no place for them. */
 try{cmBy=localStorage.getItem('uicad.reviewer')||'';}catch(e){}
 function normComment(c,i){return {id:String(c.id||'c'+(i+1)),n:+c.n||i+1,x:+c.x||0,y:+c.y||0,text:String(c.text==null?'':c.text),done:!!c.done,by:String(c.by||''),at:c.at||'',mod:c.mod||''};}
 const cmGet=id=>S.comments.find(c=>c.id===id)||null;
@@ -3649,7 +3649,7 @@ function renderComments(){
   const el=$('comments');if(!el)return;const all=S.comments,open=all.filter(c=>!c.done).length,list=shownComments();
   $('cmCount').textContent=all.length?open+' open, '+(all.length-open)+' resolved':'';
   $('cmTop').hidden=!all.length;
-  el.innerHTML=!all.length?'<p class="hint">Notes pinned to places on the drawing, for review. Press Add comment (or type CM), then click the place. Comments are saved in the UI-CAD file, not in DWG or DXF.</p>':
+  el.innerHTML=!all.length?'<p class="hint">Notes pinned to places on the drawing, for review. Press Add comment (or type CM), then click the place. Comments are saved in the TulCAD file, not in DWG or DXF.</p>':
     (list.length?'':'<p class="hint">All '+all.length+' comments are resolved and hidden.</p>')+
     list.map(c=>`<div class="cmi${c.id===S.cmSel?' sel':''}${c.done?' done':''}" data-id="${esc(c.id)}"><button class="cmgo" data-go title="Show this comment on the drawing"><span class="cmn">${esc(c.n)}</span><span class="cmt">${esc(c.text)}</span></button>
       <div class="cmm">${c.done?'Resolved':'Open'}${c.by?' · '+esc(c.by):''}${cmWhen(c.at)?' · '+esc(cmWhen(c.at)):''} · X ${fmt(c.x)}  Y ${fmt(c.y)}</div>
@@ -3677,7 +3677,7 @@ function saveCommentEdit(){
     S.comments=S.comments.map(c=>c.id===id?Object.assign({},c,{text,mod:now}):c);cmChanged('Comment '+old.n+' changed.');return;}
   const n=S.comments.reduce((m,c)=>Math.max(m,c.n),0)+1,id='c'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
   S.comments=S.comments.concat([{id,n,x:cmEd.x,y:cmEd.y,text,done:false,by:cmBy,at:now,mod:now}]);cmEd=null;S.cmSel=id;
-  cmChanged('Comment '+n+' added at X '+fmt(S.comments[S.comments.length-1].x)+'  Y '+fmt(S.comments[S.comments.length-1].y)+'. It is saved in the UI-CAD file.');
+  cmChanged('Comment '+n+' added at X '+fmt(S.comments[S.comments.length-1].x)+'  Y '+fmt(S.comments[S.comments.length-1].y)+'. It is saved in the TulCAD file.');
 }
 function toggleComment(id){const o=cmGet(id);if(!o)return;const now=new Date().toISOString();
   S.comments=S.comments.map(c=>c.id===id?Object.assign({},c,{done:!c.done,mod:now}):c);if(cmEd&&cmEd.id===id)cmEd=null;
@@ -3818,7 +3818,7 @@ function PdfPage(wmm,hmm,dots){
     obj(4,z?'/Filter /FlateDecode':'',z||content);
     obj(5,'/Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding');
     for(let i=0;i<xo.length;i++){const o=xo[i];let d=o.data,extra='';if(o.flate){const zz=await deflate(d);if(zz){d=zz;extra=' /Filter /FlateDecode';}}obj(xn[i],o.dict+extra,d);}
-    const n=6+xo.length;offs[n]=pos;w(n+' 0 obj\n<< /Title ('+(pdfString(title||'')||'drawing')+') /Producer (UI-CAD) >>\nendobj\n');
+    const n=6+xo.length;offs[n]=pos;w(n+' 0 obj\n<< /Title ('+(pdfString(title||'')||'drawing')+') /Producer (TulCAD) >>\nendobj\n');
     const xref=pos;w('xref\n0 '+(n+1)+'\n0000000000 65535 f \n');for(let i=1;i<=n;i++)w(String(offs[i]).padStart(10,'0')+' 00000 n \n');
     w('trailer\n<< /Size '+(n+1)+' /Root 1 0 R /Info '+n+' 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
     const all=new Uint8Array(pos);let o=0;for(const ch of chunks){all.set(ch,o);o+=ch.length;}return all;
@@ -3917,6 +3917,7 @@ $('plPdf').onclick=plotPdf;$('plPrint').onclick=plotPrint;
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(invalidate);
 })();
 </script>
-<script src="../../feedback.js" data-source="editor" data-version="Online 2026-12-10 (5d447051)" data-after="#bHelp" defer></script>
+<script src="moved.js"></script>
+<script src="../../feedback.js" data-source="editor" data-version="Online 2026-12-28 (8c3ea2b2)" data-after="#bHelp" defer></script>
 </body>
 </html>

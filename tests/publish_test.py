@@ -6,7 +6,7 @@
 
 Covers: only the allow-listed files are served, response headers, the per-minute limits of the form and of the
 staff addresses, the size cap, and that refused requests change nothing in the table.
-Never point it at uiproject.kz: it writes test rows. Run it on a freshly started `wrangler dev` (limits are per minute).
+Never point it at the live site: it writes test rows. Run it on a freshly started `wrangler dev` (limits are per minute).
 """
 import json, re, subprocess, sys, pathlib, urllib.request, urllib.error
 

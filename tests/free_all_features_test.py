@@ -60,7 +60,7 @@ doc.saveas(dxf_path)
 DXF = dxf_path.read_bytes()
 
 NEW_USER_TEXT = ['licence key', 'license key', 'subscription', 'subscribe', 'buy pro', 'upgrade to pro', 'payment', 'pay now',
-                 'trial', 'sign in', 'sign up', 'log in', 'activate', 'not part of ui-cad online', 'later pro']
+                 'trial', 'sign in', 'sign up', 'log in', 'activate', 'not part of tulcad online', 'later pro']
 external, paid = [], []
 
 
@@ -125,7 +125,7 @@ with sync_playwright() as pw:
     p.wait_for_url('**/cad/app/**'); ready(p)
     body = p.inner_text('body').lower()
     check('A1 the editor opens straight away from the product page, nothing asked first', p.evaluate('S.ents.length>=0&&$("saveDlg").hidden'))
-    check('A2 the top bar still says UI-CAD Online', p.inner_text('.brand').replace('\n', '').replace(' ', '') == 'UI-CADOnline', p.inner_text('.brand'))
+    check('A2 the top bar still says TulCAD Online', p.inner_text('.brand').replace('\n', '').replace(' ', '') == 'TulCADOnline', p.inner_text('.brand'))
     check('A3 no payment, subscription, licence, trial or sign-in wording anywhere in the editor',
           not [w for w in NEW_USER_TEXT if w in body], [w for w in NEW_USER_TEXT if w in body])
     check('A4 every feature is there: PDF / Print button, + Layout tab, viewport, title block and plot tools',
@@ -255,7 +255,7 @@ with sync_playwright() as pw:
     check('I5 no offline download is served', all(c == 404 for c in codes.values()), codes)
     site = ''.join(p3.request.get(BASE + u).text().lower() for u in ('/', '/cad/', '/cad/about.html'))
     check('I6 no page links to a download or an offline version', 'ui-cad-offline' not in site and 'download to use offline' not in site and 'cad/download' not in site)
-    check('I7 the product page no longer says sheets and printing are left out', 'not part of ui-cad online' not in site and 'later pro' not in site and 'sheets, pdf and printing' in site)
+    check('I7 the product page no longer says sheets and printing are left out', 'not part of tulcad online' not in site and 'later pro' not in site and 'sheets, pdf and printing' in site)
     c3.close()
     b.close()
 

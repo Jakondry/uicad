@@ -1,7 +1,22 @@
 // node tests/seo_test.mjs : routing rules of worker/index.js (no network)
 import { route } from '../worker/routing.js';
 let fail = 0;
-const t = (u, exp) => { const r = JSON.stringify(route(new URL(u))); const e = JSON.stringify(exp); if (r !== e) { fail++; console.log('FAIL', u, r, '!=', e); } else console.log('ok  ', u); };
+const t = (u, exp, moved = false) => { const r = JSON.stringify(route(new URL(u), moved)); const e = JSON.stringify(exp); if (r !== e) { fail++; console.log('FAIL', u, r, '!=', e); } else console.log('ok  ', u); };
+for (const moved of [false, true]) {
+  t('https://tulbar.com/', null, moved);
+  t('https://tulbar.com/cad/app/', null, moved);
+  t('http://tulbar.com/cad/', { redirect: 'https://tulbar.com/cad/' }, moved);
+  t('https://www.tulbar.com/cad/?utm_source=li', { redirect: 'https://tulbar.com/cad/?utm_source=li' }, moved);
+  t('https://www.uiproject.kz/cad/app/?example', { redirect: 'https://uiproject.kz/cad/app/?example' }, moved);
+  t('https://uiproject.kz/cad/app/', null, moved);
+  t('https://uiproject.kz/?p=12', { gone: true }, moved);
+}
+// OLD_SITE = "redirect"
+for (const p of ['/', '/cad/', '/cad/?utm_source=li&x=1', '/cad/about', '/feedback/', '/robots.txt', '/sitemap.xml', '/cad/apple'])
+  for (const o of ['https://uiproject.kz', 'http://uiproject.kz', 'https://www.uiproject.kz']) t(o + p, { redirect: 'https://tulbar.com' + p }, true);
+t('https://uiproject.kz/index.php', { redirect: 'https://tulbar.com/' }, true);
+for (const p of ['/cad/app', '/cad/app/', '/cad/app/?example', '/cad/app/pdf.min.js', '/feedback.js', '/api/feedback']) t('https://uiproject.kz' + p, null, true);
+// OLD_SITE = "keep"
 t('https://uiproject.kz/', null);
 t('https://uiproject.kz/cad/', null);
 t('https://uiproject.kz/cad/app/?example', null);

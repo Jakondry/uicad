@@ -1,4 +1,4 @@
-/* "Send feedback" form for uiproject.kz and UI-CAD Online. One file, used two ways:
+/* "Send feedback" form for tulbar.com and TulCAD. One file, used two ways:
 
    Website page:  <div id="feedbackForm"></div>
                   <script src="../feedback.js" data-source="website" data-mount="#feedbackForm" defer></script>

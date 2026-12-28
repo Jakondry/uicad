@@ -1,12 +1,16 @@
 {
-  // uiproject.kz: static site + the feedback API (/api/feedback). Every other page is served as a plain file.
+  // tulbar.com: static site + the feedback API (/api/feedback). Every other page is served as a plain file.
   "name": "uicad",
-  // The site answers on uiproject.kz and www.uiproject.kz only (custom domains, set in the Cloudflare dashboard).
+  // The site answers on tulbar.com, uiproject.kz and their www names only (custom domains, set in the Cloudflare dashboard).
+  // The Worker, the database and the repository keep the name uicad: renaming the Worker would create a second one without domains.
   // No workers.dev address and no public preview addresses of branches. See "Preview addresses" in README.md.
   "workers_dev": false,
   "preview_urls": false,
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
+  // The move from uiproject.kz to tulbar.com. "keep": uiproject.kz shows the site as well. "redirect": uiproject.kz goes to
+  // tulbar.com with a 301. Set "redirect" only after https://tulbar.com/ has been checked. See "The move to tulbar.com" in README.md.
+  "vars": { "OLD_SITE": "keep" },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
@@ -31,6 +35,7 @@
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   // Preview deployments of branches use their own database, so tests never reach the real feedback table.
   "previews": {
+    "vars": { "OLD_SITE": "keep" },
     "d1_databases": [
       { "binding": "DB", "database_name": "uicad-orders-preview", "database_id": "2ae57536-b906-432c-88b3-207ec134afb2" }
     ]
