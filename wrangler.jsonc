@@ -10,7 +10,7 @@
   "compatibility_date": "2026-11-01",
   // The move from uiproject.kz to tulbar.com. "keep": uiproject.kz shows the site as well. "redirect": uiproject.kz goes to
   // tulbar.com with a 301. Set "redirect" only after https://tulbar.com/ has been checked. See "The move to tulbar.com" in README.md.
-  "vars": { "OLD_SITE": "keep" },
+  "vars": { "OLD_SITE": "redirect" },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
