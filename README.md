@@ -9,8 +9,8 @@ Static site plus one small Worker. Cloudflare builds and deploys every push to `
 
 `OLD_SITE` in `wrangler.jsonc` decides what uiproject.kz does:
 
-- `"keep"` (now): uiproject.kz shows the same site as tulbar.com. The pages name tulbar.com as their canonical address.
-- `"redirect"`: uiproject.kz sends every page to the same page on tulbar.com with a 301. Set it after https://tulbar.com/ has
+- `"keep"`: uiproject.kz shows the same site as tulbar.com. The pages name tulbar.com as their canonical address.
+- `"redirect"` (now): uiproject.kz sends every page to the same page on tulbar.com with a 301. Set it after https://tulbar.com/ has
   been checked, and keep it for at least 180 days, better as long as the domain is paid for (Google's change-of-address rules).
 
 Recovery copies are stored by the browser per address, so tulbar.com cannot see one made on uiproject.kz. After the switch
