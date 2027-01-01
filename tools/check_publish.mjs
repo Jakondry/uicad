@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Pre-deploy check for uiproject.kz. Cloudflare runs it before every deploy and preview upload
+// Pre-deploy check for tulbar.com. Cloudflare runs it before every deploy and preview upload
 // ("build" in wrangler.jsonc); run it by hand with `node tools/check_publish.mjs`.
 //
 // The site is published from the repository root, minus what .assetsignore hides. This script works out
@@ -80,7 +80,7 @@ for (const f of published) {
 }
 
 // --- 3. the editor is free: every feature (sheets, printing, PDF), no payment or licence code, not the offline file
-// Since 10 Dec 2026 the full/ build is published as UI-CAD Online (README, tools/patch_online_all_features.py).
+// Since 10 Dec 2026 the full/ build is published as TulCAD (README, tools/patch_online_all_features.py).
 const EDITOR = 'cad/app/index.html';
 if (existsSync(join(ROOT, EDITOR))) {
   const t = readFileSync(join(ROOT, EDITOR), 'latin1');

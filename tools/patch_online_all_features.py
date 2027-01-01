@@ -33,7 +33,7 @@ CHANGES = [
      '<span class="brand">UI-<i>CAD</i><span class="ed">Online</span></span>'),
 ]
 
-if all(new in html for _, _, new in CHANGES):
+if '<span class="ed">Online</span>' in html:   # also after tools/patch_tulcad_name.py
     print(f'{page}: already has every feature with the Online tag, nothing to do')
     sys.exit(0)
 for name, old, new in CHANGES:

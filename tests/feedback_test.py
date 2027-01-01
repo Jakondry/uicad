@@ -5,7 +5,7 @@
     python3 tests/feedback_test.py [http://127.0.0.1:8787]
 
 Needs Python Playwright and Chrome. The script adds a staff key to the LOCAL database only (wrangler d1 execute --local).
-Never point it at uiproject.kz: it writes test rows.
+Never point it at the live site: it writes test rows.
 """
 import hashlib, json, subprocess, sys, pathlib, re
 from playwright.sync_api import sync_playwright
@@ -175,7 +175,7 @@ with sync_playwright() as p:
     n0 = len(rows())
     ed.unroute('**/api/feedback'); ed.click('dialog .fb-send'); ed.wait_for_selector('dialog .fb-done:visible')
     check('editor: retry succeeds', 'has been saved' in ed.inner_text('dialog .fb-done'))
-    rs = rows(); mine = [r for r in rs if r['source'] == 'UI-CAD editor']
+    rs = rows(); mine = [r for r in rs if r['source'] == 'TulCAD editor']
     check('editor submission saved once', len(rs) == n0 + 1 and len(mine) == 1, rs)
     m = mine[0] if mine else {}
     check('editor row: source, version, email, status New', m.get('app_version') == VER and m.get('email') == 'tester@example.com' and m.get('status') == 'New' and m.get('category') == 'Report a problem', m)
@@ -218,13 +218,13 @@ with sync_playwright() as p:
     n = ad.locator('#rows tr').count()
     check('table lists every submission once', n == len(rows()) == 3, n)
     txt = ad.inner_text('#rows')
-    check('table shows source, version, category, message, email', all(s in txt for s in ['Website', 'UI-CAD editor', 'version ' + VER, 'Report a problem', 'Suggest an improvement', 'Editor test: fillet', 'tester@example.com', 'not given']), txt)
+    check('table shows source, version, category, message, email', all(s in txt for s in ['Website', 'TulCAD editor', 'version ' + VER, 'Report a problem', 'Suggest an improvement', 'Editor test: fillet', 'tester@example.com', 'not given']), txt)
     check('counts: 3 new', 'New 3' in ad.inner_text('#counts').replace('\n', ' '), ad.inner_text('#counts'))
     ad.select_option('#fCat', 'Suggest an improvement'); ad.wait_for_timeout(500)
     check('filter by category', ad.locator('#rows tr').count() == 1 and 'Idea from the website' in ad.inner_text('#rows'))
     ad.select_option('#fCat', ''); ad.wait_for_timeout(400)
     row = ad.locator('#rows tr', has_text='Editor test'); row.locator('select').select_option('In progress'); ad.locator('#rows .saved', has_text='Saved').first.wait_for()  # no eval: the private table's policy forbids it
-    check('status change saved in the database', [r['status'] for r in rows() if r['source'] == 'UI-CAD editor'] == ['In progress'])
+    check('status change saved in the database', [r['status'] for r in rows() if r['source'] == 'TulCAD editor'] == ['In progress'])
     ad.select_option('#fStatus', 'In progress'); ad.wait_for_timeout(500)
     check('filter by status: In progress', ad.locator('#rows tr').count() == 1 and 'Editor test' in ad.inner_text('#rows'))
     ad.select_option('#fStatus', 'New'); ad.wait_for_timeout(500)

@@ -1,4 +1,4 @@
-// Feedback for uiproject.kz and UI-CAD Online.
+// Feedback for tulbar.com and TulCAD.
 //
 // Public:  POST /api/feedback                      save one submission (no account)
 // Staff:   GET  /api/feedback/admin/items          list, filters ?category= and ?status=
@@ -8,7 +8,7 @@
 // Nothing but the form fields, the source and the editor build is stored: no IP address, no browser details.
 
 export const CATEGORIES = { problem: 'Report a problem', idea: 'Suggest an improvement', other: 'Other' };
-export const SOURCES = { website: 'Website', editor: 'UI-CAD editor' };
+export const SOURCES = { website: 'Website', editor: 'TulCAD editor' };
 export const STATUSES = ['New', 'In progress', 'Closed'];
 const MAX_MESSAGE = 4000, MAX_EMAIL = 120, MAX_VERSION = 60;
 const MAX_BODY = 32000;         // bytes of the whole request; 4000 characters of any script plus the other fields fit
@@ -82,7 +82,7 @@ async function tooFast(req, env) {
 
 async function submit(req, env, url) {
   const origin = req.headers.get('origin');
-  if (origin && origin !== url.origin) return err(403, 'This form can only be sent from uiproject.kz.');
+  if (origin && origin !== url.origin) return err(403, 'This form can only be sent from tulbar.com.');
   if (!/^application\/json\b/i.test(req.headers.get('content-type') || '')) return err(415, 'The form could not be read.');
   let text; try { text = await readCapped(req, MAX_BODY); } catch (e) { return err(400, 'The form could not be read.'); }
   if (text === null) return err(413, 'The message is too long. Please shorten it to ' + MAX_MESSAGE + ' characters.');

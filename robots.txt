@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://uiproject.kz/sitemap.xml
+Sitemap: https://tulbar.com/sitemap.xml
